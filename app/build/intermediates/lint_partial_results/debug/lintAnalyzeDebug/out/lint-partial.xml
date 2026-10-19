@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<incidents format="6" by="lint 8.9.2" type="partial_results">
+    <map id="UnsafeImplicitIntentLaunch">
+            <map id="actionsSent">
+                    <map id="android.intent.action.VIEW (used to start an activity)">
+                        <location id="0"
+                            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/tools/ToolRegistry.kt"
+                            line="733"
+                            column="22"
+                            startOffset="32065"
+                            endLine="733"
+                            endColumn="64"
+                            endOffset="32107"/>
+                    </map>
+                    <map id="android.settings.ACCESSIBILITY_SETTINGS (used to start an activity)">
+                        <location id="0"
+                            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/ui/SettingsScreen.kt"
+                            line="259"
+                            column="51"
+                            startOffset="11702"
+                            endLine="259"
+                            endColumn="97"
+                            endOffset="11748"/>
+                    </map>
+            </map>
+    </map>
+    <map id="UnsafeIntentLaunch">
+            <map id="unprotected">
+                <entry
+                    name="dev.phoneagent.MainActivity"
+                    boolean="true"/>
+            </map>
+    </map>
+    <map id="UnusedResources">
+        <entry
+            name="model"
+            string="color[ic_launcher_background(U)],drawable[ic_launcher_foreground(U),ic_launcher_monochrome(U),ic_stat_agent(U)],mipmap[ic_launcher(U),ic_launcher_round(U)],string[app_name(U),accessibility_service_label(U),accessibility_service_description(U)],style[Theme_PhoneAgent(U)],xml[backup_rules(U),screen_accessibility(U),file_paths(U)];4^0^1^2,5^0^1^2,b^8;;;"/>
+    </map>
+
+</incidents>

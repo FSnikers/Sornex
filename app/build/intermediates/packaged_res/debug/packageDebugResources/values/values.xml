@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#4D6BFE</color>
+    <string name="accessibility_service_description">Позволяет агенту читать текст на экране и выполнять нажатия, свайпы и ввод по вашей команде.</string>
+    <string name="accessibility_service_label">AI Agent: управление экраном</string>
+    <string name="app_name">AI Server Agent</string>
+    <style name="Theme.PhoneAgent" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#F7F8FA</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AI Server Agent</string>
+    <string name="accessibility_service_label">AI Agent: управление экраном</string>
+    <string name="accessibility_service_description">Позволяет агенту читать текст на экране и выполнять нажатия, свайпы и ввод по вашей команде.</string>
+</resources>

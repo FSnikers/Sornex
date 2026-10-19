@@ -1,0 +1,922 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<incidents format="6" by="lint 8.9.2" type="incidents">
+
+    <incident
+        id="ImplicitSamInstance"
+        severity="warning"
+        message="This argument is a new instance so `stopService` will not remove anything">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayController.kt"
+            line="28"
+            column="29"
+            startOffset="896"
+            endLine="28"
+            endColumn="81"
+            endOffset="948"/>
+    </incident>
+
+    <incident
+        id="GradleDependency"
+        severity="warning"
+        message="A newer version of androidx.core:core-ktx than 1.15.0 is available: 1.19.1">
+        <fix-replace
+            description="Change to 1.19.1"
+            family="Update versions"
+            oldString="1.15.0"
+            replacement="1.19.1"
+            priority="0"/>
+        <location
+            file="${:app*projectDir}/build.gradle.kts"
+            line="51"
+            column="20"
+            startOffset="1043"
+            endLine="51"
+            endColumn="51"
+            endOffset="1074"/>
+    </incident>
+
+    <incident
+        id="GradleDependency"
+        severity="warning"
+        message="A newer version of androidx.lifecycle:lifecycle-runtime-ktx than 2.8.7 is available: 2.11.0">
+        <fix-replace
+            description="Change to 2.11.0"
+            family="Update versions"
+            oldString="2.8.7"
+            replacement="2.11.0"
+            priority="0"/>
+        <location
+            file="${:app*projectDir}/build.gradle.kts"
+            line="52"
+            column="20"
+            startOffset="1095"
+            endLine="52"
+            endColumn="68"
+            endOffset="1143"/>
+    </incident>
+
+    <incident
+        id="GradleDependency"
+        severity="warning"
+        message="A newer version of androidx.lifecycle:lifecycle-viewmodel-compose than 2.8.7 is available: 2.11.0">
+        <fix-replace
+            description="Change to 2.11.0"
+            family="Update versions"
+            oldString="2.8.7"
+            replacement="2.11.0"
+            priority="0"/>
+        <location
+            file="${:app*projectDir}/build.gradle.kts"
+            line="53"
+            column="20"
+            startOffset="1164"
+            endLine="53"
+            endColumn="74"
+            endOffset="1218"/>
+    </incident>
+
+    <incident
+        id="GradleDependency"
+        severity="warning"
+        message="A newer version of androidx.activity:activity-compose than 1.10.1 is available: 1.13.0">
+        <fix-replace
+            description="Change to 1.13.0"
+            family="Update versions"
+            oldString="1.10.1"
+            replacement="1.13.0"
+            priority="0"/>
+        <location
+            file="${:app*projectDir}/build.gradle.kts"
+            line="54"
+            column="20"
+            startOffset="1239"
+            endLine="54"
+            endColumn="63"
+            endOffset="1282"/>
+    </incident>
+
+    <incident
+        id="GradleDependency"
+        severity="warning"
+        message="A newer version of androidx.compose:compose-bom than 2025.04.01 is available: 2026.09.00">
+        <fix-replace
+            description="Change to 2026.09.00"
+            family="Update versions"
+            oldString="2025.04.01"
+            replacement="2026.09.00"
+            priority="0"/>
+        <location
+            file="${:app*projectDir}/build.gradle.kts"
+            line="56"
+            column="20"
+            startOffset="1304"
+            endLine="56"
+            endColumn="71"
+            endOffset="1355"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `SDK_INT` is always >= 26">
+        <fix-data conditional="true"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
+            line="132"
+            column="13"
+            startOffset="4520"
+            endLine="132"
+            endColumn="59"
+            endOffset="4566"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="This folder configuration (`v26`) is unnecessary; `minSdkVersion` is 26. Merge all the resources in this folder into `mipmap-anydpi`.">
+        <fix-data file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/mipmap-anydpi-v26" folderName="mipmap-anydpi" requiresApi="26"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/mipmap-anydpi-v26"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `String.toColorInt` instead?">
+        <fix-replace
+            description="Replace with the toColorInt extension function"
+            family="Replace with the toColorInt extension function"
+            robot="true"
+            independent="true"
+            oldString="Color.parseColor(&quot;#1C212B&quot;)"
+            replacement="&quot;#1C212B&quot;.toColorInt()"
+            reformat="value"
+            imports="androidx.core.graphics.toColorInt"
+            priority="0">
+            <range
+                file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
+                startOffset="5099"
+                endOffset="5126"/>
+        </fix-replace>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
+            line="146"
+            column="34"
+            startOffset="5099"
+            endLine="146"
+            endColumn="61"
+            endOffset="5126"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `String.toColorInt` instead?">
+        <fix-replace
+            description="Replace with the toColorInt extension function"
+            family="Replace with the toColorInt extension function"
+            robot="true"
+            independent="true"
+            oldString="Color.parseColor(&quot;#F2F4F7&quot;)"
+            replacement="&quot;#F2F4F7&quot;.toColorInt()"
+            reformat="value"
+            imports="androidx.core.graphics.toColorInt"
+            priority="0">
+            <range
+                file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
+                startOffset="5179"
+                endOffset="5206"/>
+        </fix-replace>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
+            line="147"
+            column="36"
+            startOffset="5179"
+            endLine="147"
+            endColumn="63"
+            endOffset="5206"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `String.toColorInt` instead?">
+        <fix-replace
+            description="Replace with the toColorInt extension function"
+            family="Replace with the toColorInt extension function"
+            robot="true"
+            independent="true"
+            oldString="Color.parseColor(&quot;#111827&quot;)"
+            replacement="&quot;#111827&quot;.toColorInt()"
+            reformat="value"
+            imports="androidx.core.graphics.toColorInt"
+            priority="0">
+            <range
+                file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
+                startOffset="5212"
+                endOffset="5239"/>
+        </fix-replace>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
+            line="147"
+            column="69"
+            startOffset="5212"
+            endLine="147"
+            endColumn="96"
+            endOffset="5239"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `String.toColorInt` instead?">
+        <fix-replace
+            description="Replace with the toColorInt extension function"
+            family="Replace with the toColorInt extension function"
+            robot="true"
+            independent="true"
+            oldString="Color.parseColor(&quot;#98A2B3&quot;)"
+            replacement="&quot;#98A2B3&quot;.toColorInt()"
+            reformat="value"
+            imports="androidx.core.graphics.toColorInt"
+            priority="0">
+            <range
+                file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
+                startOffset="5282"
+                endOffset="5309"/>
+        </fix-replace>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
+            line="148"
+            column="43"
+            startOffset="5282"
+            endLine="148"
+            endColumn="70"
+            endOffset="5309"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `String.toColorInt` instead?">
+        <fix-replace
+            description="Replace with the toColorInt extension function"
+            family="Replace with the toColorInt extension function"
+            robot="true"
+            independent="true"
+            oldString="Color.parseColor(&quot;#667085&quot;)"
+            replacement="&quot;#667085&quot;.toColorInt()"
+            reformat="value"
+            imports="androidx.core.graphics.toColorInt"
+            priority="0">
+            <range
+                file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
+                startOffset="5315"
+                endOffset="5342"/>
+        </fix-replace>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
+            line="148"
+            column="76"
+            startOffset="5315"
+            endLine="148"
+            endColumn="103"
+            endOffset="5342"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `String.toColorInt` instead?">
+        <fix-replace
+            description="Replace with the toColorInt extension function"
+            family="Replace with the toColorInt extension function"
+            robot="true"
+            independent="true"
+            oldString="Color.parseColor(&quot;#7C93FF&quot;)"
+            replacement="&quot;#7C93FF&quot;.toColorInt()"
+            reformat="value"
+            imports="androidx.core.graphics.toColorInt"
+            priority="0">
+            <range
+                file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
+                startOffset="5376"
+                endOffset="5403"/>
+        </fix-replace>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
+            line="149"
+            column="34"
+            startOffset="5376"
+            endLine="149"
+            endColumn="61"
+            endOffset="5403"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `String.toColorInt` instead?">
+        <fix-replace
+            description="Replace with the toColorInt extension function"
+            family="Replace with the toColorInt extension function"
+            robot="true"
+            independent="true"
+            oldString="Color.parseColor(&quot;#4D6BFE&quot;)"
+            replacement="&quot;#4D6BFE&quot;.toColorInt()"
+            reformat="value"
+            imports="androidx.core.graphics.toColorInt"
+            priority="0">
+            <range
+                file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
+                startOffset="5409"
+                endOffset="5436"/>
+        </fix-replace>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
+            line="149"
+            column="67"
+            startOffset="5409"
+            endLine="149"
+            endColumn="94"
+            endOffset="5436"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `String.toColorInt` instead?">
+        <fix-replace
+            description="Replace with the toColorInt extension function"
+            family="Replace with the toColorInt extension function"
+            robot="true"
+            independent="true"
+            oldString="Color.parseColor(&quot;#7C5CFC&quot;)"
+            replacement="&quot;#7C5CFC&quot;.toColorInt()"
+            reformat="value"
+            imports="androidx.core.graphics.toColorInt"
+            priority="0">
+            <range
+                file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
+                startOffset="5458"
+                endOffset="5485"/>
+        </fix-replace>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
+            line="150"
+            column="22"
+            startOffset="5458"
+            endLine="150"
+            endColumn="49"
+            endOffset="5485"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `String.toColorInt` instead?">
+        <fix-replace
+            description="Replace with the toColorInt extension function"
+            family="Replace with the toColorInt extension function"
+            robot="true"
+            independent="true"
+            oldString="Color.parseColor(&quot;#252C38&quot;)"
+            replacement="&quot;#252C38&quot;.toColorInt()"
+            reformat="value"
+            imports="androidx.core.graphics.toColorInt"
+            priority="0">
+            <range
+                file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
+                startOffset="5527"
+                endOffset="5554"/>
+        </fix-replace>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
+            line="151"
+            column="42"
+            startOffset="5527"
+            endLine="151"
+            endColumn="69"
+            endOffset="5554"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `String.toColorInt` instead?">
+        <fix-replace
+            description="Replace with the toColorInt extension function"
+            family="Replace with the toColorInt extension function"
+            robot="true"
+            independent="true"
+            oldString="Color.parseColor(&quot;#F3F5F8&quot;)"
+            replacement="&quot;#F3F5F8&quot;.toColorInt()"
+            reformat="value"
+            imports="androidx.core.graphics.toColorInt"
+            priority="0">
+            <range
+                file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
+                startOffset="5560"
+                endOffset="5587"/>
+        </fix-replace>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
+            line="151"
+            column="75"
+            startOffset="5560"
+            endLine="151"
+            endColumn="102"
+            endOffset="5587"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `String.toColorInt` instead?">
+        <fix-replace
+            description="Replace with the toColorInt extension function"
+            family="Replace with the toColorInt extension function"
+            robot="true"
+            independent="true"
+            oldString="Color.parseColor(&quot;#2A3140&quot;)"
+            replacement="&quot;#2A3140&quot;.toColorInt()"
+            reformat="value"
+            imports="androidx.core.graphics.toColorInt"
+            priority="0">
+            <range
+                file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
+                startOffset="5621"
+                endOffset="5648"/>
+        </fix-replace>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
+            line="152"
+            column="34"
+            startOffset="5621"
+            endLine="152"
+            endColumn="61"
+            endOffset="5648"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `String.toColorInt` instead?">
+        <fix-replace
+            description="Replace with the toColorInt extension function"
+            family="Replace with the toColorInt extension function"
+            robot="true"
+            independent="true"
+            oldString="Color.parseColor(&quot;#E4E7EC&quot;)"
+            replacement="&quot;#E4E7EC&quot;.toColorInt()"
+            reformat="value"
+            imports="androidx.core.graphics.toColorInt"
+            priority="0">
+            <range
+                file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
+                startOffset="5654"
+                endOffset="5681"/>
+        </fix-replace>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
+            line="152"
+            column="67"
+            startOffset="5654"
+            endLine="152"
+            endColumn="94"
+            endOffset="5681"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `String.toUri` instead?">
+        <fix-replace
+            description="Replace with the toUri extension function"
+            family="Replace with the toUri extension function"
+            robot="true"
+            independent="true"
+            oldString="Uri.parse(&quot;package:${context.packageName}&quot;)"
+            replacement="&quot;package:${context.packageName}&quot;.toUri()"
+            reformat="value"
+            imports="androidx.core.net.toUri"
+            priority="0">
+            <range
+                file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayController.kt"
+                startOffset="1128"
+                endOffset="1171"/>
+        </fix-replace>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayController.kt"
+            line="35"
+            column="13"
+            startOffset="1128"
+            endLine="35"
+            endColumn="56"
+            endOffset="1171"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?">
+        <fix-composite
+            description="Replace with the edit extension function"
+            family="Replace with the edit extension function"
+            robot="true"
+            independent="true">
+            <fix-replace
+                description="Replace with edit"
+                robot="true"
+                independent="true"
+                oldString="edit"
+                replacement="edit"
+                reformat="value"
+                imports="androidx.core.content.edit"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayController.kt"
+                    startOffset="1319"
+                    endOffset="1323"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with ) {"
+                robot="true"
+                independent="true"
+                oldString=")"
+                replacement=") {"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayController.kt"
+                    startOffset="1324"
+                    endOffset="1325"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with }"
+                robot="true"
+                independent="true"
+                oldString=".apply()"
+                replacement="}"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayController.kt"
+                    startOffset="1384"
+                    endOffset="1392"/>
+            </fix-replace>
+            <fix-replace
+                description="Delete &quot;.&quot;"
+                robot="true"
+                independent="true"
+                oldString="."
+                replacement=""
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayController.kt"
+                    startOffset="1338"
+                    endOffset="1339"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with     "
+                robot="true"
+                independent="true"
+                oldString=""
+                replacement="    "
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayController.kt"
+                    startOffset="1326"
+                    endOffset="1326"/>
+            </fix-replace>
+        </fix-composite>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayController.kt"
+            line="39"
+            column="9"
+            startOffset="1248"
+            endLine="40"
+            endColumn="20"
+            endOffset="1325"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?">
+        <fix-composite
+            description="Replace with the edit extension function"
+            family="Replace with the edit extension function"
+            robot="true"
+            independent="true">
+            <fix-replace
+                description="Replace with edit"
+                robot="true"
+                independent="true"
+                oldString="edit"
+                replacement="edit"
+                reformat="value"
+                imports="androidx.core.content.edit"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/SettingsStore.kt"
+                    startOffset="2294"
+                    endOffset="2298"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with ) {"
+                robot="true"
+                independent="true"
+                oldString=")"
+                replacement=") {"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/SettingsStore.kt"
+                    startOffset="2299"
+                    endOffset="2300"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with }"
+                robot="true"
+                independent="true"
+                oldString=".apply()"
+                replacement="}"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/SettingsStore.kt"
+                    startOffset="2784"
+                    endOffset="2792"/>
+            </fix-replace>
+            <fix-replace
+                description="Delete &quot;.&quot;"
+                robot="true"
+                independent="true"
+                oldString="."
+                replacement=""
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/SettingsStore.kt"
+                    startOffset="2313"
+                    endOffset="2314"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with     "
+                robot="true"
+                independent="true"
+                oldString=""
+                replacement="    "
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/SettingsStore.kt"
+                    startOffset="2301"
+                    endOffset="2301"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with     "
+                robot="true"
+                independent="true"
+                oldString=""
+                replacement="    "
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/SettingsStore.kt"
+                    startOffset="2378"
+                    endOffset="2378"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with     "
+                robot="true"
+                independent="true"
+                oldString=""
+                replacement="    "
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/SettingsStore.kt"
+                    startOffset="2455"
+                    endOffset="2455"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with     "
+                robot="true"
+                independent="true"
+                oldString=""
+                replacement="    "
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/SettingsStore.kt"
+                    startOffset="2526"
+                    endOffset="2526"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with     "
+                robot="true"
+                independent="true"
+                oldString=""
+                replacement="    "
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/SettingsStore.kt"
+                    startOffset="2593"
+                    endOffset="2593"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with     "
+                robot="true"
+                independent="true"
+                oldString=""
+                replacement="    "
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/SettingsStore.kt"
+                    startOffset="2665"
+                    endOffset="2665"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with     "
+                robot="true"
+                independent="true"
+                oldString=""
+                replacement="    "
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/SettingsStore.kt"
+                    startOffset="2702"
+                    endOffset="2702"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with     "
+                robot="true"
+                independent="true"
+                oldString=""
+                replacement="    "
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/SettingsStore.kt"
+                    startOffset="2738"
+                    endOffset="2738"/>
+            </fix-replace>
+        </fix-composite>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/SettingsStore.kt"
+            line="57"
+            column="9"
+            startOffset="2288"
+            endLine="57"
+            endColumn="21"
+            endOffset="2300"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?">
+        <fix-composite
+            description="Replace with the edit extension function"
+            family="Replace with the edit extension function"
+            robot="true"
+            independent="true">
+            <fix-replace
+                description="Replace with edit"
+                robot="true"
+                independent="true"
+                oldString="edit"
+                replacement="edit"
+                reformat="value"
+                imports="androidx.core.content.edit"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/SettingsStore.kt"
+                    startOffset="4598"
+                    endOffset="4602"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with ) {"
+                robot="true"
+                independent="true"
+                oldString=")"
+                replacement=") {"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/SettingsStore.kt"
+                    startOffset="4603"
+                    endOffset="4604"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with }"
+                robot="true"
+                independent="true"
+                oldString=".apply()"
+                replacement="}"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/SettingsStore.kt"
+                    startOffset="4645"
+                    endOffset="4653"/>
+            </fix-replace>
+            <fix-replace
+                description="Delete &quot;.&quot;"
+                robot="true"
+                independent="true"
+                oldString="."
+                replacement=""
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/SettingsStore.kt"
+                    startOffset="4604"
+                    endOffset="4605"/>
+            </fix-replace>
+        </fix-composite>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/SettingsStore.kt"
+            line="112"
+            column="9"
+            startOffset="4592"
+            endLine="112"
+            endColumn="21"
+            endOffset="4604"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `String.toUri` instead?">
+        <fix-replace
+            description="Replace with the toUri extension function"
+            family="Replace with the toUri extension function"
+            robot="true"
+            independent="true"
+            oldString="Uri.parse(url)"
+            replacement="url.toUri()"
+            reformat="value"
+            imports="androidx.core.net.toUri"
+            priority="0">
+            <range
+                file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/tools/ToolRegistry.kt"
+                startOffset="32092"
+                endOffset="32106"/>
+        </fix-replace>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/tools/ToolRegistry.kt"
+            line="733"
+            column="49"
+            startOffset="32092"
+            endLine="733"
+            endColumn="63"
+            endOffset="32106"/>
+    </incident>
+
+    <incident
+        id="ClickableViewAccessibility"
+        severity="warning"
+        message="Custom view ``TextView`` has `setOnTouchListener` called on it but does not override `performClick`">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
+            line="314"
+            column="9"
+            startOffset="11392"
+            endLine="314"
+            endColumn="54"
+            endOffset="11437"/>
+    </incident>
+
+    <incident
+        id="SetTextI18n"
+        severity="warning"
+        message="String literal in `setText` can not be translated. Use Android resources instead.">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
+            line="176"
+            column="21"
+            startOffset="6512"
+            endLine="176"
+            endColumn="23"
+            endOffset="6514"/>
+    </incident>
+
+    <incident
+        id="SetTextI18n"
+        severity="warning"
+        message="String literal in `setText` can not be translated. Use Android resources instead.">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
+            line="189"
+            column="21"
+            startOffset="6997"
+            endLine="189"
+            endColumn="33"
+            endOffset="7009"/>
+    </incident>
+
+    <incident
+        id="SetTextI18n"
+        severity="warning"
+        message="String literal in `setText` can not be translated. Use Android resources instead.">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
+            line="303"
+            column="21"
+            startOffset="10986"
+            endLine="303"
+            endColumn="23"
+            endOffset="10988"/>
+    </incident>
+
+</incidents>

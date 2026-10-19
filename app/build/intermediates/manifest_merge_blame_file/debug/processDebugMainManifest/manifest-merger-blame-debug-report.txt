@@ -1,0 +1,248 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="dev.phoneagent"
+4    android:versionCode="1"
+5    android:versionName="1.0" >
+6
+7    <uses-sdk
+8        android:minSdkVersion="26"
+9        android:targetSdkVersion="35" />
+10
+11    <uses-permission android:name="android.permission.INTERNET" />
+11-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:5:5-67
+11-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:5:22-64
+12    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+12-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:6:5-78
+12-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:6:22-75
+13    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+13-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:7:5-77
+13-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:7:22-74
+14    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+14-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:8:5-89
+14-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:8:22-86
+15    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+15-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:9:5-77
+15-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:9:22-74
+16
+17    <queries>
+17-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:11:5-24:15
+18        <intent>
+18-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:12:9-15:18
+19            <action android:name="android.intent.action.MAIN" />
+19-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:13:13-65
+19-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:13:21-62
+20
+21            <category android:name="android.intent.category.LAUNCHER" />
+21-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:14:13-73
+21-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:14:23-70
+22        </intent>
+23        <intent>
+23-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:16:9-19:18
+24            <action android:name="android.intent.action.VIEW" />
+24-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:17:13-65
+24-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:17:21-62
+25
+26            <data android:scheme="https" />
+26-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:18:13-44
+26-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:18:19-41
+27        </intent>
+28        <intent>
+28-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:20:9-23:18
+29            <action android:name="android.intent.action.VIEW" />
+29-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:17:13-65
+29-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:17:21-62
+30
+31            <data android:scheme="http" />
+31-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:18:13-44
+31-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:18:19-41
+32        </intent>
+33    </queries>
+34
+35    <permission
+35-->[androidx.core:core:1.15.0] C:\Users\uvev1\.gradle\caches\8.13\transforms\2daadacbdffe29991584304b57b00f81\transformed\core-1.15.0\AndroidManifest.xml:22:5-24:47
+36        android:name="dev.phoneagent.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+36-->[androidx.core:core:1.15.0] C:\Users\uvev1\.gradle\caches\8.13\transforms\2daadacbdffe29991584304b57b00f81\transformed\core-1.15.0\AndroidManifest.xml:23:9-81
+37        android:protectionLevel="signature" />
+37-->[androidx.core:core:1.15.0] C:\Users\uvev1\.gradle\caches\8.13\transforms\2daadacbdffe29991584304b57b00f81\transformed\core-1.15.0\AndroidManifest.xml:24:9-44
+38
+39    <uses-permission android:name="dev.phoneagent.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+39-->[androidx.core:core:1.15.0] C:\Users\uvev1\.gradle\caches\8.13\transforms\2daadacbdffe29991584304b57b00f81\transformed\core-1.15.0\AndroidManifest.xml:26:5-97
+39-->[androidx.core:core:1.15.0] C:\Users\uvev1\.gradle\caches\8.13\transforms\2daadacbdffe29991584304b57b00f81\transformed\core-1.15.0\AndroidManifest.xml:26:22-94
+40
+41    <application
+41-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:26:5-79:19
+42        android:allowBackup="false"
+42-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:27:9-36
+43        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+43-->[androidx.core:core:1.15.0] C:\Users\uvev1\.gradle\caches\8.13\transforms\2daadacbdffe29991584304b57b00f81\transformed\core-1.15.0\AndroidManifest.xml:28:18-86
+44        android:dataExtractionRules="@xml/backup_rules"
+44-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:28:9-56
+45        android:debuggable="true"
+46        android:extractNativeLibs="false"
+47        android:fullBackupContent="false"
+47-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:29:9-42
+48        android:icon="@mipmap/ic_launcher"
+48-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:30:9-43
+49        android:label="@string/app_name"
+49-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:31:9-41
+50        android:roundIcon="@mipmap/ic_launcher_round"
+50-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:32:9-54
+51        android:supportsRtl="true"
+51-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:33:9-35
+52        android:theme="@style/Theme.PhoneAgent"
+52-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:34:9-48
+53        android:usesCleartextTraffic="true" >
+53-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:35:9-44
+54        <activity
+54-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:37:9-45:20
+55            android:name="dev.phoneagent.MainActivity"
+55-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:38:13-41
+56            android:exported="true"
+56-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:39:13-36
+57            android:windowSoftInputMode="adjustResize" >
+57-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:40:13-55
+58            <intent-filter>
+58-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:41:13-44:29
+59                <action android:name="android.intent.action.MAIN" />
+59-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:13:13-65
+59-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:13:21-62
+60
+61                <category android:name="android.intent.category.LAUNCHER" />
+61-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:14:13-73
+61-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:14:23-70
+62            </intent-filter>
+63        </activity>
+64
+65        <service
+65-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:47:9-59:19
+66            android:name="dev.phoneagent.accessibility.ScreenAgentService"
+66-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:48:13-61
+67            android:exported="true"
+67-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:49:13-36
+68            android:label="@string/accessibility_service_label"
+68-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:50:13-64
+69            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE" >
+69-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:51:13-79
+70            <intent-filter>
+70-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:53:13-55:29
+71                <action android:name="android.accessibilityservice.AccessibilityService" />
+71-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:54:17-92
+71-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:54:25-89
+72            </intent-filter>
+73
+74            <meta-data
+74-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:56:13-58:64
+75                android:name="android.accessibilityservice"
+75-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:57:17-60
+76                android:resource="@xml/screen_accessibility" />
+76-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:58:17-61
+77        </service>
+78
+79        <provider
+80            android:name="androidx.core.content.FileProvider"
+80-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:62:13-62
+81            android:authorities="dev.phoneagent.fileprovider"
+81-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:63:13-64
+82            android:exported="false"
+82-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:64:13-37
+83            android:grantUriPermissions="true" >
+83-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:65:13-47
+84            <meta-data
+84-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:66:13-68:54
+85                android:name="android.support.FILE_PROVIDER_PATHS"
+85-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:67:17-67
+86                android:resource="@xml/file_paths" />
+86-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:68:17-51
+87        </provider>
+88
+89        <service
+89-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:71:9-78:19
+90            android:name="dev.phoneagent.overlay.OverlayAssistantService"
+90-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:72:13-60
+91            android:exported="false"
+91-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:73:13-37
+92            android:foregroundServiceType="specialUse" >
+92-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:74:13-55
+93            <property
+93-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:75:13-77:65
+94                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+94-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:76:17-76
+95                android:value="Floating AI assistant overlay" />
+95-->C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\AndroidManifest.xml:77:17-62
+96        </service>
+97
+98        <activity
+98-->[androidx.compose.ui:ui-tooling-android:1.8.0] C:\Users\uvev1\.gradle\caches\8.13\transforms\dc1ba145687d027df13a1f03f3968c46\transformed\ui-tooling-release\AndroidManifest.xml:23:9-25:39
+99            android:name="androidx.compose.ui.tooling.PreviewActivity"
+99-->[androidx.compose.ui:ui-tooling-android:1.8.0] C:\Users\uvev1\.gradle\caches\8.13\transforms\dc1ba145687d027df13a1f03f3968c46\transformed\ui-tooling-release\AndroidManifest.xml:24:13-71
+100            android:exported="true" />
+100-->[androidx.compose.ui:ui-tooling-android:1.8.0] C:\Users\uvev1\.gradle\caches\8.13\transforms\dc1ba145687d027df13a1f03f3968c46\transformed\ui-tooling-release\AndroidManifest.xml:25:13-36
+101
+102        <provider
+102-->[androidx.emoji2:emoji2:1.4.0] C:\Users\uvev1\.gradle\caches\8.13\transforms\d976849e1b202547f9b627bb06ca178c\transformed\emoji2-1.4.0\AndroidManifest.xml:24:9-32:20
+103            android:name="androidx.startup.InitializationProvider"
+103-->[androidx.emoji2:emoji2:1.4.0] C:\Users\uvev1\.gradle\caches\8.13\transforms\d976849e1b202547f9b627bb06ca178c\transformed\emoji2-1.4.0\AndroidManifest.xml:25:13-67
+104            android:authorities="dev.phoneagent.androidx-startup"
+104-->[androidx.emoji2:emoji2:1.4.0] C:\Users\uvev1\.gradle\caches\8.13\transforms\d976849e1b202547f9b627bb06ca178c\transformed\emoji2-1.4.0\AndroidManifest.xml:26:13-68
+105            android:exported="false" >
+105-->[androidx.emoji2:emoji2:1.4.0] C:\Users\uvev1\.gradle\caches\8.13\transforms\d976849e1b202547f9b627bb06ca178c\transformed\emoji2-1.4.0\AndroidManifest.xml:27:13-37
+106            <meta-data
+106-->[androidx.emoji2:emoji2:1.4.0] C:\Users\uvev1\.gradle\caches\8.13\transforms\d976849e1b202547f9b627bb06ca178c\transformed\emoji2-1.4.0\AndroidManifest.xml:29:13-31:52
+107                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+107-->[androidx.emoji2:emoji2:1.4.0] C:\Users\uvev1\.gradle\caches\8.13\transforms\d976849e1b202547f9b627bb06ca178c\transformed\emoji2-1.4.0\AndroidManifest.xml:30:17-75
+108                android:value="androidx.startup" />
+108-->[androidx.emoji2:emoji2:1.4.0] C:\Users\uvev1\.gradle\caches\8.13\transforms\d976849e1b202547f9b627bb06ca178c\transformed\emoji2-1.4.0\AndroidManifest.xml:31:17-49
+109            <meta-data
+109-->[androidx.lifecycle:lifecycle-process:2.8.7] C:\Users\uvev1\.gradle\caches\8.13\transforms\787a6613d1524f505cbb03bca06e5480\transformed\lifecycle-process-2.8.7\AndroidManifest.xml:29:13-31:52
+110                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+110-->[androidx.lifecycle:lifecycle-process:2.8.7] C:\Users\uvev1\.gradle\caches\8.13\transforms\787a6613d1524f505cbb03bca06e5480\transformed\lifecycle-process-2.8.7\AndroidManifest.xml:30:17-78
+111                android:value="androidx.startup" />
+111-->[androidx.lifecycle:lifecycle-process:2.8.7] C:\Users\uvev1\.gradle\caches\8.13\transforms\787a6613d1524f505cbb03bca06e5480\transformed\lifecycle-process-2.8.7\AndroidManifest.xml:31:17-49
+112            <meta-data
+112-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\uvev1\.gradle\caches\8.13\transforms\9ed6f04e2e06c740f70e18ff0b272e77\transformed\profileinstaller-1.4.0\AndroidManifest.xml:29:13-31:52
+113                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+113-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\uvev1\.gradle\caches\8.13\transforms\9ed6f04e2e06c740f70e18ff0b272e77\transformed\profileinstaller-1.4.0\AndroidManifest.xml:30:17-85
+114                android:value="androidx.startup" />
+114-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\uvev1\.gradle\caches\8.13\transforms\9ed6f04e2e06c740f70e18ff0b272e77\transformed\profileinstaller-1.4.0\AndroidManifest.xml:31:17-49
+115        </provider>
+116
+117        <receiver
+117-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\uvev1\.gradle\caches\8.13\transforms\9ed6f04e2e06c740f70e18ff0b272e77\transformed\profileinstaller-1.4.0\AndroidManifest.xml:34:9-52:20
+118            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+118-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\uvev1\.gradle\caches\8.13\transforms\9ed6f04e2e06c740f70e18ff0b272e77\transformed\profileinstaller-1.4.0\AndroidManifest.xml:35:13-76
+119            android:directBootAware="false"
+119-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\uvev1\.gradle\caches\8.13\transforms\9ed6f04e2e06c740f70e18ff0b272e77\transformed\profileinstaller-1.4.0\AndroidManifest.xml:36:13-44
+120            android:enabled="true"
+120-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\uvev1\.gradle\caches\8.13\transforms\9ed6f04e2e06c740f70e18ff0b272e77\transformed\profileinstaller-1.4.0\AndroidManifest.xml:37:13-35
+121            android:exported="true"
+121-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\uvev1\.gradle\caches\8.13\transforms\9ed6f04e2e06c740f70e18ff0b272e77\transformed\profileinstaller-1.4.0\AndroidManifest.xml:38:13-36
+122            android:permission="android.permission.DUMP" >
+122-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\uvev1\.gradle\caches\8.13\transforms\9ed6f04e2e06c740f70e18ff0b272e77\transformed\profileinstaller-1.4.0\AndroidManifest.xml:39:13-57
+123            <intent-filter>
+123-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\uvev1\.gradle\caches\8.13\transforms\9ed6f04e2e06c740f70e18ff0b272e77\transformed\profileinstaller-1.4.0\AndroidManifest.xml:40:13-42:29
+124                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+124-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\uvev1\.gradle\caches\8.13\transforms\9ed6f04e2e06c740f70e18ff0b272e77\transformed\profileinstaller-1.4.0\AndroidManifest.xml:41:17-91
+124-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\uvev1\.gradle\caches\8.13\transforms\9ed6f04e2e06c740f70e18ff0b272e77\transformed\profileinstaller-1.4.0\AndroidManifest.xml:41:25-88
+125            </intent-filter>
+126            <intent-filter>
+126-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\uvev1\.gradle\caches\8.13\transforms\9ed6f04e2e06c740f70e18ff0b272e77\transformed\profileinstaller-1.4.0\AndroidManifest.xml:43:13-45:29
+127                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+127-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\uvev1\.gradle\caches\8.13\transforms\9ed6f04e2e06c740f70e18ff0b272e77\transformed\profileinstaller-1.4.0\AndroidManifest.xml:44:17-85
+127-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\uvev1\.gradle\caches\8.13\transforms\9ed6f04e2e06c740f70e18ff0b272e77\transformed\profileinstaller-1.4.0\AndroidManifest.xml:44:25-82
+128            </intent-filter>
+129            <intent-filter>
+129-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\uvev1\.gradle\caches\8.13\transforms\9ed6f04e2e06c740f70e18ff0b272e77\transformed\profileinstaller-1.4.0\AndroidManifest.xml:46:13-48:29
+130                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+130-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\uvev1\.gradle\caches\8.13\transforms\9ed6f04e2e06c740f70e18ff0b272e77\transformed\profileinstaller-1.4.0\AndroidManifest.xml:47:17-88
+130-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\uvev1\.gradle\caches\8.13\transforms\9ed6f04e2e06c740f70e18ff0b272e77\transformed\profileinstaller-1.4.0\AndroidManifest.xml:47:25-85
+131            </intent-filter>
+132            <intent-filter>
+132-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\uvev1\.gradle\caches\8.13\transforms\9ed6f04e2e06c740f70e18ff0b272e77\transformed\profileinstaller-1.4.0\AndroidManifest.xml:49:13-51:29
+133                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+133-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\uvev1\.gradle\caches\8.13\transforms\9ed6f04e2e06c740f70e18ff0b272e77\transformed\profileinstaller-1.4.0\AndroidManifest.xml:50:17-95
+133-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\uvev1\.gradle\caches\8.13\transforms\9ed6f04e2e06c740f70e18ff0b272e77\transformed\profileinstaller-1.4.0\AndroidManifest.xml:50:25-92
+134            </intent-filter>
+135        </receiver>
+136    </application>
+137
+138</manifest>
