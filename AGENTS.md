@@ -1,183 +1,336 @@
 # AGENTS.md
 
+Practical guide for developing, testing and shipping the Android AI-agent app.
+Keep this file updated when architecture, commands or UX conventions change.
+
 ## Project
 
-Native Android AI-agent app for controlling saved SSH servers and the phone itself.
-Stack: Kotlin, Jetpack Compose, Material 3, OkHttp, JSch, coroutines.
-`minSdk 26`, `compileSdk`/`targetSdk 35`, application id `dev.phoneagent`.
-UI language is Russian; the default agent system prompt is technical English.
+- Root: `C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent`
+- Package/application id: `dev.phoneagent`
+- Entry activity: `dev.phoneagent/.MainActivity`
+- Kotlin + Jetpack Compose + Material 3, `minSdk 26`, `compileSdk`/`targetSdk 35`
+- Current version label: `2.4`
+- UI language: Russian. Default agent system prompt: technical English.
 
-## Build and test
+## Quick build loop
 
-Gradle wrapper 8.13, JDK 17+ (Android Studio JBR or newer).
+Use PowerShell from the project root. The Gradle daemon is faster for iterative work; do not add
+`--no-daemon` unless diagnosing a stale daemon.
 
 ```powershell
+cd C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent
 .\gradlew.bat :app:assembleDebug
 .\gradlew.bat :app:lintDebug
 .\gradlew.bat :app:assembleDebug :app:lintDebug
+python tools\check_encoding.py
 ```
 
-APK: `app/build/outputs/apk/debug/app-debug.apk`.
+APK: `app\build\outputs\apk\debug\app-debug.apk`
 
-Install on a device:
+- First build downloads dependencies; subsequent builds are incremental.
+- Use `.\gradlew.bat :app:clean :app:assembleDebug` only when cache/build state is broken.
+- Release signing is not configured; only a debug APK is produced.
+- Android SDK path is in `local.properties` (git-ignored; do not commit it).
+- The build expects the SDK platform/build-tools for API 35 and JDK 17+.
+
+## Devices and install
+
+Always discover serials first; the phone serial can change and the cable may disconnect.
 
 ```powershell
-adb -s <serial> install -r app\build\outputs\apk\debug\app-debug.apk
-adb -s <serial> shell am force-stop dev.phoneagent
-adb -s <serial> shell am start -n dev.phoneagent/.MainActivity
+adb devices -l
+adb -s emulator-5554 install -r app\build\outputs\apk\debug\app-debug.apk
+adb -s RFCX2184XWT install -r app\build\outputs\apk\debug\app-debug.apk
 ```
 
-The Android SDK path is in `local.properties` (git-ignored). Do not commit it.
+Launch and inspect:
+
+```powershell
+adb -s emulator-5554 shell am force-stop dev.phoneagent
+adb -s emulator-5554 shell am start -n dev.phoneagent/.MainActivity
+adb -s emulator-5554 shell pidof dev.phoneagent
+adb -s emulator-5554 logcat -d -t 500 | Select-String "FATAL EXCEPTION"
+```
+
+- Emulator serial in this environment: `emulator-5554`.
+- Phone in this environment: `SM-S9210`, serial `RFCX2184XWT` (may disappear).
+- Cold start can take 8–15 seconds. Wait before UI automation; taps during the splash are lost.
+- `am start -W` may time out on a slow emulator; prefer `am start` + `Start-Sleep`.
+- After APK install/update, the Accessibility service and overlay foreground service may be stopped;
+  re-enable them in Settings.
+
+## UI automation shortcuts
+
+Dump the UI and pull it:
+
+```powershell
+adb -s emulator-5554 shell uiautomator dump /sdcard/ui.xml
+adb -s emulator-5554 pull /sdcard/ui.xml $env:TEMP\ui.xml
+```
+
+Interact:
+
+```powershell
+adb -s emulator-5554 shell input tap 540 1200
+adb -s emulator-5554 shell input text 'hello%sworld'   # %s = space; ASCII is reliable
+adb -s emulator-5554 shell input keyevent 4             # BACK (can exit the app; prefer force-stop)
+adb -s emulator-5554 shell input swipe 540 1800 540 600 500
+adb -s emulator-5554 shell screencap -p /sdcard/pa.png
+adb -s emulator-5554 pull /sdcard/pa.png $env:TEMP\pa.png
+```
+
+- `input text` with Cyrillic is unreliable. Use ASCII names for automated tests.
+- Screen sizes: emulator `1080x2400`, phone `1080x2340`.
+- Bottom navigation has 5 tabs: Chat, Models, Servers, MCP, Settings. Approx centers on a 1080-wide
+  device: x = 108, 324, 540, 756, 972; y ≈ 2248 (depends on insets).
+- When the keyboard/IME is visible, the bottom navigation is hidden by design. If automation gets
+  stuck, force-stop and relaunch the app to reset IME/nav state.
+- Use uiautomator bounds rather than hard-coded coordinates for dialogs; content shifts with keyboard.
 
 ## Architecture map
 
-- `data/Models.kt` — provider/model/SSH/API message data classes, provider presets, default system prompt.
-- `data/SettingsStore.kt` — encrypted preferences, provider/model persistence, legacy settings migration.
-- `data/ChatSession.kt` — persistent chat sessions and `ChatStore` (JSON files in `filesDir/chats`).
-- `net/ProviderApi.kt` — model discovery, free detection, chat-model filtering.
-- `net/OpenAiClient.kt` — OpenAI-compatible chat completions, tool calls, OpenCode Console → Go fallback.
-- `data/McpModels.kt` — MCP server/tool configuration.
-- `net/McpClient.kt` — Streamable HTTP MCP client (initialize, tools/list, tools/call).
-- `ui/McpScreen.kt` — MCP server management UI.
-- `agent/AgentEngine.kt` — tool-calling loop, history sanitization.
-- `tools/ToolRegistry.kt` — connection, file, phone and screen tool definitions/execution.
-- `ssh/SshRunner.kt` — JSch SSH/SFTP and local Android shell execution.
-- `accessibility/ScreenAgentService.kt` — opt-in AccessibilityService for screen text, taps, swipes, input and screenshots.
-- `MainViewModel.kt` — app state, chat sessions, model/provider selection, agent jobs.
-- `ui/Theme.kt` — fixed DeepSeek-like palette, typography, shapes.
-- `ui/ChatScreen.kt` — chat, top model chip, input bar.
-- `ui/Markdown.kt` — built-in Markdown renderer (no external Markdown library).
-- `ui/ModelPicker.kt` — collapsible provider groups, search, free filter.
-- `ui/ModelsScreen.kt` — provider cards, add/edit dialog, model fetching.
-- `ui/ServersScreen.kt` — SSH server CRUD and connection test.
-- `ui/SettingsScreen.kt` — overlay/screen switches, security notes, collapsed advanced limits/prompt.
-- `ui/ChatDrawer.kt` — chat list, date groups, rename/archive/delete, active model card.
-- `overlay/OverlayController.kt`, `overlay/OverlayAssistantService.kt` — floating assistant.
-- `MainActivity.kt` — scaffold, tabs, chat drawer, IME-aware bottom bar.
+```text
+app/src/main/java/dev/phoneagent/
+  MainActivity.kt                 scaffold, 5 tabs, drawer, IME handling, session reload on resume
+  MainViewModel.kt                app state, sessions, providers/models, MCP servers, agent jobs
+  data/
+    Models.kt                     provider/model/SSH/message models, presets, default prompt
+    SettingsStore.kt              encrypted prefs, provider/model/SSH/MCP persistence, migrations
+    ChatSession.kt                ChatEntry persistence + ChatStore (filesDir/chats)
+    McpModels.kt                  MCP server/tool configuration
+    ChatEntry.kt                  UI message entries
+  net/
+    ProviderApi.kt                models discovery + free/chat filters
+    OpenAiClient.kt               chat completions, tools, Console→Go fallback, output limits
+    McpClient.kt                  Streamable HTTP MCP JSON-RPC client
+  agent/
+    AgentEngine.kt                tool loop, history trimming, adaptive stop/no-progress guard
+  tools/
+    ToolRegistry.kt               all agent tools: profiles, files, shell, phone, screen, MCP routing
+  ssh/
+    SshRunner.kt                  JSch SSH/SFTP + local Android sh execution
+  accessibility/
+    ScreenAgentService.kt         opt-in screen text/taps/swipes/input/screenshot
+  overlay/
+    OverlayController.kt          overlay permission/state/start/stop
+    OverlayAssistantService.kt    floating bubble + panel, menu, chats, models, resize
+  ui/
+    Theme.kt                      fixed blue palette, typography, shapes
+    ChatScreen.kt                 chat, top bar, message menus, stop bar, input
+    Markdown.kt                   built-in Markdown renderer (no external library)
+    ModelPicker.kt                collapsible providers, search, free filter
+    ModelsScreen.kt               provider cards/editor, model fetch
+    ServersScreen.kt              SSH/local profile cards/editor/test
+    McpScreen.kt                  MCP server cards/editor/tool refresh
+    SettingsScreen.kt             overlay/screen cards, collapsed advanced limits/prompt
+    ChatDrawer.kt                 chat list, date groups, rename/archive/delete, active model card
+    Common.kt                     provider avatars/colors/short model names
+app/src/main/res/xml/
+  screen_accessibility.xml        AccessibilityService config
+  file_paths.xml                  FileProvider (generated/cache)
+app/src/main/AndroidManifest.xml  permissions, services, FileProvider, queries
+tools/check_encoding.py           UTF-8/mojibake guard
+```
 
-## Provider rules
+## Where to change what
 
-Supported presets: OpenRouter, OpenAI, OpenCode Console, OpenCode Go, DeepSeek API, Custom.
-Presets and endpoints live in `PROVIDER_PRESETS` in `data/Models.kt`.
+- **Add a provider preset**: `ProviderType` + `PROVIDER_PRESETS` in `data/Models.kt`; update
+  `ProviderApi.isChatModel`/free detection if needed; `ModelsScreen` consumes the preset list.
+- **Change provider endpoints**: `PROVIDER_PRESETS`; OpenCode Console/Go fallback is in `OpenAiClient`.
+- **Add/change the default system prompt**: `DEFAULT_SYSTEM_PROMPT` in `data/Models.kt`.
+  If replacing the default, update the legacy-default detection in `SettingsStore.loadSettings()`.
+- **Add a normal agent tool**: schema in `ToolRegistry.definitions()`, handler in `execute()`, mention
+  it in the prompt. Return a readable string; truncate long output.
+- **Add a screen tool**: `ScreenAgentService` method + `ToolRegistry` schema/handler + prompt.
+- **Add an MCP feature**: `McpModels.kt`, `SettingsStore` (`mcp_servers`), `McpClient`, `McpScreen`,
+  and MCP routing in `ToolRegistry`.
+- **Add a chat action**: `ChatScreen.kt` + `ChatEntry`/`ChatStore` if persistence is needed.
+- **Add a setting**: `AppSettings` + `SettingsStore` load/save + `MainViewModel` + `SettingsScreen`
+  (put secondary knobs in the collapsed "Дополнительно" section).
+- **Add a tab**: `MainActivity.kt` (titles, bottom nav, content switch) and the new screen.
+- **Change visual language**: `ui/Theme.kt`, `values/themes.xml`, `values-night/themes.xml`, app icon.
+- **Change SSH/local execution**: `SshRunner.execute`/`executeLocal`; SFTP is in the same file.
+- **Change overlay UI/menu**: `OverlayAssistantService` (classic Android views, not Compose).
+- **Change file sharing**: `FileProvider` authority `${applicationId}.fileprovider`, paths in
+  `res/xml/file_paths.xml`, helpers in `ToolRegistry`.
 
+## Defaults and data
+
+- Agent steps: default **50**, allowed **1–1000** (`AppSettings.maxSteps`).
+- Response tokens: default **2048**; `0` means omit `max_tokens`.
+- Temperature: default **0.7** (0.0–1.5).
+- Context: default **60** API messages, allowed 10–200; trimmed at user-message boundaries.
+- Providers: OpenRouter, OpenAI, OpenCode Console, OpenCode Go, DeepSeek API, Custom.
 - OpenCode Console: `https://opencode.ai/inference/openai/v1`, models `/inference/v1/models`.
 - OpenCode Go: `https://opencode.ai/inference/go/openai/v1`, models `/inference/go/v1/models`.
-- DeepSeek API: `https://api.deepseek.com`, models `/models`.
-- OpenAI/OpenRouter use standard `/v1` and `/api/v1` paths.
+- If Console returns 402/403/insufficient funds/free-tier, `OpenAiClient` retries via Go with the same
+  key/model. Free OpenCode models may still only work inside the OpenCode client.
+- Chat sessions: `filesDir/chats/<uuid>.json`; generated files: `filesDir/generated/`;
+  screenshots: `cacheDir/screenshots/`; shared prefs are encrypted.
+- MCP tool names: `mcp_<first-8-of-server-id>_<sanitized-remote-name>` (max 60 chars).
+- MCP transport: Streamable HTTP JSON-RPC. SSE-only servers need an HTTP gateway.
+- Tabs: 0 Chat, 1 Models, 2 Servers, 3 MCP, 4 Settings.
+- Default system prompt is technical English; UI remains Russian.
 
-Behaviour to preserve:
+## Providers and models
 
-- API keys and SSH credentials stay encrypted; never hardcode or log secrets.
-- Models are fetched from the provider's `modelsUrl`; provider setup supports a manual model ID fallback for custom servers.
-- `ProviderApi.isChatModel` hides non-chat and unsupported families. OpenCode exposes only its chat-completions subset; free models end with `-free`.
-- The model picker shows providers collapsed; active provider starts expanded. Search/free filters auto-expand results.
-- If an OpenCode Console request returns 402/403/insufficient funds/free-tier, `OpenAiClient` retries the same request through OpenCode Go with the same key/model. Keep this fallback working for Go subscribers.
-- Do not add web-session/cookie/token extraction from DeepSeek or other third-party apps. DeepSeek integration is API-key only; DeepSeek Web was removed.
+- Models are fetched from each provider's `modelsUrl`; custom providers use `modelsUrlForBase`.
+- Only enabled/chat-compatible models are listed. OpenCode is limited to its chat-completions subset.
+- Free detection: `-free`/`:free` IDs; OpenRouter also checks `pricing.prompt == 0`.
+- Provider setup auto-loads models; manual model fallback exists for custom servers without `/models`.
+- The model picker starts with the active provider expanded; search/free filter auto-expands matches.
+- Chat and the overlay both read the selected provider/model from `SettingsStore`.
+
+Test keys must never be committed. Use the running app or environment variables for manual API tests.
 
 ## MCP / skills
 
-- MCP servers are configured in `ui/McpScreen.kt` and persisted in `SettingsStore` (`mcp_servers`).
-- Transport: Streamable HTTP JSON-RPC (`initialize` → `notifications/initialized` → `tools/list`/`tools/call`). Accept both JSON and SSE response bodies. Legacy SSE-only servers may need an HTTP gateway.
-- Tool names are namespaced as `mcp_<first-8-of-server-id>_<sanitized-remote-name>` (max 60 chars). Cached tool schemas live in the server config; refresh on demand after edits.
-- `ToolRegistry.definitions()` merges cached tools from enabled servers; `execute()` routes `mcp_*` calls through `McpClient.callTool`.
-- `McpClient` handles Bearer tokens, custom `Key: Value` headers, session IDs (`Mcp-Session-Id`), pagination via `nextCursor`, and text content extraction. Images/audio are reported as placeholders.
-- Do not auto-enable untrusted MCP servers. Keep the trust warning and encrypted token storage.
-
-## Chat sessions
-
-- `ChatStore` persists one JSON file per session in app-private storage (`filesDir/chats`).
-- Each session stores UI entries (`ChatEntry`) and the API history (`ApiMessage`, including tool calls).
-- `MainViewModel` keeps `chat` and `apiHistory` for the current session. When switching sessions while a job runs, the old job is cancelled and bound-session checks prevent events from leaking into the new chat.
-- Chat titles: default `Новый чат`; auto-title from the first user message (44 chars). Rename/archive/delete are in the drawer long-press menu.
-- Persistence writes are serialized through a single IO dispatcher. Keep it that way.
-- Never clear a user's chat history without explicit intent.
-
-## Connection profiles
-
-- `SshServer` has `type`: `ssh` or `local`. Existing profiles without a type default to SSH.
-- SSH profiles use JSch; local profiles execute `sh -c` with the app UID (no root).
-- The agent can manage profiles through `server_add`, `server_update`, `server_delete`, `server_test` and run commands via `server_exec`.
-- SFTP upload/download is available for SSH profiles; local files are restricted to the app sandbox (`filesDir`, `cacheDir`).
-- Generated files go to `filesDir/generated`; sharing uses the `${applicationId}.fileprovider` FileProvider.
-- The system prompt allows credential collection only when the user explicitly asks to add/update a profile; never echo secrets back.
+- Add servers in the **MCP** tab: name, Streamable HTTP endpoint, optional Bearer token, custom headers.
+- Saving auto-refreshes tools; use "Обновить инструменты" after changing URL/token or server contents.
+- Cached tools/schemas live in the encrypted MCP server config and are merged into the agent tool list.
+- `ToolRegistry` routes `mcp_*` calls through `McpClient.callTool`.
+- `McpClient` supports session id (`Mcp-Session-Id`), JSON and SSE response bodies, `nextCursor`
+  pagination, text content extraction, and reports images/audio as placeholders.
+- MCP servers are executable extensions: only enable trusted endpoints. Tokens/headers are encrypted.
+- A local mock for emulator testing can be served from the host and reached at `http://10.0.2.2:<port>/mcp`.
 
 ## Agent and tools
 
-- `AgentEngine` adds the system prompt per request, appends tool calls/results and uses `settings.maxSteps` as a safety cap (default 50, allowed 1–1000). The no-progress guard prevents runaway loops.
-- Requests use `max_tokens` (when > 0), `temperature`, and a trimmed history limited by `settings.historyLimit` (trim only at user-message boundaries).
-- Adaptive stop logic: the agent stops when the model returns no tool calls, on a duplicated tool call (third identical call), or after four consecutive tool errors. Keep history valid by adding synthetic tool results for skipped calls.
-- Stop/cancel: `MainViewModel.stop()` cancels the job; OpenAI calls are cancellable via OkHttp, and shell/SSH/SFTP calls use `runInterruptible` so blocking processes are destroyed. Tool cancellation must rethrow `CancellationException` (see `ToolRegistry`).
-- `ToolRegistry` returns human-readable strings (errors included) and truncates long output.
-- Tools include: `list_servers`, `server_exec`, `server_add`, `server_update`, `server_delete`, `server_test`, `phone_shell`, `phone_write_file`, `phone_read_file`, `phone_list_files`, `phone_share_file`, `sftp_upload`, `sftp_download`, phone app/url/share/toast/device tools, and `screen_read`, `screen_click_text`, `screen_tap`, `screen_swipe`, `screen_type`, `screen_global`, `screen_screenshot`.
-- Add a tool by:
-  1. Adding a JSON schema in `definitions()`.
-  2. Handling its name in `execute()`.
-  3. Mentioning it in `DEFAULT_SYSTEM_PROMPT`.
-- Destructive SSH commands must remain confirmation-gated by the prompt. Do not silently add auto-execution for destructive actions.
-- Tool output is data; never present invented results as real.
+- `AgentEngine` sends the system prompt, trims history, runs the tool loop, and appends tool results.
+- Safety cap from `settings.maxSteps`; no-progress guard stops on the third identical tool call and
+  after four consecutive tool errors.
+- Tools include profile CRUD (`server_add/update/delete/test/exec`), SSH/SFTP, local `phone_shell`,
+  generated files (`phone_write_file/read_file/list_files/share_file`), phone intents, screen tools,
+  and MCP tools.
+- Cancellation: `MainViewModel.stop()` cancels the job. OpenAI/OkHttp calls cancel via callbacks;
+  shell/SSH/SFTP use `runInterruptible`. `ToolRegistry` must rethrow `CancellationException` instead
+  of turning it into a tool error.
+- Add tools with concise descriptions; the model relies on them for routing.
+
+## Chat sessions
+
+- `ChatStore` persists UI entries + API history per session under `filesDir/chats`.
+- `MainViewModel` keeps the current `chat` and `apiHistory`; switching chats cancels running work and
+  bound-session checks prevent old events from leaking into the new chat.
+- Titles auto-generate from the first user message; the drawer supports rename/archive/delete.
+- Writes are serialized on a single IO dispatcher. Keep that invariant.
+- Sessions reload on `ON_RESUME` so chats created by the overlay appear after returning to the app.
+- Do not clear user history without explicit intent.
 
 ## Screen access
 
-- Screen automation is opt-in through Android Accessibility settings. The service is declared with `BIND_ACCESSIBILITY_SERVICE` and configured in `res/xml/screen_accessibility.xml`.
-- `screen_read` returns visible text/editable elements; `screen_click_text`, `screen_tap`, `screen_swipe`, `screen_type`, `screen_global` and `screen_screenshot` act on the current screen.
-- Screenshots are saved under `cacheDir/screenshots`; the agent can share them with `phone_share_file` but does not analyze image pixels. Use `screen_read` for textual context.
-- The prompt must warn against password/payment screens. Keep the Settings warning visible.
+- Opt-in AccessibilityService: `ScreenAgentService`, config `res/xml/screen_accessibility.xml`.
+- Tools: `screen_read`, `screen_click_text`, `screen_tap`, `screen_swipe`, `screen_type`,
+  `screen_global`, `screen_screenshot`.
+- `screen_read` returns visible text/editable/clickable nodes with bounds; password fields are masked.
+- `foregroundRoot()` prefers the non-app application window, so the overlay can see the app behind it.
+- Screenshots are saved under `cacheDir/screenshots`; they are not analyzed as images by the model.
+- The overlay attaches a live screen snapshot to the system prompt (transient, not stored in history).
+- Keep the warning: never interact with password, payment or sensitive screens.
 
-## UI conventions
+Enable Accessibility for automated testing on the emulator:
 
-- Material 3, fixed palette (`#4D6BFE` primary), rounded 16–22 dp, light/dark support, no dynamic color.
-- Assistant messages render through `MarkdownText` (headings, lists, quotes, tables, fenced code + copy, links). User messages are plain text.
-- Both user and assistant text are selectable. Each message has a `⋯` menu: copy, and for user messages repeat/edit. The top bar copies the whole transcript.
-- Keep the input attached above the keyboard. The bottom navigation hides when `WindowInsets.ime` is visible; do not add extra navigation-bar padding in the chat input.
-- The chat drawer: date groups (`Сегодня`, `Вчера`, `Ранее`), previews, active model card, long-press actions.
-- Settings keeps the main screen clean: limits and the technical prompt are inside a collapsed "Дополнительно" section. Max steps defaults to 50 (max 1000); tokens, temperature and history limits are configurable there.
-- The chat shows an explicit "Остановить" bar while the agent runs; the input button also switches to stop. The overlay send button toggles to a stop button while a command is running.
-- The overlay header has a "⋯" menu: model switcher, chats, new dialog, window width (300/340/420dp), hide/show controls, stop command, close assistant. Chats are persisted through `ChatStore`.
-- In overlay mode, a live screen snapshot is attached to the system prompt; `ScreenAgentService` selects the non-app application window so it sees the app behind the overlay.
-- Avoid duplicating model pickers; use the top chat chip and the drawer model card.
-- Design language: restrained blue palette, no gratuitous gradients, consistent 16–22dp radii, clear hierarchy, compact density, no emoji decoration. Keep primary actions obvious and secondary actions behind menus.
-- Keep text and labels in Russian unless adding technical provider/tool metadata.
+```powershell
+adb -s emulator-5554 shell settings put secure enabled_accessibility_services dev.phoneagent/dev.phoneagent.accessibility.ScreenAgentService
+adb -s emulator-5554 shell settings put secure accessibility_enabled 1
+```
 
-## Overlay assistant
+Reinstalling the APK may reset this; use the Settings card to verify/enable again.
 
-- Requires `SYSTEM_ALERT_WINDOW`, `FOREGROUND_SERVICE_SPECIAL_USE`, and ideally `POST_NOTIFICATIONS`.
-- The service builds classic Android views (not Compose) with a solid primary header, quick chips (`Что на экране?`, `Назад`, `Домой`), status line and foreground notification with a Stop action.
-- The header menu supports model switching, saved chats, new dialog, window width, hiding controls, stopping the running command and closing the assistant.
-- The overlay loads settings per command and uses the same `AgentEngine`/tools as chat.
-- While a command runs, the overlay send button becomes a stop button; cancellation is the same as chat.
-- Start/stop only from the Settings switch (foreground user action). Do not auto-start from background.
-- Screen automation is an explicit product feature, gated by the user enabling the AccessibilityService. Keep the warning and do not add hidden/background screen reading.
+## Overlay
+
+- Requires `SYSTEM_ALERT_WINDOW`, `FOREGROUND_SERVICE_SPECIAL_USE`, ideally `POST_NOTIFICATIONS`.
+- Start/stop from the Settings switch; the service is not exported and should not be started by other apps.
+- Panel header menu: model switcher, saved chats, new dialog, window width (300/340/420 dp),
+  hide/show controls, stop running command, close assistant.
+- The send button turns into a stop button while a command runs; cancellation uses the same engine.
+- Overlay chats are persisted via `ChatStore`; the app reloads session metadata on resume.
+- The service uses classic Android views; keep it independent from Compose.
+- Test on emulator: grant draw-over-apps, toggle the switch, tap the bubble, open `⋯`.
 
 ## Security
 
-- `EncryptedSharedPreferences` for settings/providers/SSH credentials; backups are disabled.
-- Do not log API keys, tokens, passwords, or private keys.
-- Chat JSON files, generated files and screenshots are app-private. Do not move them to external/shared storage.
-- The overlay and screen tools can execute server/phone commands and tap the UI. Keep warnings in Settings and the confirmation rule in the system prompt.
-- AccessibilityService is exported with the system-only `BIND_ACCESSIBILITY_SERVICE` permission; do not weaken that.
-- Avoid adding other exported services/receivers that can be triggered by third-party apps.
+- `EncryptedSharedPreferences` stores API keys, tokens, SSH passwords/keys and MCP headers.
+- Backups are disabled. Chat JSON, generated files and screenshots stay app-private.
+- Do not log or echo secrets. Do not put real keys in source, AGENTS.md, tests or screenshots.
+- MCP tools and screen tools can perform real actions; keep warnings and prompt confirmation rules.
+- AccessibilityService uses the system-only `BIND_ACCESSIBILITY_SERVICE` permission; do not weaken it.
+- File sharing uses FileProvider with read-only URI grants.
 
-## Encoding caveat
+## Encoding rules (important)
 
-Source files are UTF-8 and contain Cyrillic. Do **not** rewrite them with PowerShell `Get-Content`/`Set-Content` or `[IO.File]::WriteAllText`; Windows PowerShell 5.1 can double-encode Cyrillic and ellipses. Use the editor/edit tools, or Python with explicit `encoding="utf-8"` and no BOM.
+Source files are UTF-8 and contain Cyrillic. Windows PowerShell 5.1 can silently write CP1251 bytes,
+which render as `?` or mojibake in the APK and break Cyrillic matching.
 
-## Verification checklist
+- Prefer the editor/edit tools or Python with explicit `encoding="utf-8"` (no BOM).
+- Do NOT rewrite source files with PowerShell `Get-Content`/`Set-Content` or
+  `[IO.File]::WriteAllText` when they contain Cyrillic.
+- Run the guard before shipping:
 
-- `assembleDebug` and `lintDebug` pass.
-- Add provider → models auto-fetch → free filter → model switch in chat.
-- Create chat, rename, archive, delete; force-stop and verify persistence.
-- Send a Markdown-heavy response; verify code block copy/table/link.
-- Open keyboard in chat; bottom nav hides and input sits above it.
-- Overlay: grant permissions, start, drag bubble, open panel, send a command.
-- SSH: test connection, list servers, execute a command.
-- Local shell: add a `local` profile, test it, run `getprop` via `server_exec`/`phone_shell`.
-- Agent CRUD: add/update/delete a profile through the tools; verify with `list_servers`.
-- Files: `phone_write_file` creates `filesDir/generated/...`; `phone_read_file`/`phone_share_file` work.
-- Screen: enable the AccessibilityService; `screen_read` returns the visible UI; tap/type/global actions work.
-- Message actions: copy, repeat, edit; copy-all from the top bar.
-- Limits: open "Дополнительно", change steps/tokens/temperature/history, save, restart, verify they persisted and are sent in requests.
-- Interrupt: run a long `sleep` through `server_exec` and tap Stop; verify the chat bar disappears, the process is killed and "Остановлено" is shown.
-- MCP: add a Streamable HTTP server, fetch tools, verify they appear in the agent tool list and a `mcp_*` call returns a result.
-- Overlay menu: open the "⋯" menu, switch model, load a chat, cycle width, hide controls, stop a command and close.
-- Encoding: run a UTF-8 mojibake scan over `app/src/main` before shipping; provider descriptions and MCP strings must be readable Cyrillic.
-- OpenCode Console with a Go key: verify the 402 fallback returns an answer.
+```powershell
+python tools\check_encoding.py
+```
+
+It fails on invalid UTF-8, U+FFFD, or CP1251-mojibake candidates. Models/provider descriptions and
+MCP strings are frequent victims; verify them in the UI after a build.
+
+## Smoke-test checklist
+
+1. `assembleDebug`, `lintDebug`, `python tools\check_encoding.py` pass.
+2. Fresh install → provider add → models auto-fetch → free filter → model switch.
+3. Chat: Markdown, copy/whole-chat copy, repeat/edit, stop bar.
+4. Chat list: new, rename, archive, delete; force-stop and verify persistence.
+5. Settings: advanced collapsed by default; steps default 50; save/restart limits.
+6. Interrupt: `server_exec` with `sleep 30`, tap Stop; no orphan process.
+7. Profiles: add local shell, test `getprop`, add/update/delete via agent tools.
+8. Files: agent writes `agent_test.md`; read/share works.
+9. MCP: add Streamable HTTP endpoint → tools load → agent calls an `mcp_*` tool.
+10. Screen: enable Accessibility → `screen_read` returns UI → tap/type works.
+11. Overlay: toggle, bubble, menu model/chat/width/hide/stop/close.
+12. OpenCode Console with a Go key: 402 falls back to Go and returns a response.
+13. Provider dialog and MCP header Cyrillic render correctly.
+
+## Common pitfalls
+
+- Splash/cold start: wait before tapping; use `dumpsys activity` or `pidof` to confirm.
+- IME hides bottom navigation; force-stop/relaunch instead of pressing Back blindly.
+- APK update may disable Accessibility/overlay; re-enable permissions.
+- MCP needs Streamable HTTP; an SSE-only URL will fail. Use `10.0.2.2` from the emulator.
+- Provider model fetch can take a few seconds; don't tap Save repeatedly.
+- `runInterruptible` is required around blocking shell/SSH/SFTP; never swallow `CancellationException`.
+- ChatStore writes are serialized; avoid adding concurrent writers.
+- Don't add web-session/cookie/token extraction for third-party services.
+- PowerShell encoding corruption is silent in the build; always run the encoding guard.
+
+## Design rules (anti-slop)
+
+- Fixed blue palette (`#4D6BFE`), light/dark, no dynamic color.
+- Consistent 16–22 dp card radii; compact but breathable spacing; one clear primary action per screen.
+- Progressive disclosure: secondary/destructive settings behind "Дополнительно" or menus.
+- Avoid gratuitous gradients, neon colors, emoji decoration, oversized headings and empty hero space.
+- Use one component language: same cards, chips, avatars and section headers across Chat/Models/Servers/MCP.
+- Keep top bar titles distinct from in-content section labels (no duplicated "MCP / MCP-серверы").
+- Chat keeps the assistant content primary; tool cards stay compact and collapsible.
+- The overlay uses a solid primary header, not decorative gradients.
+
+## Known limitations
+
+- MCP: Streamable HTTP only; stdio servers require a bridge; SSE-only servers may need a gateway.
+- Screen vision is accessibility text; screenshots are saved but not sent as image tokens.
+- Local shell runs as the app UID, not root.
+- OpenCode free models may be restricted to the OpenCode client; Go entitlement/fallback is required.
+- DeepSeek Web was removed; DeepSeek API only (official key).
+- SSH/local shell/SFTP only; no RDP/VNC clients.
+- Debug signing only; release/store packaging is not configured.
+
+## Useful ADB data commands
+
+```powershell
+adb -s emulator-5554 shell run-as dev.phoneagent ls files/chats
+adb -s emulator-5554 shell run-as dev.phoneagent cat files/chats/<id>.json
+adb -s emulator-5554 shell run-as dev.phoneagent ls files/generated
+adb -s emulator-5554 shell run-as dev.phoneagent ls cache/screenshots
+adb -s emulator-5554 shell pm clear dev.phoneagent   # destructive: wipes settings, chats, files
+```
+
+Encrypted preferences cannot be read with `cat`; inspect via the app UI instead. Never print secrets.
