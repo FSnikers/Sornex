@@ -15,11 +15,14 @@ import dev.phoneagent.data.ChatEntry
 import dev.phoneagent.data.ChatSession
 import dev.phoneagent.data.ChatStore
 import dev.phoneagent.data.DEFAULT_CHAT_TITLE
+import dev.phoneagent.data.McpServerConfig
+import dev.phoneagent.data.McpToolConfig
 import dev.phoneagent.data.ModelInfo
 import dev.phoneagent.data.ProviderConfig
 import dev.phoneagent.data.ProviderType
 import dev.phoneagent.data.SettingsStore
 import dev.phoneagent.data.SshServer
+import dev.phoneagent.net.McpClient
 import dev.phoneagent.net.ProviderApi
 import dev.phoneagent.net.ProviderApiException
 import dev.phoneagent.ssh.SshRunner
@@ -42,6 +45,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         private set
 
     var servers by mutableStateOf(store.loadServers())
+        private set
+
+    var mcpServers by mutableStateOf(store.loadMcpServers())
+        private set
+
+    var refreshingMcpId by mutableStateOf<String?>(null)
         private set
 
     var sessions by mutableStateOf<List<ChatSession>>(emptyList())
@@ -191,6 +200,21 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         createSessionInternal()
     }
 
+    fun reloadSessionsFromDisk() {
+        val loaded = chatStore.loadAll()
+        sessions = loaded
+        val current = currentSessionId
+        if (current == null || loaded.none { it.id == current }) {
+            val initial = loaded.firstOrNull { !it.archived }
+            if (initial != null) {
+                loadSession(initial)
+                sessionId = UUID.randomUUID().toString()
+            } else {
+                createSessionInternal()
+            }
+        }
+    }
+
     fun openChat(id: String) {
         if (id == currentSessionId) return
         stopForSwitch()
@@ -250,11 +274,20 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun saveBehaviorSettings(systemPrompt: String, maxSteps: Int) {
+    fun saveBehaviorSettings(
+        systemPrompt: String,
+        maxSteps: Int,
+        maxOutputTokens: Int,
+        temperature: Double,
+        historyLimit: Int
+    ) {
         updateSettings(
             settings.copy(
                 systemPrompt = systemPrompt.ifBlank { dev.phoneagent.data.DEFAULT_SYSTEM_PROMPT },
-                maxSteps = maxSteps.coerceIn(1, 20)
+                maxSteps = maxSteps.coerceIn(1, 1000),
+                maxOutputTokens = maxOutputTokens.coerceIn(0, 8192),
+                temperature = temperature.coerceIn(0.0, 1.5),
+                historyLimit = historyLimit.coerceIn(10, 200)
             )
         )
     }
@@ -340,6 +373,50 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             Result.failure(t)
         } finally {
             refreshingProviderId = null
+        }
+    }
+
+    fun upsertMcpServer(server: McpServerConfig): String {
+        val prepared = if (server.id.isBlank()) {
+            server.copy(id = UUID.randomUUID().toString())
+        } else {
+            server
+        }
+        val list = mcpServers.toMutableList()
+        val index = list.indexOfFirst { it.id == prepared.id }
+        if (index >= 0) list[index] = prepared else list.add(prepared)
+        mcpServers = list
+        store.saveMcpServers(list)
+        return prepared.id
+    }
+
+    fun deleteMcpServer(id: String) {
+        val list = mcpServers.filterNot { it.id == id }
+        mcpServers = list
+        store.saveMcpServers(list)
+    }
+
+    fun setMcpEnabled(id: String, enabled: Boolean) {
+        val list = mcpServers.map { if (it.id == id) it.copy(enabled = enabled) else it }
+        mcpServers = list
+        store.saveMcpServers(list)
+    }
+
+    suspend fun loadMcpTools(draft: McpServerConfig): List<McpToolConfig> =
+        withContext(Dispatchers.IO) { McpClient.fetchTools(draft) }
+
+    suspend fun refreshMcpServer(id: String): Result<Int> {
+        val server = mcpServers.firstOrNull { it.id == id }
+            ?: return Result.failure(ProviderApiException("MCP-сервер не найден"))
+        refreshingMcpId = id
+        return try {
+            val tools = withContext(Dispatchers.IO) { McpClient.fetchTools(server) }
+            upsertMcpServer(server.copy(tools = tools))
+            Result.success(tools.size)
+        } catch (t: Throwable) {
+            Result.failure(t)
+        } finally {
+            refreshingMcpId = null
         }
     }
 

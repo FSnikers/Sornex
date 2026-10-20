@@ -59,7 +59,7 @@ C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\build.gradle.kts:56: W
    However, you may simply not be aware that a more recent version is
    available, and that is what this lint check helps find.
 
-C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\overlay\OverlayAssistantService.kt:132: Warning: Unnecessary; SDK_INT is always >= 26 [ObsoleteSdkInt]
+C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\overlay\OverlayAssistantService.kt:147: Warning: Unnecessary; SDK_INT is always >= 26 [ObsoleteSdkInt]
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\res\mipmap-anydpi-v26: Warning: This folder configuration (v26) is unnecessary; minSdkVersion is 26. Merge all the resources in this folder into mipmap-anydpi. [ObsoleteSdkInt]
@@ -73,40 +73,37 @@ C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\res\mipmap-an
    where the version qualifier is less than or equal to the minSdkVersion,
    where the contents should be merged into the best folder.
 
-C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\overlay\OverlayAssistantService.kt:146: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
+C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\overlay\OverlayAssistantService.kt:161: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
         val surface = if (night) Color.parseColor("#1C212B") else Color.WHITE
                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~
-C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\overlay\OverlayAssistantService.kt:147: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
+C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\overlay\OverlayAssistantService.kt:162: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
         val onSurface = if (night) Color.parseColor("#F2F4F7") else Color.parseColor("#111827")
                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~
-C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\overlay\OverlayAssistantService.kt:147: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
+C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\overlay\OverlayAssistantService.kt:162: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
         val onSurface = if (night) Color.parseColor("#F2F4F7") else Color.parseColor("#111827")
                                                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~
-C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\overlay\OverlayAssistantService.kt:148: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
+C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\overlay\OverlayAssistantService.kt:163: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
         val onSurfaceVariant = if (night) Color.parseColor("#98A2B3") else Color.parseColor("#667085")
                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~
-C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\overlay\OverlayAssistantService.kt:148: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
+C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\overlay\OverlayAssistantService.kt:163: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
         val onSurfaceVariant = if (night) Color.parseColor("#98A2B3") else Color.parseColor("#667085")
                                                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
-C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\overlay\OverlayAssistantService.kt:149: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
+C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\overlay\OverlayAssistantService.kt:164: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
         val primary = if (night) Color.parseColor("#7C93FF") else Color.parseColor("#4D6BFE")
                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~
-C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\overlay\OverlayAssistantService.kt:149: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
+C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\overlay\OverlayAssistantService.kt:164: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
         val primary = if (night) Color.parseColor("#7C93FF") else Color.parseColor("#4D6BFE")
                                                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~
-C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\overlay\OverlayAssistantService.kt:150: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
-        val purple = Color.parseColor("#7C5CFC")
-                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~
-C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\overlay\OverlayAssistantService.kt:151: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
+C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\overlay\OverlayAssistantService.kt:165: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
         val fieldBackground = if (night) Color.parseColor("#252C38") else Color.parseColor("#F3F5F8")
                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~
-C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\overlay\OverlayAssistantService.kt:151: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
+C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\overlay\OverlayAssistantService.kt:165: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
         val fieldBackground = if (night) Color.parseColor("#252C38") else Color.parseColor("#F3F5F8")
                                                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~
-C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\overlay\OverlayAssistantService.kt:152: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
+C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\overlay\OverlayAssistantService.kt:166: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
         val outline = if (night) Color.parseColor("#2A3140") else Color.parseColor("#E4E7EC")
                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~
-C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\overlay\OverlayAssistantService.kt:152: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
+C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\overlay\OverlayAssistantService.kt:166: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
         val outline = if (night) Color.parseColor("#2A3140") else Color.parseColor("#E4E7EC")
                                                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~
 C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\overlay\OverlayController.kt:35: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
@@ -115,13 +112,16 @@ C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phon
 C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\overlay\OverlayController.kt:39: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         ^
-C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\data\SettingsStore.kt:57: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\data\SettingsStore.kt:69: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
         prefs.edit()
         ~~~~~~~~~~~~
-C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\data\SettingsStore.kt:112: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\data\SettingsStore.kt:177: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        prefs.edit().putString(KEY_MCP_SERVERS, array.toString()).apply()
+        ~~~~~~~~~~~~
+C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\data\SettingsStore.kt:197: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
         prefs.edit().putString(KEY_SERVERS, array.toString()).apply()
         ~~~~~~~~~~~~
-C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\tools\ToolRegistry.kt:733: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\tools\ToolRegistry.kt:783: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
                                                 ~~~~~~~~~~~~~~
 
@@ -178,7 +178,7 @@ C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phon
    </lint>
    ```
 
-C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\overlay\OverlayAssistantService.kt:314: Warning: Custom view `TextView` has setOnTouchListener called on it but does not override performClick [ClickableViewAccessibility]
+C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\overlay\OverlayAssistantService.kt:337: Warning: Custom view `TextView` has setOnTouchListener called on it but does not override performClick [ClickableViewAccessibility]
         bubbleView.setOnTouchListener(DragListener())
         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -189,13 +189,16 @@ C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phon
    actions should ideally be placed in View#performClick as some accessibility
    services invoke performClick when a click action should occur.
 
-C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\overlay\OverlayAssistantService.kt:176: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\overlay\OverlayAssistantService.kt:190: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
             text = "AI"
                     ~~
-C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\overlay\OverlayAssistantService.kt:189: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\overlay\OverlayAssistantService.kt:203: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
             text = "AI Ассистент"
                     ~~~~~~~~~~~~
-C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\overlay\OverlayAssistantService.kt:303: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\overlay\OverlayAssistantService.kt:209: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+            text = "Экран, MCP и телефон"
+                    ~~~~~~~~~~~~~~~~~~~~
+C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\overlay\OverlayAssistantService.kt:326: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
             text = "AI"
                     ~~
 
@@ -212,4 +215,4 @@ C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phon
 
    https://developer.android.com/guide/topics/resources/localization.html
 
-0 errors, 30 warnings
+0 errors, 31 warnings

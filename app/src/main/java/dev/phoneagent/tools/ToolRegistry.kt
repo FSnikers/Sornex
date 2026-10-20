@@ -11,8 +11,11 @@ import dev.phoneagent.accessibility.ScreenAgentService
 import dev.phoneagent.data.SettingsStore
 import dev.phoneagent.data.SshServer
 import dev.phoneagent.data.ToolCall
+import dev.phoneagent.net.McpClient
 import dev.phoneagent.ssh.SshRunner
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
@@ -248,6 +251,30 @@ class ToolRegistry(
             )
         )
 
+        store.loadMcpServers()
+            .filter { it.enabled }
+            .forEach { server ->
+                server.tools.forEach { mcpTool ->
+                    val schema = runCatching { JSONObject(mcpTool.inputSchema) }.getOrElse {
+                        JSONObject().put("type", "object").put("properties", JSONObject())
+                    }
+                    tools.put(
+                        JSONObject()
+                            .put("type", "function")
+                            .put(
+                                "function",
+                                JSONObject()
+                                    .put("name", mcpTool.exposedName)
+                                    .put(
+                                        "description",
+                                        ("[MCP: ${server.name}] ${mcpTool.description}").take(900)
+                                    )
+                                    .put("parameters", schema)
+                            )
+                    )
+                }
+            }
+
         tools.put(
             tool(
                 name = "phone_list_apps",
@@ -337,8 +364,14 @@ class ToolRegistry(
                 "phone_share_text" -> shareText(args.optString("text"))
                 "phone_toast" -> showToast(args.optString("text"))
                 "phone_device_info" -> deviceInfo()
-                else -> "Ошибка: неизвестный инструмент ${call.name}"
+                else -> if (call.name.startsWith("mcp_")) {
+                    mcpExec(call.name, args)
+                } else {
+                    "Ошибка: неизвестный инструмент ${call.name}"
+                }
             }
+        } catch (c: CancellationException) {
+            throw c
         } catch (t: Throwable) {
             "Ошибка выполнения ${call.name}: ${t.message ?: t.javaClass.simpleName}"
         }
@@ -377,7 +410,7 @@ class ToolRegistry(
             ?: return "Ошибка: профиль с id=$serverId не найден. Вызови list_servers."
         val timeout = args.optInt("timeout_sec", 60).coerceIn(1, 300)
         val result = withContext(Dispatchers.IO) {
-            SshRunner.execute(server, command, timeout)
+            runInterruptible { SshRunner.execute(server, command, timeout) }
         }
         val label = if (server.type == SshServer.TYPE_LOCAL) {
             "${server.name} (локальный shell)"
@@ -518,7 +551,7 @@ class ToolRegistry(
         if (command.isBlank()) return "Ошибка: пустая команда"
         val timeout = args.optInt("timeout_sec", 30).coerceIn(1, 120)
         val result = withContext(Dispatchers.IO) {
-            SshRunner.executeLocal(command, timeout)
+            runInterruptible { SshRunner.executeLocal(command, timeout) }
         }
         return "Android shell (UID приложения, без root):\n$result"
     }
@@ -594,7 +627,7 @@ class ToolRegistry(
             ?: return "Ошибка: локальный файл не найден или вне песочницы"
         val remote = args.optString("remote_path")
         if (remote.isBlank()) return "Ошибка: нужен remote_path"
-        withContext(Dispatchers.IO) { SshRunner.sftpUpload(server, local, remote) }
+        withContext(Dispatchers.IO) { runInterruptible { SshRunner.sftpUpload(server, local, remote) } }
         return "Файл ${local.name} загружен на ${server.name}:$remote"
     }
 
@@ -610,8 +643,25 @@ class ToolRegistry(
             }
         )
         val destination = File(generatedDir(), name)
-        withContext(Dispatchers.IO) { SshRunner.sftpDownload(server, remote, destination) }
+        withContext(Dispatchers.IO) { runInterruptible { SshRunner.sftpDownload(server, remote, destination) } }
         return "Файл скачан: ${destination.absolutePath}\nРазмер: ${destination.length()} байт"
+    }
+
+    private suspend fun mcpExec(name: String, args: JSONObject): String {
+        val pair = store.loadMcpServers()
+            .filter { it.enabled }
+            .firstNotNullOfOrNull { server ->
+                server.tools.firstOrNull { it.exposedName == name }?.let { server to it }
+            }
+            ?: return "Ошибка: MCP-инструмент $name не найден или его сервер отключён"
+        return withContext(Dispatchers.IO) {
+            runCatching {
+                McpClient.callTool(pair.first, pair.second.remoteName, args.toString())
+            }.getOrElse {
+                if (it is CancellationException) throw it
+                "Ошибка MCP ${pair.first.name}: ${it.message ?: it.javaClass.simpleName}"
+            }
+        }
     }
 
     private suspend fun screenRead(): String {

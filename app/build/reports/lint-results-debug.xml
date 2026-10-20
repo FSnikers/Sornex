@@ -127,7 +127,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\overlay\OverlayAssistantService.kt"
-            line="132"
+            line="147"
             column="13"/>
     </issue>
 
@@ -155,7 +155,7 @@
         errorLine2="                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\overlay\OverlayAssistantService.kt"
-            line="146"
+            line="161"
             column="34"/>
     </issue>
 
@@ -171,7 +171,7 @@
         errorLine2="                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\overlay\OverlayAssistantService.kt"
-            line="147"
+            line="162"
             column="36"/>
     </issue>
 
@@ -187,7 +187,7 @@
         errorLine2="                                                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\overlay\OverlayAssistantService.kt"
-            line="147"
+            line="162"
             column="69"/>
     </issue>
 
@@ -203,7 +203,7 @@
         errorLine2="                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\overlay\OverlayAssistantService.kt"
-            line="148"
+            line="163"
             column="43"/>
     </issue>
 
@@ -219,7 +219,7 @@
         errorLine2="                                                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\overlay\OverlayAssistantService.kt"
-            line="148"
+            line="163"
             column="76"/>
     </issue>
 
@@ -235,7 +235,7 @@
         errorLine2="                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\overlay\OverlayAssistantService.kt"
-            line="149"
+            line="164"
             column="34"/>
     </issue>
 
@@ -251,24 +251,8 @@
         errorLine2="                                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\overlay\OverlayAssistantService.kt"
-            line="149"
+            line="164"
             column="67"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        severity="Warning"
-        message="Use the KTX extension function `String.toColorInt` instead?"
-        category="Productivity"
-        priority="6"
-        summary="Use KTX extension function"
-        explanation="The Android KTX libraries decorates the Android platform SDK as well as various libraries with more convenient extension functions available from Kotlin, allowing you to use default parameters, named parameters, and more."
-        errorLine1="        val purple = Color.parseColor(&quot;#7C5CFC&quot;)"
-        errorLine2="                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\overlay\OverlayAssistantService.kt"
-            line="150"
-            column="22"/>
     </issue>
 
     <issue
@@ -283,7 +267,7 @@
         errorLine2="                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\overlay\OverlayAssistantService.kt"
-            line="151"
+            line="165"
             column="42"/>
     </issue>
 
@@ -299,7 +283,7 @@
         errorLine2="                                                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\overlay\OverlayAssistantService.kt"
-            line="151"
+            line="165"
             column="75"/>
     </issue>
 
@@ -315,7 +299,7 @@
         errorLine2="                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\overlay\OverlayAssistantService.kt"
-            line="152"
+            line="166"
             column="34"/>
     </issue>
 
@@ -331,7 +315,7 @@
         errorLine2="                                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\overlay\OverlayAssistantService.kt"
-            line="152"
+            line="166"
             column="67"/>
     </issue>
 
@@ -379,7 +363,23 @@
         errorLine2="        ~~~~~~~~~~~~">
         <location
             file="C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\data\SettingsStore.kt"
-            line="57"
+            line="69"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        severity="Warning"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?"
+        category="Productivity"
+        priority="6"
+        summary="Use KTX extension function"
+        explanation="The Android KTX libraries decorates the Android platform SDK as well as various libraries with more convenient extension functions available from Kotlin, allowing you to use default parameters, named parameters, and more."
+        errorLine1="        prefs.edit().putString(KEY_MCP_SERVERS, array.toString()).apply()"
+        errorLine2="        ~~~~~~~~~~~~">
+        <location
+            file="C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\data\SettingsStore.kt"
+            line="177"
             column="9"/>
     </issue>
 
@@ -395,7 +395,7 @@
         errorLine2="        ~~~~~~~~~~~~">
         <location
             file="C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\data\SettingsStore.kt"
-            line="112"
+            line="197"
             column="9"/>
     </issue>
 
@@ -411,7 +411,7 @@
         errorLine2="                                                ~~~~~~~~~~~~~~">
         <location
             file="C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\tools\ToolRegistry.kt"
-            line="733"
+            line="783"
             column="49"/>
     </issue>
 
@@ -427,7 +427,7 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\overlay\OverlayAssistantService.kt"
-            line="314"
+            line="337"
             column="9"/>
     </issue>
 
@@ -445,7 +445,7 @@
         errorLine2="                    ~~">
         <location
             file="C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\overlay\OverlayAssistantService.kt"
-            line="176"
+            line="190"
             column="21"/>
     </issue>
 
@@ -463,7 +463,25 @@
         errorLine2="                    ~~~~~~~~~~~~">
         <location
             file="C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\overlay\OverlayAssistantService.kt"
-            line="189"
+            line="203"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        severity="Warning"
+        message="String literal in `setText` can not be translated. Use Android resources instead."
+        category="Internationalization"
+        priority="6"
+        summary="TextView Internationalization"
+        explanation="When calling `TextView#setText`&#xA;* Never call `Number#toString()` to format numbers; it will not handle fraction separators and locale-specific digits properly. Consider using `String#format` with proper format specifications (`%d` or `%f`) instead.&#xA;* Do not pass a string literal (e.g. &quot;Hello&quot;) to display text. Hardcoded text can not be properly translated to other languages. Consider using Android resource strings instead.&#xA;* Do not build messages by concatenating text chunks. Such messages can not be properly translated."
+        url="https://developer.android.com/guide/topics/resources/localization.html"
+        urls="https://developer.android.com/guide/topics/resources/localization.html"
+        errorLine1="            text = &quot;Экран, MCP и телефон&quot;"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\overlay\OverlayAssistantService.kt"
+            line="209"
             column="21"/>
     </issue>
 
@@ -481,7 +499,7 @@
         errorLine2="                    ~~">
         <location
             file="C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent\app\src\main\java\dev\phoneagent\overlay\OverlayAssistantService.kt"
-            line="303"
+            line="326"
             column="21"/>
     </issue>
 

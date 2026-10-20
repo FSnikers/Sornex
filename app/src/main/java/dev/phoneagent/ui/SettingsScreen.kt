@@ -19,12 +19,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.SmartToy
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
@@ -42,7 +46,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -50,8 +53,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import java.util.Locale
 import dev.phoneagent.MainViewModel
 import dev.phoneagent.accessibility.ScreenAgentService
 import dev.phoneagent.data.DEFAULT_SYSTEM_PROMPT
@@ -64,15 +69,22 @@ fun SettingsScreen(vm: MainViewModel) {
     val context = LocalContext.current
 
     var prompt by remember(saved.systemPrompt) { mutableStateOf(saved.systemPrompt) }
-    var maxSteps by remember(saved.maxSteps) { mutableFloatStateOf(saved.maxSteps.toFloat()) }
+    var maxStepsText by remember(saved.maxSteps) { mutableStateOf(saved.maxSteps.toString()) }
+    var maxOutputTokens by remember(saved.maxOutputTokens) {
+        mutableFloatStateOf(saved.maxOutputTokens.toFloat())
+    }
+    var temperature by remember(saved.temperature) {
+        mutableFloatStateOf(saved.temperature.toFloat())
+    }
+    var historyLimit by remember(saved.historyLimit) {
+        mutableFloatStateOf(saved.historyLimit.toFloat())
+    }
     var notice by remember { mutableStateOf<String?>(null) }
+    var advancedExpanded by remember { mutableStateOf(false) }
 
     var overlayEnabled by remember { mutableStateOf(OverlayController.isEnabled(context)) }
     var overlayError by remember { mutableStateOf<String?>(null) }
     var screenControlEnabled by remember { mutableStateOf(ScreenAgentService.isEnabled(context)) }
-
-    var developerMode by remember { mutableStateOf(false) }
-    var versionClicks by remember { mutableIntStateOf(0) }
 
     fun startOverlay() {
         if (!OverlayController.canDraw(context)) {
@@ -295,16 +307,48 @@ fun SettingsScreen(vm: MainViewModel) {
             }
         }
 
-        if (developerMode) {
+        Surface(
+            shape = RoundedCornerShape(18.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)),
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { advancedExpanded = !advancedExpanded }
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 13.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    Icons.Default.Tune,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary
+                )
+                Spacer(Modifier.width(10.dp))
+                Text(
+                    "Дополнительно",
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Icon(
+                    if (advancedExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                    contentDescription = if (advancedExpanded) "Свернуть" else "Развернуть",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+
+        if (advancedExpanded) {
             Card(
                 shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f))
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.3f))
             ) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("Для разработчика", style = MaterialTheme.typography.titleMedium)
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Лимиты и ответы ИИ", style = MaterialTheme.typography.titleMedium)
                     Text(
-                        "Системный промпт и лимит шагов. Обычному пользователю эти настройки не нужны.",
+                        "По умолчанию агент делает до 50 шагов. Токены ограничивают длину ответа, контекст — сколько последних сообщений отправлять модели. Температура влияет на вариативность.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -314,7 +358,7 @@ fun SettingsScreen(vm: MainViewModel) {
                         label = { Text("Системный промпт") },
                         modifier = Modifier.fillMaxWidth(),
                         minLines = 8,
-                        maxLines = 16
+                        maxLines = 18
                     )
                     TextButton(
                         onClick = {
@@ -325,19 +369,65 @@ fun SettingsScreen(vm: MainViewModel) {
                     ) {
                         Text("Сбросить к стандартному")
                     }
+
+                    OutlinedTextField(
+                        value = maxStepsText,
+                        onValueChange = {
+                            maxStepsText = it.filter { ch -> ch.isDigit() }.take(4)
+                            notice = null
+                        },
+                        label = { Text("Максимум шагов (1–1000)") },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                    )
+
+                    val tokens = maxOutputTokens.roundToInt()
                     Text(
-                        "Максимум шагов агента: ${maxSteps.roundToInt()}",
+                        if (tokens == 0) "Токенов в ответе: без лимита"
+                        else "Токенов в ответе: $tokens",
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Slider(
-                        value = maxSteps,
-                        onValueChange = { maxSteps = it; notice = null },
-                        valueRange = 4f..24f,
-                        steps = 19
+                        value = maxOutputTokens,
+                        onValueChange = { maxOutputTokens = it; notice = null },
+                        valueRange = 0f..8192f,
+                        steps = 31
                     )
+
+                    Text(
+                        "Температура: ${String.format(Locale.US, "%.1f", temperature)}",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Slider(
+                        value = temperature,
+                        onValueChange = { temperature = it; notice = null },
+                        valueRange = 0f..1.5f,
+                        steps = 14
+                    )
+
+                    Text(
+                        "Сообщений в контексте: ${historyLimit.roundToInt()}",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Slider(
+                        value = historyLimit,
+                        onValueChange = { historyLimit = it; notice = null },
+                        valueRange = 10f..200f,
+                        steps = 18
+                    )
+
                     Button(
                         onClick = {
-                            vm.saveBehaviorSettings(prompt, maxSteps.roundToInt())
+                            val steps = maxStepsText.toIntOrNull()?.coerceIn(1, 1000) ?: 50
+                            maxStepsText = steps.toString()
+                            vm.saveBehaviorSettings(
+                                systemPrompt = prompt,
+                                maxSteps = steps,
+                                maxOutputTokens = maxOutputTokens.roundToInt(),
+                                temperature = temperature.toDouble(),
+                                historyLimit = historyLimit.roundToInt()
+                            )
                             notice = "Настройки сохранены"
                         },
                         modifier = Modifier.fillMaxWidth()
@@ -356,21 +446,10 @@ fun SettingsScreen(vm: MainViewModel) {
         }
 
         Text(
-            "AI Server Agent · версия 2.1",
+            "AI Server Agent · версия 2.4",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier
-                .clickable {
-                    if (!developerMode) {
-                        versionClicks += 1
-                        if (versionClicks >= 7) {
-                            developerMode = true
-                            versionClicks = 0
-                            notice = "Режим разработчика включён"
-                        }
-                    }
-                }
-                .padding(top = 4.dp, bottom = 24.dp)
+            modifier = Modifier.padding(top = 4.dp, bottom = 24.dp)
         )
     }
 }

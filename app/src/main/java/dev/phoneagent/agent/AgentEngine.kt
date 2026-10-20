@@ -29,15 +29,22 @@ class AgentEngine(
         provider: ProviderConfig,
         model: ModelInfo,
         sessionId: String,
+        extraContext: String? = null,
         onEvent: suspend (AgentEvent) -> Unit
     ) {
         sanitizeHistory(history)
         history.add(ApiMessage(role = "user", content = userText))
 
-        val client = OpenAiClient(provider, model.id, sessionId)
+        val client = OpenAiClient(
+            provider = provider,
+            modelId = model.id,
+            sessionId = sessionId,
+            maxOutputTokens = settings.maxOutputTokens,
+            temperature = settings.temperature
+        )
         val registry = ToolRegistry(context, store)
         val tools = registry.definitions()
-        val maxSteps = settings.maxSteps.coerceIn(4, 24)
+        val maxSteps = settings.maxSteps.coerceIn(1, 1000)
         var finished = false
         var lastFingerprint: String? = null
         var repeatCount = 0
@@ -46,9 +53,18 @@ class AgentEngine(
         for (step in 0 until maxSteps) {
             currentCoroutineContext().ensureActive()
 
-            val request = ArrayList<ApiMessage>(history.size + 1)
-            request.add(ApiMessage(role = "system", content = settings.systemPrompt))
-            request.addAll(history)
+            val trimmedHistory = trimHistory(history, settings.historyLimit)
+            val systemContent = buildString {
+                append(settings.systemPrompt)
+                if (!extraContext.isNullOrBlank()) {
+                    append("\n\nLIVE SCREEN CONTEXT\nThe user is interacting with another app through a floating overlay. Visible UI snapshot (may be partial):\n")
+                    append(extraContext.take(7000))
+                    append("\nUse this snapshot to identify text fields, buttons and the active app. Call screen_read if you need a fresh view. Do not interact with password, payment or sensitive screens.")
+                }
+            }
+            val request = ArrayList<ApiMessage>(trimmedHistory.size + 1)
+            request.add(ApiMessage(role = "system", content = systemContent))
+            request.addAll(trimmedHistory)
 
             val reply = client.complete(request, tools)
             val text = reply.content?.trim().orEmpty()
@@ -157,6 +173,22 @@ class AgentEngine(
             history.add(ApiMessage(role = "assistant", content = message))
             onEvent(AgentEvent.AssistantText(message))
         }
+    }
+
+    private fun trimHistory(history: List<ApiMessage>, limit: Int): List<ApiMessage> {
+        if (limit <= 0 || history.size <= limit) return history
+        var start = history.size - limit
+        while (start < history.size && history[start].role != "user") {
+            start++
+        }
+        if (start >= history.size) {
+            val lastUser = history.indexOfLast { it.role == "user" }
+            start = if (lastUser >= 0) lastUser else 0
+        }
+        while (start < history.size && history[start].role == "tool") {
+            start++
+        }
+        return if (start <= 0) history else history.subList(start, history.size)
     }
 
     private fun sanitizeHistory(history: MutableList<ApiMessage>) {

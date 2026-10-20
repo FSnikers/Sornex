@@ -5,22 +5,22 @@
                     <map id="android.intent.action.VIEW (used to start an activity)">
                         <location id="0"
                             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/tools/ToolRegistry.kt"
-                            line="733"
+                            line="783"
                             column="22"
-                            startOffset="32065"
-                            endLine="733"
+                            startOffset="34288"
+                            endLine="783"
                             endColumn="64"
-                            endOffset="32107"/>
+                            endOffset="34330"/>
                     </map>
                     <map id="android.settings.ACCESSIBILITY_SETTINGS (used to start an activity)">
                         <location id="0"
                             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/ui/SettingsScreen.kt"
-                            line="259"
+                            line="271"
                             column="51"
-                            startOffset="11702"
-                            endLine="259"
+                            startOffset="12254"
+                            endLine="271"
                             endColumn="97"
-                            endOffset="11748"/>
+                            endOffset="12300"/>
                     </map>
             </map>
     </map>

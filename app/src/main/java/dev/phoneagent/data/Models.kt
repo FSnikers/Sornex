@@ -8,7 +8,7 @@ enum class ProviderType(val title: String) {
     OPENCODE("OpenCode"),
     OPENCODE_GO("OpenCode Go"),
     DEEPSEEK("DeepSeek"),
-    CUSTOM("РЎРІРѕР№ API")
+    CUSTOM("Свой API")
 }
 
 data class ModelInfo(
@@ -48,7 +48,10 @@ data class AppSettings(
     val selectedProviderId: String? = null,
     val selectedModelId: String? = null,
     val systemPrompt: String = DEFAULT_SYSTEM_PROMPT,
-    val maxSteps: Int = 16
+    val maxSteps: Int = 50,
+    val maxOutputTokens: Int = 2048,
+    val temperature: Double = 0.7,
+    val historyLimit: Int = 60
 ) {
     fun activeProvider(): ProviderConfig? =
         providers.firstOrNull { it.id == selectedProviderId } ?: providers.firstOrNull()
@@ -87,7 +90,7 @@ data class ProviderPreset(
 val PROVIDER_PRESETS: List<ProviderPreset> = listOf(
     ProviderPreset(
         type = ProviderType.OPENROUTER,
-        description = "Claude, GPT, Gemini Рё РґСЂСѓРіРёРµ РјРѕРґРµР»Рё С‡РµСЂРµР· РѕРґРёРЅ РєР»СЋС‡",
+        description = "Claude, GPT, Gemini и другие модели через один ключ",
         baseUrl = "https://openrouter.ai/api/v1",
         modelsUrl = "https://openrouter.ai/api/v1/models",
         supportsFreeFilter = true,
@@ -95,14 +98,14 @@ val PROVIDER_PRESETS: List<ProviderPreset> = listOf(
     ),
     ProviderPreset(
         type = ProviderType.OPENAI,
-        description = "РћС„РёС†РёР°Р»СЊРЅС‹Р№ API OpenAI",
+        description = "Официальный API OpenAI",
         baseUrl = "https://api.openai.com/v1",
         modelsUrl = "https://api.openai.com/v1/models",
         defaultModelHints = listOf("gpt-4o-mini", "gpt-4o", "gpt-4.1-mini")
     ),
     ProviderPreset(
         type = ProviderType.OPENCODE,
-        description = "OpenCode Console: РјРѕРґРµР»Рё РїРѕ API-РєР»СЋС‡Сѓ oc_sk_вЂ¦",
+        description = "OpenCode Console: модели по API-ключу oc_sk_…",
         baseUrl = "https://opencode.ai/inference/openai/v1",
         modelsUrl = "https://opencode.ai/inference/v1/models",
         supportsFreeFilter = true,
@@ -115,7 +118,7 @@ val PROVIDER_PRESETS: List<ProviderPreset> = listOf(
     ),
     ProviderPreset(
         type = ProviderType.OPENCODE_GO,
-        description = "РџРѕРґРїРёСЃРєР° OpenCode Go: РјРѕРґРµР»Рё РІРєР»СЋС‡РµРЅС‹ РІ С‚Р°СЂРёС„",
+        description = "Подписка OpenCode Go: модели включены в тариф",
         baseUrl = "https://opencode.ai/inference/go/openai/v1",
         modelsUrl = "https://opencode.ai/inference/go/v1/models",
         supportsFreeFilter = true,
@@ -128,14 +131,14 @@ val PROVIDER_PRESETS: List<ProviderPreset> = listOf(
     ),
     ProviderPreset(
         type = ProviderType.DEEPSEEK,
-        description = "РћС„РёС†РёР°Р»СЊРЅС‹Р№ API DeepSeek (platform.deepseek.com)",
+        description = "Официальный API DeepSeek (platform.deepseek.com)",
         baseUrl = "https://api.deepseek.com",
         modelsUrl = "https://api.deepseek.com/models",
         defaultModelHints = listOf("deepseek-flash", "deepseek-v4-pro")
     ),
     ProviderPreset(
         type = ProviderType.CUSTOM,
-        description = "Р›СЋР±РѕР№ OpenAI-СЃРѕРІРјРµСЃС‚РёРјС‹Р№ СЃРµСЂРІРµСЂ",
+        description = "Любой OpenAI-совместимый сервер",
         baseUrl = "",
         modelsUrl = "",
         requiresKey = false,
@@ -217,6 +220,10 @@ PHONE ACTIONS
 - phone_shell runs Android sh as the app without root.
 - phone_write_file, phone_read_file, phone_list_files and phone_share_file work inside the app sandbox.
 - screen_* tools use the accessibility service; if they are unavailable, ask the user to enable "AI Agent: управление экраном" in Accessibility settings.
+
+MCP TOOLS
+- Tools whose names start with mcp_ come from user-configured MCP servers. Use them when relevant; their descriptions and schemas define their behavior. Never invent MCP results.
+- When the system prompt contains LIVE SCREEN CONTEXT, use it to identify the active app, text fields and buttons before acting.
 
 RESPONSE STYLE
 - Answer in the user's language.

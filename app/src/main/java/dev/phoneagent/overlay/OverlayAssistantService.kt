@@ -1,5 +1,6 @@
 package dev.phoneagent.overlay
 
+import android.app.AlertDialog
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -33,11 +34,17 @@ import dev.phoneagent.accessibility.ScreenAgentService
 import dev.phoneagent.agent.AgentEngine
 import dev.phoneagent.agent.AgentEvent
 import dev.phoneagent.data.ApiMessage
+import dev.phoneagent.data.ChatEntry
+import dev.phoneagent.data.ChatSession
+import dev.phoneagent.data.ChatStore
+import dev.phoneagent.data.DEFAULT_CHAT_TITLE
 import dev.phoneagent.data.ProviderType
 import dev.phoneagent.data.SettingsStore
+import dev.phoneagent.ui.shortModelName
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
@@ -48,6 +55,7 @@ import kotlin.math.min
 class OverlayAssistantService : Service() {
 
     private lateinit var windowManager: WindowManager
+    private lateinit var chatStore: ChatStore
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
     private var root: LinearLayout? = null
@@ -56,18 +64,25 @@ class OverlayAssistantService : Service() {
     private var input: EditText? = null
     private var output: TextView? = null
     private var status: TextView? = null
+    private var quickRow: LinearLayout? = null
     private var sendButton: TextView? = null
     private var params: WindowManager.LayoutParams? = null
 
     private val history = mutableListOf<ApiMessage>()
-    private val sessionId = UUID.randomUUID().toString()
+    private var entries = mutableListOf<ChatEntry>()
+    private var currentSession: ChatSession? = null
+    private var sessionId = UUID.randomUUID().toString()
+    private var job: Job? = null
     private var expanded = false
     private var running = false
+    private var controlsVisible = true
+    private var panelWidthDp = 340
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onCreate() {
         super.onCreate()
+        chatStore = ChatStore(this)
         createChannel()
         if (!Settings.canDrawOverlays(this)) {
             OverlayController.setEnabled(this, false)
@@ -147,7 +162,6 @@ class OverlayAssistantService : Service() {
         val onSurface = if (night) Color.parseColor("#F2F4F7") else Color.parseColor("#111827")
         val onSurfaceVariant = if (night) Color.parseColor("#98A2B3") else Color.parseColor("#667085")
         val primary = if (night) Color.parseColor("#7C93FF") else Color.parseColor("#4D6BFE")
-        val purple = Color.parseColor("#7C5CFC")
         val fieldBackground = if (night) Color.parseColor("#252C38") else Color.parseColor("#F3F5F8")
         val outline = if (night) Color.parseColor("#2A3140") else Color.parseColor("#E4E7EC")
 
@@ -170,7 +184,7 @@ class OverlayAssistantService : Service() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(10), dp(9), dp(10), dp(9))
-            background = gradient(dp(16), primary, purple)
+            background = rounded(primary, dp(16))
         }
         val avatar = TextView(this).apply {
             text = "AI"
@@ -192,7 +206,7 @@ class OverlayAssistantService : Service() {
             typeface = Typeface.DEFAULT_BOLD
         })
         titles.addView(TextView(this).apply {
-            text = "Экран, серверы и телефон"
+            text = "Экран, MCP и телефон"
             textSize = 10f
             setTextColor(Color.argb(210, 255, 255, 255))
         })
@@ -200,12 +214,21 @@ class OverlayAssistantService : Service() {
             titles,
             LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         )
+        val menu = TextView(this).apply {
+            text = "⋯"
+            textSize = 22f
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER
+            setPadding(dp(8), 0, dp(8), 0)
+            setOnClickListener { showOverlayMenu() }
+        }
+        header.addView(menu)
         val collapse = TextView(this).apply {
             text = "—"
             textSize = 22f
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER
-            setPadding(dp(8), 0, dp(8), 0)
+            setPadding(dp(6), 0, dp(6), 0)
             setOnClickListener { collapsePanel() }
         }
         header.addView(collapse)
@@ -236,21 +259,21 @@ class OverlayAssistantService : Service() {
             )
         )
 
-        val quickRow = LinearLayout(this).apply {
+        val quickRowView = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        quickRow.addView(quickChip("Что на экране?", fieldBackground, onSurface) {
+        quickRowView.addView(quickChip("Что на экране?", fieldBackground, onSurface) {
             submit("Кратко опиши, что сейчас на экране, и предложи следующее действие.")
         })
-        quickRow.addView(quickChip("Назад", fieldBackground, onSurface) {
+        quickRowView.addView(quickChip("Назад", fieldBackground, onSurface) {
             quickScreenAction("back")
         })
-        quickRow.addView(quickChip("Домой", fieldBackground, onSurface) {
+        quickRowView.addView(quickChip("Домой", fieldBackground, onSurface) {
             quickScreenAction("home")
         })
         panelView.addView(
-            quickRow,
+            quickRowView,
             LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
@@ -285,7 +308,7 @@ class OverlayAssistantService : Service() {
             background = oval(primary)
             contentDescription = "Отправить"
             isClickable = true
-            setOnClickListener { submit() }
+            setOnClickListener { if (running) cancelAgent() else submit() }
         }
         inputRow.addView(
             sendView,
@@ -305,7 +328,7 @@ class OverlayAssistantService : Service() {
             gravity = Gravity.CENTER
             setTextColor(Color.WHITE)
             typeface = Typeface.DEFAULT_BOLD
-            background = gradientOval(primary, purple)
+            background = oval(primary)
             elevation = dp(12).toFloat()
             contentDescription = "Открыть ассистента"
             isClickable = true
@@ -333,6 +356,7 @@ class OverlayAssistantService : Service() {
         bubble = bubbleView
         input = inputView
         output = outputView
+        quickRow = quickRowView
         sendButton = sendView
         params = layoutParams
         windowManager.addView(container, layoutParams)
@@ -359,15 +383,7 @@ class OverlayAssistantService : Service() {
         expanded = true
         bubble?.visibility = View.GONE
         panel?.visibility = View.VISIBLE
-        val width = min(dp(340), resources.displayMetrics.widthPixels - dp(24))
-        params?.let {
-            it.width = width
-            it.flags = WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
-            it.softInputMode =
-                WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or
-                WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE
-            windowManager.updateViewLayout(root, it)
-        }
+        applyPanelWidth()
         input?.requestFocus()
         input?.postDelayed({
             val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
@@ -392,6 +408,177 @@ class OverlayAssistantService : Service() {
         }
     }
 
+    private fun applyPanelWidth() {
+        val width = min(dp(panelWidthDp), resources.displayMetrics.widthPixels - dp(24))
+        params?.let {
+            it.width = width
+            it.flags = WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
+            it.softInputMode =
+                WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or
+                WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE
+            if (root != null) windowManager.updateViewLayout(root, it)
+        }
+    }
+
+    private fun showOverlayMenu() {
+        val settings = SettingsStore(this).loadSettings()
+        val model = settings.activeModel()
+        val actions = mutableListOf<Pair<String, () -> Unit>>()
+        actions.add("Модель: ${model?.let { shortModelName(it.id, 24) } ?: "не выбрана"}" to { showModelDialog() })
+        actions.add("Чаты" to { showChatsDialog() })
+        actions.add("Новый диалог" to { newDialog() })
+        actions.add("Размер окна: ${panelWidthDp}dp" to { cycleWindowSize() })
+        actions.add(
+            (if (controlsVisible) "Скрыть управление" else "Показать управление") to { toggleControls() }
+        )
+        if (running) {
+            actions.add("Остановить команду" to { cancelAgent() })
+        }
+        actions.add("Закрыть ассистента" to { stopSelf() })
+        showActionDialog("Ассистент", actions)
+    }
+
+    private fun showActionDialog(title: String, actions: List<Pair<String, () -> Unit>>) {
+        if (actions.isEmpty()) return
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(title)
+            .setItems(actions.map { it.first }.toTypedArray()) { _, which ->
+                actions[which].second()
+            }
+            .setNegativeButton("Отмена", null)
+            .create()
+        dialog.window?.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY)
+        dialog.show()
+    }
+
+    private fun showModelDialog() {
+        val store = SettingsStore(this)
+        val settings = store.loadSettings()
+        val choices = settings.providers.flatMap { provider ->
+            provider.models.map { model ->
+                "${provider.name} · ${model.id}" to (provider.id to model.id)
+            }
+        }
+        if (choices.isEmpty()) {
+            showActionDialog("Модель", listOf("Нет моделей. Добавьте провайдера в приложении." to {}))
+            return
+        }
+        val actions = choices.take(120).map { (label, ids) ->
+            label to {
+                val updated = settings.copy(
+                    selectedProviderId = ids.first,
+                    selectedModelId = ids.second
+                ).normalized()
+                store.saveSettings(updated)
+                setStatus("Модель: ${updated.activeModel()?.id ?: ids.second}")
+                append("\n\nМодель: ${updated.activeModel()?.id ?: ids.second}")
+            }
+        }
+        showActionDialog("Модель", actions)
+    }
+
+    private fun showChatsDialog() {
+        val sessions = runCatching { chatStore.loadAll() }.getOrElse { emptyList() }
+        if (sessions.isEmpty()) {
+            showActionDialog("Чаты", listOf("Пока нет сохранённых чатов." to {}))
+            return
+        }
+        val actions = sessions.take(80).map { session ->
+            "${session.title}${if (session.archived) " · архив" else ""}" to { loadChatSession(session) }
+        }
+        showActionDialog("Чаты", actions)
+    }
+
+    private fun newDialog() {
+        if (running) cancelAgent()
+        currentSession = null
+        entries = mutableListOf()
+        history.clear()
+        sessionId = UUID.randomUUID().toString()
+        output?.text = "Новый диалог. Напишите команду."
+        setStatus("Готов")
+    }
+
+    private fun loadChatSession(session: ChatSession) {
+        if (running) cancelAgent()
+        currentSession = session
+        entries = session.entries.toMutableList()
+        history.clear()
+        history.addAll(session.history)
+        sessionId = UUID.randomUUID().toString()
+        output?.text = sessionPreview(session)
+        setStatus("Чат: ${session.title}")
+    }
+
+    private fun sessionPreview(session: ChatSession): String {
+        if (session.entries.isEmpty()) {
+            return "Чат «${session.title}» загружен. Напишите команду."
+        }
+        val builder = StringBuilder("Чат: ${session.title}\n")
+        session.entries.takeLast(6).forEach { entry ->
+            builder.append("\n")
+            when (entry) {
+                is ChatEntry.User -> builder.append("Вы: ").append(entry.text)
+                is ChatEntry.Assistant -> builder.append(entry.text)
+                is ChatEntry.Tool -> builder
+                    .append("[")
+                    .append(entry.name)
+                    .append("] ")
+                    .append(entry.result ?: "выполняется")
+
+                is ChatEntry.Error -> builder.append("Ошибка: ").append(entry.message)
+            }
+            if (builder.length > 3500) return builder.take(3500).toString()
+        }
+        return builder.toString()
+    }
+
+    private fun cycleWindowSize() {
+        val sizes = listOf(300, 340, 420)
+        val index = sizes.indexOf(panelWidthDp).coerceAtLeast(0)
+        panelWidthDp = sizes[(index + 1) % sizes.size]
+        if (expanded) applyPanelWidth()
+        setStatus("Ширина окна: ${panelWidthDp}dp")
+    }
+
+    private fun toggleControls() {
+        controlsVisible = !controlsVisible
+        val visibility = if (controlsVisible) View.VISIBLE else View.GONE
+        quickRow?.visibility = visibility
+        status?.visibility = visibility
+    }
+
+    private fun ensureSession(text: String) {
+        if (currentSession != null) return
+        val now = System.currentTimeMillis()
+        currentSession = ChatSession(
+            id = UUID.randomUUID().toString(),
+            title = makeTitle(text),
+            createdAt = now,
+            updatedAt = now
+        )
+        entries = mutableListOf()
+        history.clear()
+        sessionId = UUID.randomUUID().toString()
+    }
+
+    private fun persistSession() {
+        val base = currentSession ?: return
+        val updated = base.copy(
+            updatedAt = System.currentTimeMillis(),
+            entries = entries.toList(),
+            history = history.toList()
+        )
+        currentSession = updated
+        runCatching { chatStore.save(updated) }
+    }
+
+    private fun makeTitle(text: String): String {
+        val clean = text.replace(Regex("\\s+"), " ").trim()
+        if (clean.isEmpty()) return DEFAULT_CHAT_TITLE
+        return if (clean.length <= 44) clean else clean.take(43) + "…"
+    }
+
     private fun quickScreenAction(action: String) {
         val service = ScreenAgentService.instance
         if (service == null) {
@@ -406,6 +593,10 @@ class OverlayAssistantService : Service() {
         val text = forcedText?.trim() ?: input?.text?.toString()?.trim().orEmpty()
         if (text.isEmpty()) return
         if (forcedText == null) input?.setText("")
+
+        ensureSession(text)
+        entries.add(ChatEntry.User(text))
+        persistSession()
         append("\n\nВы: $text")
         setStatus("Думаю…")
 
@@ -424,9 +615,13 @@ class OverlayAssistantService : Service() {
             return
         }
 
+        val screenContext = ScreenAgentService.instance
+            ?.let { service -> runCatching { service.dumpScreen() }.getOrNull() }
+            ?.take(7000)
+
         running = true
         setSending(true)
-        scope.launch {
+        job = scope.launch {
             try {
                 AgentEngine(applicationContext, store).send(
                     userText = text,
@@ -434,34 +629,62 @@ class OverlayAssistantService : Service() {
                     settings = settings,
                     provider = provider,
                     model = model,
-                    sessionId = sessionId
+                    sessionId = sessionId,
+                    extraContext = screenContext
                 ) { event ->
                     when (event) {
-                        is AgentEvent.AssistantText ->
+                        is AgentEvent.AssistantText -> {
+                            entries.add(ChatEntry.Assistant(event.text))
                             append("\n\n${event.text}")
+                        }
 
-                        is AgentEvent.ToolStarted ->
+                        is AgentEvent.ToolStarted -> {
+                            entries.add(ChatEntry.Tool(event.name, event.args))
                             append("\n\n· ${event.name}…")
+                        }
 
                         is AgentEvent.ToolFinished -> {
-                            val result = event.result
-                            val short = if (result.length > 900) result.take(900) + "…" else result
+                            val index = entries.indexOfLast {
+                                it is ChatEntry.Tool && it.name == event.name && it.result == null
+                            }
+                            if (index >= 0) {
+                                val current = entries[index] as ChatEntry.Tool
+                                entries[index] = current.copy(result = event.result)
+                            }
+                            val short = if (event.result.length > 900) {
+                                event.result.take(900) + "…"
+                            } else {
+                                event.result
+                            }
                             append("\n  " + short.replace("\n", "\n  "))
                         }
                     }
+                    persistSession()
                 }
                 setStatus("Готов")
             } catch (e: CancellationException) {
+                entries.add(ChatEntry.Error("Остановлено пользователем."))
+                persistSession()
                 append("\n\nОстановлено.")
                 setStatus("Остановлено")
             } catch (t: Throwable) {
+                entries.add(ChatEntry.Error(t.message ?: t.javaClass.simpleName))
+                persistSession()
                 append("\n\nОшибка: ${t.message ?: t.javaClass.simpleName}")
                 setStatus("Ошибка")
             } finally {
                 running = false
+                job = null
                 setSending(false)
+                persistSession()
             }
         }
+    }
+
+    private fun cancelAgent() {
+        if (!running) return
+        setStatus("Останавливаю…")
+        job?.cancel()
     }
 
     private fun append(text: String) {
@@ -480,9 +703,11 @@ class OverlayAssistantService : Service() {
     }
 
     private fun setSending(sending: Boolean) {
-        sendButton?.isEnabled = !sending
-        sendButton?.isClickable = !sending
-        sendButton?.alpha = if (sending) 0.5f else 1f
+        sendButton?.text = if (sending) "■" else "→"
+        sendButton?.isEnabled = true
+        sendButton?.isClickable = true
+        sendButton?.alpha = 1f
+        sendButton?.contentDescription = if (sending) "Остановить" else "Отправить"
     }
 
     private fun rounded(color: Int, radius: Int): GradientDrawable =
@@ -495,16 +720,6 @@ class OverlayAssistantService : Service() {
         GradientDrawable().apply {
             shape = GradientDrawable.OVAL
             setColor(color)
-        }
-
-    private fun gradient(radius: Int, start: Int, end: Int): GradientDrawable =
-        GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(start, end)).apply {
-            cornerRadius = radius.toFloat()
-        }
-
-    private fun gradientOval(start: Int, end: Int): GradientDrawable =
-        GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(start, end)).apply {
-            shape = GradientDrawable.OVAL
         }
 
     private fun dp(value: Int): Int =

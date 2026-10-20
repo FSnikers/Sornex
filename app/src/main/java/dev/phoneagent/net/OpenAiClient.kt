@@ -29,7 +29,9 @@ class ApiException(message: String) : IOException(message)
 class OpenAiClient(
     private val provider: ProviderConfig,
     private val modelId: String,
-    private val sessionId: String
+    private val sessionId: String,
+    private val maxOutputTokens: Int = 0,
+    private val temperature: Double = 0.7
 ) {
 
     private val client = OkHttpClient.Builder()
@@ -42,13 +44,17 @@ class OpenAiClient(
         messages: List<ApiMessage>,
         tools: JSONArray
     ): AssistantReply {
-        val body = JSONObject()
+        val bodyObject = JSONObject()
             .put("model", modelId)
             .put("messages", messagesToJson(messages))
             .put("tools", tools)
             .put("tool_choice", "auto")
             .put("stream", false)
-            .toString()
+            .put("temperature", temperature)
+        if (maxOutputTokens > 0) {
+            bodyObject.put("max_tokens", maxOutputTokens)
+        }
+        val body = bodyObject.toString()
 
         return try {
             execute(provider, body)

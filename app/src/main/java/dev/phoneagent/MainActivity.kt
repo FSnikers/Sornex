@@ -26,10 +26,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.ChatBubble
 import androidx.compose.material.icons.filled.Dns
+import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Dns
+import androidx.compose.material.icons.outlined.Extension
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -41,6 +43,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -51,13 +54,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.phoneagent.ui.ChatDrawer
 import dev.phoneagent.ui.ChatScreen
 import dev.phoneagent.ui.ChatTopBar
+import dev.phoneagent.ui.McpScreen
 import dev.phoneagent.ui.ModelPickerSheet
 import dev.phoneagent.ui.ModelsScreen
 import dev.phoneagent.ui.PhoneAgentTheme
@@ -97,6 +104,17 @@ private fun MainScreen(vm: MainViewModel = viewModel()) {
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     val keyboardVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                vm.reloadSessionsFromDisk()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     ModalNavigationDrawer(
         drawerState = drawerState,
@@ -125,8 +143,9 @@ private fun MainScreen(vm: MainViewModel = viewModel()) {
 
                 else -> SimpleHeader(
                     when (tab) {
+                        3 -> "MCP-серверы"
                         1 -> "Модели"
-                        2 -> "Профили"
+                        2 -> "Серверы"
                         else -> "Настройки"
                     }
                 )
@@ -171,6 +190,14 @@ private fun MainScreen(vm: MainViewModel = viewModel()) {
                             modifier = Modifier.weight(1f),
                             selected = tab == 3,
                             onClick = { tab = 3 },
+                            icon = Icons.Outlined.Extension,
+                            selectedIcon = Icons.Filled.Extension,
+                            label = "MCP"
+                        )
+                        AppNavItem(
+                            modifier = Modifier.weight(1f),
+                            selected = tab == 4,
+                            onClick = { tab = 4 },
                             icon = Icons.Outlined.Settings,
                             selectedIcon = Icons.Filled.Settings,
                             label = "Настройки"
@@ -191,6 +218,7 @@ private fun MainScreen(vm: MainViewModel = viewModel()) {
 
                 1 -> ModelsScreen(vm)
                 2 -> ServersScreen(vm)
+                3 -> McpScreen(vm)
                 else -> SettingsScreen(vm)
             }
         }

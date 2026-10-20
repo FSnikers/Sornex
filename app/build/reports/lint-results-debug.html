@@ -177,9 +177,9 @@ document.getElementById(id).style.display = 'none';
 <div class="mdl-layout mdl-js-layout mdl-layout--fixed-header">
   <header class="mdl-layout__header">
     <div class="mdl-layout__header-row">
-      <span class="mdl-layout-title">Lint Report: 30 warnings</span>
+      <span class="mdl-layout-title">Lint Report: 31 warnings</span>
       <div class="mdl-layout-spacer"></div>
-      <nav class="mdl-navigation mdl-layout--large-screen-only">Check performed at Mon Oct 19 23:35:37 MSK 2026 by AGP (8.9.2)</nav>
+      <nav class="mdl-navigation mdl-layout--large-screen-only">Check performed at Tue Oct 20 00:31:33 MSK 2026 by AGP (8.9.2)</nav>
     </div>
   </header>
   <div class="mdl-layout__drawer">
@@ -192,7 +192,7 @@ document.getElementById(id).style.display = 'none';
       <a class="mdl-navigation__link" href="#ObsoleteSdkInt"><i class="material-icons warning-icon">warning</i>Obsolete SDK_INT Version Check (2)</a>
       <a class="mdl-navigation__link" href="#UseKtx"><i class="material-icons warning-icon">warning</i>Use KTX extension function (17)</a>
       <a class="mdl-navigation__link" href="#ClickableViewAccessibility"><i class="material-icons warning-icon">warning</i>Accessibility in Custom Views (1)</a>
-      <a class="mdl-navigation__link" href="#SetTextI18n"><i class="material-icons warning-icon">warning</i>TextView Internationalization (3)</a>
+      <a class="mdl-navigation__link" href="#SetTextI18n"><i class="material-icons warning-icon">warning</i>TextView Internationalization (4)</a>
     </nav>
   </div>
   <main class="mdl-layout__content">
@@ -234,7 +234,7 @@ document.getElementById(id).style.display = 'none';
 <tr><td class="countColumn"></td><td class="categoryColumn"><a href="#Internationalization">Internationalization</a>
 </td></tr>
 <tr>
-<td class="countColumn">3</td><td class="issueColumn"><i class="material-icons warning-icon">warning</i>
+<td class="countColumn">4</td><td class="issueColumn"><i class="material-icons warning-icon">warning</i>
 <a href="#SetTextI18n">SetTextI18n</a>: TextView Internationalization</td></tr>
 <tr><td></td><td class="categoryColumn"><a href="#ExtraIssues">Included Additional Checks (58)</a>
 </td></tr>
@@ -441,14 +441,14 @@ Dismiss</button>            </div>
               <div class="mdl-card__supporting-text">
 <div class="issue">
 <div class="warningslist">
-<span class="location"><a href="../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt">../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt</a>:132</span>: <span class="message">Unnecessary; <code>SDK_INT</code> is always >= 26</span><br /><pre class="errorlines">
-<span class="lineno"> 129 </span>    }
-<span class="lineno"> 130 </span>
-<span class="lineno"> 131 </span>    private <span class="keyword">fun</span> createChannel() {
-<span class="caretline"><span class="lineno"> 132 </span>        <span class="keyword">if</span> (<span class="warning">Build.VERSION.SDK_INT >= Build.VERSION_CODES.O</span>) {&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno"> 133 </span>            <span class="keyword">val</span> manager = getSystemService(NotificationManager::<span class="keyword">class</span>.java)
-<span class="lineno"> 134 </span>            <span class="keyword">val</span> channel = NotificationChannel(
-<span class="lineno"> 135 </span>                CHANNEL_ID,
+<span class="location"><a href="../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt">../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt</a>:147</span>: <span class="message">Unnecessary; <code>SDK_INT</code> is always >= 26</span><br /><pre class="errorlines">
+<span class="lineno"> 144 </span>    }
+<span class="lineno"> 145 </span>
+<span class="lineno"> 146 </span>    private <span class="keyword">fun</span> createChannel() {
+<span class="caretline"><span class="lineno"> 147 </span>        <span class="keyword">if</span> (<span class="warning">Build.VERSION.SDK_INT >= Build.VERSION_CODES.O</span>) {&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 148 </span>            <span class="keyword">val</span> manager = getSystemService(NotificationManager::<span class="keyword">class</span>.java)
+<span class="lineno"> 149 </span>            <span class="keyword">val</span> channel = NotificationChannel(
+<span class="lineno"> 150 </span>                CHANNEL_ID,
 </pre>
 
 <span class="location"><a href="../../src/main/res/mipmap-anydpi-v26">../../src/main/res/mipmap-anydpi-v26</a></span>: <span class="message">This folder configuration (<code>v26</code>) is unnecessary; <code>minSdkVersion</code> is 26. Merge all the resources in this folder into <code>mipmap-anydpi</code>.</span><br />
@@ -492,125 +492,114 @@ Dismiss</button>            </div>
               <div class="mdl-card__supporting-text">
 <div class="issue">
 <div class="warningslist">
-<span class="location"><a href="../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt">../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt</a>:146</span>: <span class="message">Use the KTX extension function <code>String.toColorInt</code> instead?</span><br /><pre class="errorlines">
-<span class="lineno"> 143 </span>  private <span class="keyword">fun</span> showOverlay() {
-<span class="lineno"> 144 </span>      <span class="keyword">val</span> night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-<span class="lineno"> 145 </span>          Configuration.UI_MODE_NIGHT_YES
-<span class="caretline"><span class="lineno"> 146 </span>      <span class="keyword">val</span> surface = <span class="keyword">if</span> (night) <span class="warning">Color.parseColor(<span class="string">"#1C212B"</span>)</span> <span class="keyword">else</span> Color.WHITE&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno"> 147 </span>      <span class="keyword">val</span> onSurface = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#F2F4F7"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#111827"</span>)
-<span class="lineno"> 148 </span>      <span class="keyword">val</span> onSurfaceVariant = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#98A2B3"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#667085"</span>)
-<span class="lineno"> 149 </span>      <span class="keyword">val</span> primary = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#7C93FF"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#4D6BFE"</span>)
+<span class="location"><a href="../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt">../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt</a>:161</span>: <span class="message">Use the KTX extension function <code>String.toColorInt</code> instead?</span><br /><pre class="errorlines">
+<span class="lineno"> 158 </span>  private <span class="keyword">fun</span> showOverlay() {
+<span class="lineno"> 159 </span>      <span class="keyword">val</span> night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+<span class="lineno"> 160 </span>          Configuration.UI_MODE_NIGHT_YES
+<span class="caretline"><span class="lineno"> 161 </span>      <span class="keyword">val</span> surface = <span class="keyword">if</span> (night) <span class="warning">Color.parseColor(<span class="string">"#1C212B"</span>)</span> <span class="keyword">else</span> Color.WHITE&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 162 </span>      <span class="keyword">val</span> onSurface = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#F2F4F7"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#111827"</span>)
+<span class="lineno"> 163 </span>      <span class="keyword">val</span> onSurfaceVariant = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#98A2B3"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#667085"</span>)
+<span class="lineno"> 164 </span>      <span class="keyword">val</span> primary = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#7C93FF"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#4D6BFE"</span>)
 </pre>
 
-<span class="location"><a href="../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt">../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt</a>:147</span>: <span class="message">Use the KTX extension function <code>String.toColorInt</code> instead?</span><br /><pre class="errorlines">
-<span class="lineno"> 144 </span>  <span class="keyword">val</span> night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-<span class="lineno"> 145 </span>      Configuration.UI_MODE_NIGHT_YES
-<span class="lineno"> 146 </span>  <span class="keyword">val</span> surface = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#1C212B"</span>) <span class="keyword">else</span> Color.WHITE
-<span class="caretline"><span class="lineno"> 147 </span>  <span class="keyword">val</span> onSurface = <span class="keyword">if</span> (night) <span class="warning">Color.parseColor(<span class="string">"#F2F4F7"</span>)</span> <span class="keyword">else</span> Color.parseColor(<span class="string">"#111827"</span>)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno"> 148 </span>  <span class="keyword">val</span> onSurfaceVariant = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#98A2B3"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#667085"</span>)
-<span class="lineno"> 149 </span>  <span class="keyword">val</span> primary = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#7C93FF"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#4D6BFE"</span>)
-<span class="lineno"> 150 </span>  <span class="keyword">val</span> purple = Color.parseColor(<span class="string">"#7C5CFC"</span>)
+<span class="location"><a href="../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt">../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt</a>:162</span>: <span class="message">Use the KTX extension function <code>String.toColorInt</code> instead?</span><br /><pre class="errorlines">
+<span class="lineno"> 159 </span>  <span class="keyword">val</span> night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+<span class="lineno"> 160 </span>      Configuration.UI_MODE_NIGHT_YES
+<span class="lineno"> 161 </span>  <span class="keyword">val</span> surface = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#1C212B"</span>) <span class="keyword">else</span> Color.WHITE
+<span class="caretline"><span class="lineno"> 162 </span>  <span class="keyword">val</span> onSurface = <span class="keyword">if</span> (night) <span class="warning">Color.parseColor(<span class="string">"#F2F4F7"</span>)</span> <span class="keyword">else</span> Color.parseColor(<span class="string">"#111827"</span>)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 163 </span>  <span class="keyword">val</span> onSurfaceVariant = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#98A2B3"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#667085"</span>)
+<span class="lineno"> 164 </span>  <span class="keyword">val</span> primary = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#7C93FF"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#4D6BFE"</span>)
+<span class="lineno"> 165 </span>  <span class="keyword">val</span> fieldBackground = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#252C38"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#F3F5F8"</span>)
 </pre>
 
-<span class="location"><a href="../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt">../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt</a>:147</span>: <span class="message">Use the KTX extension function <code>String.toColorInt</code> instead?</span><br /><pre class="errorlines">
-<span class="lineno"> 144 </span>  <span class="keyword">val</span> night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-<span class="lineno"> 145 </span>      Configuration.UI_MODE_NIGHT_YES
-<span class="lineno"> 146 </span>  <span class="keyword">val</span> surface = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#1C212B"</span>) <span class="keyword">else</span> Color.WHITE
-<span class="caretline"><span class="lineno"> 147 </span>  <span class="keyword">val</span> onSurface = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#F2F4F7"</span>) <span class="keyword">else</span> <span class="warning">Color.parseColor(<span class="string">"#111827"</span>)</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno"> 148 </span>  <span class="keyword">val</span> onSurfaceVariant = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#98A2B3"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#667085"</span>)
-<span class="lineno"> 149 </span>  <span class="keyword">val</span> primary = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#7C93FF"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#4D6BFE"</span>)
-<span class="lineno"> 150 </span>  <span class="keyword">val</span> purple = Color.parseColor(<span class="string">"#7C5CFC"</span>)
+<span class="location"><a href="../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt">../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt</a>:162</span>: <span class="message">Use the KTX extension function <code>String.toColorInt</code> instead?</span><br /><pre class="errorlines">
+<span class="lineno"> 159 </span>  <span class="keyword">val</span> night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+<span class="lineno"> 160 </span>      Configuration.UI_MODE_NIGHT_YES
+<span class="lineno"> 161 </span>  <span class="keyword">val</span> surface = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#1C212B"</span>) <span class="keyword">else</span> Color.WHITE
+<span class="caretline"><span class="lineno"> 162 </span>  <span class="keyword">val</span> onSurface = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#F2F4F7"</span>) <span class="keyword">else</span> <span class="warning">Color.parseColor(<span class="string">"#111827"</span>)</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 163 </span>  <span class="keyword">val</span> onSurfaceVariant = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#98A2B3"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#667085"</span>)
+<span class="lineno"> 164 </span>  <span class="keyword">val</span> primary = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#7C93FF"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#4D6BFE"</span>)
+<span class="lineno"> 165 </span>  <span class="keyword">val</span> fieldBackground = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#252C38"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#F3F5F8"</span>)
 </pre>
 
-<span class="location"><a href="../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt">../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt</a>:148</span>: <span class="message">Use the KTX extension function <code>String.toColorInt</code> instead?</span><br /><pre class="errorlines">
-<span class="lineno"> 145 </span>      Configuration.UI_MODE_NIGHT_YES
-<span class="lineno"> 146 </span>  <span class="keyword">val</span> surface = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#1C212B"</span>) <span class="keyword">else</span> Color.WHITE
-<span class="lineno"> 147 </span>  <span class="keyword">val</span> onSurface = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#F2F4F7"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#111827"</span>)
-<span class="caretline"><span class="lineno"> 148 </span>  <span class="keyword">val</span> onSurfaceVariant = <span class="keyword">if</span> (night) <span class="warning">Color.parseColor(<span class="string">"#98A2B3"</span>)</span> <span class="keyword">else</span> Color.parseColor(<span class="string">"#667085"</span>)</span>
-<span class="lineno"> 149 </span>  <span class="keyword">val</span> primary = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#7C93FF"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#4D6BFE"</span>)
-<span class="lineno"> 150 </span>  <span class="keyword">val</span> purple = Color.parseColor(<span class="string">"#7C5CFC"</span>)
-<span class="lineno"> 151 </span>  <span class="keyword">val</span> fieldBackground = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#252C38"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#F3F5F8"</span>)
+<span class="location"><a href="../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt">../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt</a>:163</span>: <span class="message">Use the KTX extension function <code>String.toColorInt</code> instead?</span><br /><pre class="errorlines">
+<span class="lineno"> 160 </span>      Configuration.UI_MODE_NIGHT_YES
+<span class="lineno"> 161 </span>  <span class="keyword">val</span> surface = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#1C212B"</span>) <span class="keyword">else</span> Color.WHITE
+<span class="lineno"> 162 </span>  <span class="keyword">val</span> onSurface = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#F2F4F7"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#111827"</span>)
+<span class="caretline"><span class="lineno"> 163 </span>  <span class="keyword">val</span> onSurfaceVariant = <span class="keyword">if</span> (night) <span class="warning">Color.parseColor(<span class="string">"#98A2B3"</span>)</span> <span class="keyword">else</span> Color.parseColor(<span class="string">"#667085"</span>)</span>
+<span class="lineno"> 164 </span>  <span class="keyword">val</span> primary = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#7C93FF"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#4D6BFE"</span>)
+<span class="lineno"> 165 </span>  <span class="keyword">val</span> fieldBackground = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#252C38"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#F3F5F8"</span>)
+<span class="lineno"> 166 </span>  <span class="keyword">val</span> outline = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#2A3140"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#E4E7EC"</span>)
 </pre>
 
-<span class="location"><a href="../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt">../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt</a>:148</span>: <span class="message">Use the KTX extension function <code>String.toColorInt</code> instead?</span><br /><pre class="errorlines">
-<span class="lineno"> 145 </span>      Configuration.UI_MODE_NIGHT_YES
-<span class="lineno"> 146 </span>  <span class="keyword">val</span> surface = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#1C212B"</span>) <span class="keyword">else</span> Color.WHITE
-<span class="lineno"> 147 </span>  <span class="keyword">val</span> onSurface = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#F2F4F7"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#111827"</span>)
-<span class="caretline"><span class="lineno"> 148 </span>  <span class="keyword">val</span> onSurfaceVariant = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#98A2B3"</span>) <span class="keyword">else</span> <span class="warning">Color.parseColor(<span class="string">"#667085"</span>)</span></span>
-<span class="lineno"> 149 </span>  <span class="keyword">val</span> primary = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#7C93FF"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#4D6BFE"</span>)
-<span class="lineno"> 150 </span>  <span class="keyword">val</span> purple = Color.parseColor(<span class="string">"#7C5CFC"</span>)
-<span class="lineno"> 151 </span>  <span class="keyword">val</span> fieldBackground = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#252C38"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#F3F5F8"</span>)
+<span class="location"><a href="../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt">../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt</a>:163</span>: <span class="message">Use the KTX extension function <code>String.toColorInt</code> instead?</span><br /><pre class="errorlines">
+<span class="lineno"> 160 </span>      Configuration.UI_MODE_NIGHT_YES
+<span class="lineno"> 161 </span>  <span class="keyword">val</span> surface = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#1C212B"</span>) <span class="keyword">else</span> Color.WHITE
+<span class="lineno"> 162 </span>  <span class="keyword">val</span> onSurface = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#F2F4F7"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#111827"</span>)
+<span class="caretline"><span class="lineno"> 163 </span>  <span class="keyword">val</span> onSurfaceVariant = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#98A2B3"</span>) <span class="keyword">else</span> <span class="warning">Color.parseColor(<span class="string">"#667085"</span>)</span></span>
+<span class="lineno"> 164 </span>  <span class="keyword">val</span> primary = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#7C93FF"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#4D6BFE"</span>)
+<span class="lineno"> 165 </span>  <span class="keyword">val</span> fieldBackground = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#252C38"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#F3F5F8"</span>)
+<span class="lineno"> 166 </span>  <span class="keyword">val</span> outline = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#2A3140"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#E4E7EC"</span>)
 </pre>
 
 <button class="mdl-button mdl-js-button mdl-button--primary" id="UseKtxDivLink" onclick="reveal('UseKtxDiv');" />+ 12 More Occurrences...</button>
 <div id="UseKtxDiv" style="display: none">
-<span class="location"><a href="../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt">../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt</a>:149</span>: <span class="message">Use the KTX extension function <code>String.toColorInt</code> instead?</span><br /><pre class="errorlines">
-<span class="lineno"> 146 </span>  <span class="keyword">val</span> surface = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#1C212B"</span>) <span class="keyword">else</span> Color.WHITE
-<span class="lineno"> 147 </span>  <span class="keyword">val</span> onSurface = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#F2F4F7"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#111827"</span>)
-<span class="lineno"> 148 </span>  <span class="keyword">val</span> onSurfaceVariant = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#98A2B3"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#667085"</span>)
-<span class="caretline"><span class="lineno"> 149 </span>  <span class="keyword">val</span> primary = <span class="keyword">if</span> (night) <span class="warning">Color.parseColor(<span class="string">"#7C93FF"</span>)</span> <span class="keyword">else</span> Color.parseColor(<span class="string">"#4D6BFE"</span>)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno"> 150 </span>  <span class="keyword">val</span> purple = Color.parseColor(<span class="string">"#7C5CFC"</span>)
-<span class="lineno"> 151 </span>  <span class="keyword">val</span> fieldBackground = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#252C38"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#F3F5F8"</span>)
-<span class="lineno"> 152 </span>  <span class="keyword">val</span> outline = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#2A3140"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#E4E7EC"</span>)
+<span class="location"><a href="../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt">../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt</a>:164</span>: <span class="message">Use the KTX extension function <code>String.toColorInt</code> instead?</span><br /><pre class="errorlines">
+<span class="lineno"> 161 </span>  <span class="keyword">val</span> surface = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#1C212B"</span>) <span class="keyword">else</span> Color.WHITE
+<span class="lineno"> 162 </span>  <span class="keyword">val</span> onSurface = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#F2F4F7"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#111827"</span>)
+<span class="lineno"> 163 </span>  <span class="keyword">val</span> onSurfaceVariant = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#98A2B3"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#667085"</span>)
+<span class="caretline"><span class="lineno"> 164 </span>  <span class="keyword">val</span> primary = <span class="keyword">if</span> (night) <span class="warning">Color.parseColor(<span class="string">"#7C93FF"</span>)</span> <span class="keyword">else</span> Color.parseColor(<span class="string">"#4D6BFE"</span>)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 165 </span>  <span class="keyword">val</span> fieldBackground = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#252C38"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#F3F5F8"</span>)
+<span class="lineno"> 166 </span>  <span class="keyword">val</span> outline = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#2A3140"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#E4E7EC"</span>)
 </pre>
 
-<span class="location"><a href="../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt">../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt</a>:149</span>: <span class="message">Use the KTX extension function <code>String.toColorInt</code> instead?</span><br /><pre class="errorlines">
-<span class="lineno"> 146 </span>  <span class="keyword">val</span> surface = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#1C212B"</span>) <span class="keyword">else</span> Color.WHITE
-<span class="lineno"> 147 </span>  <span class="keyword">val</span> onSurface = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#F2F4F7"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#111827"</span>)
-<span class="lineno"> 148 </span>  <span class="keyword">val</span> onSurfaceVariant = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#98A2B3"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#667085"</span>)
-<span class="caretline"><span class="lineno"> 149 </span>  <span class="keyword">val</span> primary = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#7C93FF"</span>) <span class="keyword">else</span> <span class="warning">Color.parseColor(<span class="string">"#4D6BFE"</span>)</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno"> 150 </span>  <span class="keyword">val</span> purple = Color.parseColor(<span class="string">"#7C5CFC"</span>)
-<span class="lineno"> 151 </span>  <span class="keyword">val</span> fieldBackground = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#252C38"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#F3F5F8"</span>)
-<span class="lineno"> 152 </span>  <span class="keyword">val</span> outline = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#2A3140"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#E4E7EC"</span>)
+<span class="location"><a href="../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt">../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt</a>:164</span>: <span class="message">Use the KTX extension function <code>String.toColorInt</code> instead?</span><br /><pre class="errorlines">
+<span class="lineno"> 161 </span>  <span class="keyword">val</span> surface = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#1C212B"</span>) <span class="keyword">else</span> Color.WHITE
+<span class="lineno"> 162 </span>  <span class="keyword">val</span> onSurface = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#F2F4F7"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#111827"</span>)
+<span class="lineno"> 163 </span>  <span class="keyword">val</span> onSurfaceVariant = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#98A2B3"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#667085"</span>)
+<span class="caretline"><span class="lineno"> 164 </span>  <span class="keyword">val</span> primary = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#7C93FF"</span>) <span class="keyword">else</span> <span class="warning">Color.parseColor(<span class="string">"#4D6BFE"</span>)</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 165 </span>  <span class="keyword">val</span> fieldBackground = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#252C38"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#F3F5F8"</span>)
+<span class="lineno"> 166 </span>  <span class="keyword">val</span> outline = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#2A3140"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#E4E7EC"</span>)
 </pre>
 
-<span class="location"><a href="../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt">../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt</a>:150</span>: <span class="message">Use the KTX extension function <code>String.toColorInt</code> instead?</span><br /><pre class="errorlines">
-<span class="lineno"> 147 </span>  <span class="keyword">val</span> onSurface = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#F2F4F7"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#111827"</span>)
-<span class="lineno"> 148 </span>  <span class="keyword">val</span> onSurfaceVariant = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#98A2B3"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#667085"</span>)
-<span class="lineno"> 149 </span>  <span class="keyword">val</span> primary = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#7C93FF"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#4D6BFE"</span>)
-<span class="caretline"><span class="lineno"> 150 </span>  <span class="keyword">val</span> purple = <span class="warning">Color.parseColor(<span class="string">"#7C5CFC"</span>)</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno"> 151 </span>  <span class="keyword">val</span> fieldBackground = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#252C38"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#F3F5F8"</span>)
-<span class="lineno"> 152 </span>  <span class="keyword">val</span> outline = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#2A3140"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#E4E7EC"</span>)
+<span class="location"><a href="../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt">../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt</a>:165</span>: <span class="message">Use the KTX extension function <code>String.toColorInt</code> instead?</span><br /><pre class="errorlines">
+<span class="lineno"> 162 </span>  <span class="keyword">val</span> onSurface = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#F2F4F7"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#111827"</span>)
+<span class="lineno"> 163 </span>  <span class="keyword">val</span> onSurfaceVariant = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#98A2B3"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#667085"</span>)
+<span class="lineno"> 164 </span>  <span class="keyword">val</span> primary = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#7C93FF"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#4D6BFE"</span>)
+<span class="caretline"><span class="lineno"> 165 </span>  <span class="keyword">val</span> fieldBackground = <span class="keyword">if</span> (night) <span class="warning">Color.parseColor(<span class="string">"#252C38"</span>)</span> <span class="keyword">else</span> Color.parseColor(<span class="string">"#F3F5F8"</span>)</span>
+<span class="lineno"> 166 </span>  <span class="keyword">val</span> outline = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#2A3140"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#E4E7EC"</span>)
+<span class="lineno"> 167 </span>
+<span class="lineno"> 168 </span>  <span class="keyword">val</span> container = LinearLayout(<span class="keyword">this</span>).apply {
 </pre>
 
-<span class="location"><a href="../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt">../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt</a>:151</span>: <span class="message">Use the KTX extension function <code>String.toColorInt</code> instead?</span><br /><pre class="errorlines">
-<span class="lineno"> 148 </span>  <span class="keyword">val</span> onSurfaceVariant = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#98A2B3"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#667085"</span>)
-<span class="lineno"> 149 </span>  <span class="keyword">val</span> primary = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#7C93FF"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#4D6BFE"</span>)
-<span class="lineno"> 150 </span>  <span class="keyword">val</span> purple = Color.parseColor(<span class="string">"#7C5CFC"</span>)
-<span class="caretline"><span class="lineno"> 151 </span>  <span class="keyword">val</span> fieldBackground = <span class="keyword">if</span> (night) <span class="warning">Color.parseColor(<span class="string">"#252C38"</span>)</span> <span class="keyword">else</span> Color.parseColor(<span class="string">"#F3F5F8"</span>)</span>
-<span class="lineno"> 152 </span>  <span class="keyword">val</span> outline = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#2A3140"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#E4E7EC"</span>)
-<span class="lineno"> 153 </span>
-<span class="lineno"> 154 </span>  <span class="keyword">val</span> container = LinearLayout(<span class="keyword">this</span>).apply {
+<span class="location"><a href="../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt">../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt</a>:165</span>: <span class="message">Use the KTX extension function <code>String.toColorInt</code> instead?</span><br /><pre class="errorlines">
+<span class="lineno"> 162 </span>  <span class="keyword">val</span> onSurface = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#F2F4F7"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#111827"</span>)
+<span class="lineno"> 163 </span>  <span class="keyword">val</span> onSurfaceVariant = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#98A2B3"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#667085"</span>)
+<span class="lineno"> 164 </span>  <span class="keyword">val</span> primary = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#7C93FF"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#4D6BFE"</span>)
+<span class="caretline"><span class="lineno"> 165 </span>  <span class="keyword">val</span> fieldBackground = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#252C38"</span>) <span class="keyword">else</span> <span class="warning">Color.parseColor(<span class="string">"#F3F5F8"</span>)</span></span>
+<span class="lineno"> 166 </span>  <span class="keyword">val</span> outline = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#2A3140"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#E4E7EC"</span>)
+<span class="lineno"> 167 </span>
+<span class="lineno"> 168 </span>  <span class="keyword">val</span> container = LinearLayout(<span class="keyword">this</span>).apply {
 </pre>
 
-<span class="location"><a href="../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt">../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt</a>:151</span>: <span class="message">Use the KTX extension function <code>String.toColorInt</code> instead?</span><br /><pre class="errorlines">
-<span class="lineno"> 148 </span>  <span class="keyword">val</span> onSurfaceVariant = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#98A2B3"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#667085"</span>)
-<span class="lineno"> 149 </span>  <span class="keyword">val</span> primary = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#7C93FF"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#4D6BFE"</span>)
-<span class="lineno"> 150 </span>  <span class="keyword">val</span> purple = Color.parseColor(<span class="string">"#7C5CFC"</span>)
-<span class="caretline"><span class="lineno"> 151 </span>  <span class="keyword">val</span> fieldBackground = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#252C38"</span>) <span class="keyword">else</span> <span class="warning">Color.parseColor(<span class="string">"#F3F5F8"</span>)</span></span>
-<span class="lineno"> 152 </span>  <span class="keyword">val</span> outline = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#2A3140"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#E4E7EC"</span>)
-<span class="lineno"> 153 </span>
-<span class="lineno"> 154 </span>  <span class="keyword">val</span> container = LinearLayout(<span class="keyword">this</span>).apply {
+<span class="location"><a href="../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt">../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt</a>:166</span>: <span class="message">Use the KTX extension function <code>String.toColorInt</code> instead?</span><br /><pre class="errorlines">
+<span class="lineno"> 163 </span>  <span class="keyword">val</span> onSurfaceVariant = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#98A2B3"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#667085"</span>)
+<span class="lineno"> 164 </span>  <span class="keyword">val</span> primary = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#7C93FF"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#4D6BFE"</span>)
+<span class="lineno"> 165 </span>  <span class="keyword">val</span> fieldBackground = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#252C38"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#F3F5F8"</span>)
+<span class="caretline"><span class="lineno"> 166 </span>  <span class="keyword">val</span> outline = <span class="keyword">if</span> (night) <span class="warning">Color.parseColor(<span class="string">"#2A3140"</span>)</span> <span class="keyword">else</span> Color.parseColor(<span class="string">"#E4E7EC"</span>)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 167 </span>
+<span class="lineno"> 168 </span>  <span class="keyword">val</span> container = LinearLayout(<span class="keyword">this</span>).apply {
+<span class="lineno"> 169 </span>      orientation = LinearLayout.VERTICAL
 </pre>
 
-<span class="location"><a href="../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt">../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt</a>:152</span>: <span class="message">Use the KTX extension function <code>String.toColorInt</code> instead?</span><br /><pre class="errorlines">
-<span class="lineno"> 149 </span>  <span class="keyword">val</span> primary = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#7C93FF"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#4D6BFE"</span>)
-<span class="lineno"> 150 </span>  <span class="keyword">val</span> purple = Color.parseColor(<span class="string">"#7C5CFC"</span>)
-<span class="lineno"> 151 </span>  <span class="keyword">val</span> fieldBackground = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#252C38"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#F3F5F8"</span>)
-<span class="caretline"><span class="lineno"> 152 </span>  <span class="keyword">val</span> outline = <span class="keyword">if</span> (night) <span class="warning">Color.parseColor(<span class="string">"#2A3140"</span>)</span> <span class="keyword">else</span> Color.parseColor(<span class="string">"#E4E7EC"</span>)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno"> 153 </span>
-<span class="lineno"> 154 </span>  <span class="keyword">val</span> container = LinearLayout(<span class="keyword">this</span>).apply {
-<span class="lineno"> 155 </span>      orientation = LinearLayout.VERTICAL
-</pre>
-
-<span class="location"><a href="../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt">../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt</a>:152</span>: <span class="message">Use the KTX extension function <code>String.toColorInt</code> instead?</span><br /><pre class="errorlines">
-<span class="lineno"> 149 </span>  <span class="keyword">val</span> primary = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#7C93FF"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#4D6BFE"</span>)
-<span class="lineno"> 150 </span>  <span class="keyword">val</span> purple = Color.parseColor(<span class="string">"#7C5CFC"</span>)
-<span class="lineno"> 151 </span>  <span class="keyword">val</span> fieldBackground = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#252C38"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#F3F5F8"</span>)
-<span class="caretline"><span class="lineno"> 152 </span>  <span class="keyword">val</span> outline = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#2A3140"</span>) <span class="keyword">else</span> <span class="warning">Color.parseColor(<span class="string">"#E4E7EC"</span>)</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno"> 153 </span>
-<span class="lineno"> 154 </span>  <span class="keyword">val</span> container = LinearLayout(<span class="keyword">this</span>).apply {
-<span class="lineno"> 155 </span>      orientation = LinearLayout.VERTICAL
+<span class="location"><a href="../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt">../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt</a>:166</span>: <span class="message">Use the KTX extension function <code>String.toColorInt</code> instead?</span><br /><pre class="errorlines">
+<span class="lineno"> 163 </span>  <span class="keyword">val</span> onSurfaceVariant = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#98A2B3"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#667085"</span>)
+<span class="lineno"> 164 </span>  <span class="keyword">val</span> primary = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#7C93FF"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#4D6BFE"</span>)
+<span class="lineno"> 165 </span>  <span class="keyword">val</span> fieldBackground = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#252C38"</span>) <span class="keyword">else</span> Color.parseColor(<span class="string">"#F3F5F8"</span>)
+<span class="caretline"><span class="lineno"> 166 </span>  <span class="keyword">val</span> outline = <span class="keyword">if</span> (night) Color.parseColor(<span class="string">"#2A3140"</span>) <span class="keyword">else</span> <span class="warning">Color.parseColor(<span class="string">"#E4E7EC"</span>)</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 167 </span>
+<span class="lineno"> 168 </span>  <span class="keyword">val</span> container = LinearLayout(<span class="keyword">this</span>).apply {
+<span class="lineno"> 169 </span>      orientation = LinearLayout.VERTICAL
 </pre>
 
 <span class="location"><a href="../../src/main/java/dev/phoneagent/overlay/OverlayController.kt">../../src/main/java/dev/phoneagent/overlay/OverlayController.kt</a>:35</span>: <span class="message">Use the KTX extension function <code>String.toUri</code> instead?</span><br /><pre class="errorlines">
@@ -633,34 +622,44 @@ Dismiss</button>            </div>
 <span class="lineno"> 42 </span>            .apply()
 </pre>
 
-<span class="location"><a href="../../src/main/java/dev/phoneagent/data/SettingsStore.kt">../../src/main/java/dev/phoneagent/data/SettingsStore.kt</a>:57</span>: <span class="message">Use the KTX extension function <code>SharedPreferences.edit</code> instead?</span><br /><pre class="errorlines">
-<span class="lineno">  54 </span>
-<span class="lineno">  55 </span>    <span class="keyword">fun</span> saveSettings(settings: AppSettings) {
-<span class="lineno">  56 </span>        <span class="keyword">val</span> normalized = settings.normalized()
-<span class="caretline"><span class="lineno">  57 </span>        <span class="warning">prefs.edit()</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno">  58 </span>            .putString(KEY_PROVIDERS, providersToJson(normalized.providers))
-<span class="lineno">  59 </span>            .putString(KEY_SELECTED_PROVIDER, normalized.selectedProviderId)
-<span class="lineno">  60 </span>            .putString(KEY_SELECTED_MODEL, normalized.selectedModelId)
+<span class="location"><a href="../../src/main/java/dev/phoneagent/data/SettingsStore.kt">../../src/main/java/dev/phoneagent/data/SettingsStore.kt</a>:69</span>: <span class="message">Use the KTX extension function <code>SharedPreferences.edit</code> instead?</span><br /><pre class="errorlines">
+<span class="lineno">  66 </span>
+<span class="lineno">  67 </span>    <span class="keyword">fun</span> saveSettings(settings: AppSettings) {
+<span class="lineno">  68 </span>        <span class="keyword">val</span> normalized = settings.normalized()
+<span class="caretline"><span class="lineno">  69 </span>        <span class="warning">prefs.edit()</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno">  70 </span>            .putString(KEY_PROVIDERS, providersToJson(normalized.providers))
+<span class="lineno">  71 </span>            .putString(KEY_SELECTED_PROVIDER, normalized.selectedProviderId)
+<span class="lineno">  72 </span>            .putString(KEY_SELECTED_MODEL, normalized.selectedModelId)
 </pre>
 
-<span class="location"><a href="../../src/main/java/dev/phoneagent/data/SettingsStore.kt">../../src/main/java/dev/phoneagent/data/SettingsStore.kt</a>:112</span>: <span class="message">Use the KTX extension function <code>SharedPreferences.edit</code> instead?</span><br /><pre class="errorlines">
-<span class="lineno"> 109 </span>                    .put(<span class="string">"passphrase"</span>, s.passphrase)
-<span class="lineno"> 110 </span>            )
-<span class="lineno"> 111 </span>        }
-<span class="caretline"><span class="lineno"> 112 </span>        <span class="warning">prefs.edit()</span>.putString(KEY_SERVERS, array.toString()).apply()&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno"> 113 </span>    }
-<span class="lineno"> 114 </span>
-<span class="lineno"> 115 </span>    private <span class="keyword">fun</span> migrateLegacy(prompt: String, maxSteps: Int): AppSettings {
+<span class="location"><a href="../../src/main/java/dev/phoneagent/data/SettingsStore.kt">../../src/main/java/dev/phoneagent/data/SettingsStore.kt</a>:177</span>: <span class="message">Use the KTX extension function <code>SharedPreferences.edit</code> instead?</span><br /><pre class="errorlines">
+<span class="lineno"> 174 </span>                    .put(<span class="string">"tools"</span>, tools)
+<span class="lineno"> 175 </span>            )
+<span class="lineno"> 176 </span>        }
+<span class="caretline"><span class="lineno"> 177 </span>        <span class="warning">prefs.edit()</span>.putString(KEY_MCP_SERVERS, array.toString()).apply()&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 178 </span>    }
+<span class="lineno"> 179 </span>
+<span class="lineno"> 180 </span>    <span class="keyword">fun</span> saveServers(servers: List&lt;SshServer>) {
 </pre>
 
-<span class="location"><a href="../../src/main/java/dev/phoneagent/tools/ToolRegistry.kt">../../src/main/java/dev/phoneagent/tools/ToolRegistry.kt</a>:733</span>: <span class="message">Use the KTX extension function <code>String.toUri</code> instead?</span><br /><pre class="errorlines">
-<span class="lineno"> 730 </span>
-<span class="lineno"> 731 </span>    private suspend <span class="keyword">fun</span> openUrl(url: String): String {
-<span class="lineno"> 732 </span>        <span class="keyword">if</span> (url.isBlank()) <span class="keyword">return</span> <span class="string">"Ошибка: пустой URL"</span>
-<span class="caretline"><span class="lineno"> 733 </span>        <span class="keyword">val</span> intent = Intent(Intent.ACTION_VIEW, <span class="warning">Uri.parse(url)</span>)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno"> 734 </span>            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-<span class="lineno"> 735 </span>        withContext(Dispatchers.Main) { context.startActivity(intent) }
-<span class="lineno"> 736 </span>        <span class="keyword">return</span> <span class="string">"Открыт URL: $url"</span></pre>
+<span class="location"><a href="../../src/main/java/dev/phoneagent/data/SettingsStore.kt">../../src/main/java/dev/phoneagent/data/SettingsStore.kt</a>:197</span>: <span class="message">Use the KTX extension function <code>SharedPreferences.edit</code> instead?</span><br /><pre class="errorlines">
+<span class="lineno"> 194 </span>                    .put(<span class="string">"passphrase"</span>, s.passphrase)
+<span class="lineno"> 195 </span>            )
+<span class="lineno"> 196 </span>        }
+<span class="caretline"><span class="lineno"> 197 </span>        <span class="warning">prefs.edit()</span>.putString(KEY_SERVERS, array.toString()).apply()&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 198 </span>    }
+<span class="lineno"> 199 </span>
+<span class="lineno"> 200 </span>    private <span class="keyword">fun</span> migrateLegacy(
+</pre>
+
+<span class="location"><a href="../../src/main/java/dev/phoneagent/tools/ToolRegistry.kt">../../src/main/java/dev/phoneagent/tools/ToolRegistry.kt</a>:783</span>: <span class="message">Use the KTX extension function <code>String.toUri</code> instead?</span><br /><pre class="errorlines">
+<span class="lineno"> 780 </span>
+<span class="lineno"> 781 </span>    private suspend <span class="keyword">fun</span> openUrl(url: String): String {
+<span class="lineno"> 782 </span>        <span class="keyword">if</span> (url.isBlank()) <span class="keyword">return</span> <span class="string">"Ошибка: пустой URL"</span>
+<span class="caretline"><span class="lineno"> 783 </span>        <span class="keyword">val</span> intent = Intent(Intent.ACTION_VIEW, <span class="warning">Uri.parse(url)</span>)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 784 </span>            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+<span class="lineno"> 785 </span>        withContext(Dispatchers.Main) { context.startActivity(intent) }
+<span class="lineno"> 786 </span>        <span class="keyword">return</span> <span class="string">"Открыт URL: $url"</span></pre>
 
 </div>
 </div>
@@ -744,13 +743,13 @@ Dismiss</button>            </div>
               <div class="mdl-card__supporting-text">
 <div class="issue">
 <div class="warningslist">
-<span class="location"><a href="../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt">../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt</a>:314</span>: <span class="message">Custom view `<code>TextView</code>` has <code>setOnTouchListener</code> called on it but does not override <code>performClick</code></span><br /><pre class="errorlines">
-<span class="lineno"> 311 </span>            isClickable = <span class="keyword">true</span>
-<span class="lineno"> 312 </span>        }
-<span class="lineno"> 313 </span>        bubbleView.setOnClickListener { expandPanel() }
-<span class="caretline"><span class="lineno"> 314 </span>        <span class="warning">bubbleView.setOnTouchListener(DragListener())</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno"> 315 </span>        container.addView(panelView)
-<span class="lineno"> 316 </span>        container.addView(bubbleView, LinearLayout.LayoutParams(dp(<span class="number">58</span>), dp(<span class="number">58</span>)))
+<span class="location"><a href="../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt">../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt</a>:337</span>: <span class="message">Custom view `<code>TextView</code>` has <code>setOnTouchListener</code> called on it but does not override <code>performClick</code></span><br /><pre class="errorlines">
+<span class="lineno"> 334 </span>            isClickable = <span class="keyword">true</span>
+<span class="lineno"> 335 </span>        }
+<span class="lineno"> 336 </span>        bubbleView.setOnClickListener { expandPanel() }
+<span class="caretline"><span class="lineno"> 337 </span>        <span class="warning">bubbleView.setOnTouchListener(DragListener())</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 338 </span>        container.addView(panelView)
+<span class="lineno"> 339 </span>        container.addView(bubbleView, LinearLayout.LayoutParams(dp(<span class="number">58</span>), dp(<span class="number">58</span>)))
 </pre>
 
 </div>
@@ -790,34 +789,44 @@ Dismiss</button>            </div>
               <div class="mdl-card__supporting-text">
 <div class="issue">
 <div class="warningslist">
-<span class="location"><a href="../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt">../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt</a>:176</span>: <span class="message">String literal in <code>setText</code> can not be translated. Use Android resources instead.</span><br /><pre class="errorlines">
-<span class="lineno"> 173 </span>            background = gradient(dp(<span class="number">16</span>), primary, purple)
-<span class="lineno"> 174 </span>        }
-<span class="lineno"> 175 </span>        <span class="keyword">val</span> avatar = TextView(<span class="keyword">this</span>).apply {
-<span class="caretline"><span class="lineno"> 176 </span>            text = <span class="string">"</span><span class="warning"><span class="string">AI</span></span><span class="string">"</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno"> 177 </span>            textSize = <span class="number">12f</span>
-<span class="lineno"> 178 </span>            gravity = Gravity.CENTER
-<span class="lineno"> 179 </span>            setTextColor(primary)
+<span class="location"><a href="../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt">../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt</a>:190</span>: <span class="message">String literal in <code>setText</code> can not be translated. Use Android resources instead.</span><br /><pre class="errorlines">
+<span class="lineno"> 187 </span>            background = rounded(primary, dp(<span class="number">16</span>))
+<span class="lineno"> 188 </span>        }
+<span class="lineno"> 189 </span>        <span class="keyword">val</span> avatar = TextView(<span class="keyword">this</span>).apply {
+<span class="caretline"><span class="lineno"> 190 </span>            text = <span class="string">"</span><span class="warning"><span class="string">AI</span></span><span class="string">"</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 191 </span>            textSize = <span class="number">12f</span>
+<span class="lineno"> 192 </span>            gravity = Gravity.CENTER
+<span class="lineno"> 193 </span>            setTextColor(primary)
 </pre>
 
-<span class="location"><a href="../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt">../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt</a>:189</span>: <span class="message">String literal in <code>setText</code> can not be translated. Use Android resources instead.</span><br /><pre class="errorlines">
-<span class="lineno"> 186 </span>            setPadding(dp(<span class="number">9</span>), <span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>)
-<span class="lineno"> 187 </span>        }
-<span class="lineno"> 188 </span>        titles.addView(TextView(<span class="keyword">this</span>).apply {
-<span class="caretline"><span class="lineno"> 189 </span>            text = <span class="string">"</span><span class="warning"><span class="string">AI Ассистент</span></span><span class="string">"</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno"> 190 </span>            textSize = <span class="number">15f</span>
-<span class="lineno"> 191 </span>            setTextColor(Color.WHITE)
-<span class="lineno"> 192 </span>            typeface = Typeface.DEFAULT_BOLD
+<span class="location"><a href="../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt">../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt</a>:203</span>: <span class="message">String literal in <code>setText</code> can not be translated. Use Android resources instead.</span><br /><pre class="errorlines">
+<span class="lineno"> 200 </span>            setPadding(dp(<span class="number">9</span>), <span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>)
+<span class="lineno"> 201 </span>        }
+<span class="lineno"> 202 </span>        titles.addView(TextView(<span class="keyword">this</span>).apply {
+<span class="caretline"><span class="lineno"> 203 </span>            text = <span class="string">"</span><span class="warning"><span class="string">AI Ассистент</span></span><span class="string">"</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 204 </span>            textSize = <span class="number">15f</span>
+<span class="lineno"> 205 </span>            setTextColor(Color.WHITE)
+<span class="lineno"> 206 </span>            typeface = Typeface.DEFAULT_BOLD
 </pre>
 
-<span class="location"><a href="../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt">../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt</a>:303</span>: <span class="message">String literal in <code>setText</code> can not be translated. Use Android resources instead.</span><br /><pre class="errorlines">
-<span class="lineno"> 300 </span>        )
-<span class="lineno"> 301 </span>
-<span class="lineno"> 302 </span>        <span class="keyword">val</span> bubbleView = TextView(<span class="keyword">this</span>).apply {
-<span class="caretline"><span class="lineno"> 303 </span>            text = <span class="string">"</span><span class="warning"><span class="string">AI</span></span><span class="string">"</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno"> 304 </span>            textSize = <span class="number">16f</span>
-<span class="lineno"> 305 </span>            gravity = Gravity.CENTER
-<span class="lineno"> 306 </span>            setTextColor(Color.WHITE)
+<span class="location"><a href="../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt">../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt</a>:209</span>: <span class="message">String literal in <code>setText</code> can not be translated. Use Android resources instead.</span><br /><pre class="errorlines">
+<span class="lineno"> 206 </span>            typeface = Typeface.DEFAULT_BOLD
+<span class="lineno"> 207 </span>        })
+<span class="lineno"> 208 </span>        titles.addView(TextView(<span class="keyword">this</span>).apply {
+<span class="caretline"><span class="lineno"> 209 </span>            text = <span class="string">"</span><span class="warning"><span class="string">Экран, MCP и телефон</span></span><span class="string">"</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 210 </span>            textSize = <span class="number">10f</span>
+<span class="lineno"> 211 </span>            setTextColor(Color.argb(<span class="number">210</span>, <span class="number">255</span>, <span class="number">255</span>, <span class="number">255</span>))
+<span class="lineno"> 212 </span>        })
+</pre>
+
+<span class="location"><a href="../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt">../../src/main/java/dev/phoneagent/overlay/OverlayAssistantService.kt</a>:326</span>: <span class="message">String literal in <code>setText</code> can not be translated. Use Android resources instead.</span><br /><pre class="errorlines">
+<span class="lineno"> 323 </span>        )
+<span class="lineno"> 324 </span>
+<span class="lineno"> 325 </span>        <span class="keyword">val</span> bubbleView = TextView(<span class="keyword">this</span>).apply {
+<span class="caretline"><span class="lineno"> 326 </span>            text = <span class="string">"</span><span class="warning"><span class="string">AI</span></span><span class="string">"</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 327 </span>            textSize = <span class="number">16f</span>
+<span class="lineno"> 328 </span>            gravity = Gravity.CENTER
+<span class="lineno"> 329 </span>            setTextColor(Color.WHITE)
 </pre>
 
 </div>

@@ -163,25 +163,28 @@ object SshRunner {
                 }
             }
         }
-        reader.start()
 
-        val finished = process.waitFor(timeout.toLong(), TimeUnit.SECONDS)
-        if (!finished) {
-            process.destroyForcibly()
-            runCatching { reader.join(1000) }
-            val partial = output.toString().trimEnd()
+        try {
+            reader.start()
+            val finished = process.waitFor(timeout.toLong(), TimeUnit.SECONDS)
+            if (!finished) {
+                runCatching { reader.join(1000) }
+                val partial = output.toString().trimEnd()
+                return buildString {
+                    if (partial.isNotBlank()) append(partial).append('\n')
+                    append("[таймаут ${timeout}с, процесс остановлен]")
+                }.take(20_000)
+            }
+
+            runCatching { reader.join(2000) }
+            val exitCode = runCatching { process.exitValue() }.getOrDefault(-1)
+            val text = output.toString().trimEnd()
             return buildString {
-                if (partial.isNotBlank()) append(partial).append('\n')
-                append("[таймаут ${timeout}с, процесс остановлен]")
+                append(text.ifBlank { "(пустой вывод)" })
+                if (exitCode != 0) append("\n[exit code $exitCode]")
             }.take(20_000)
+        } finally {
+            if (process.isAlive) process.destroyForcibly()
         }
-
-        runCatching { reader.join(2000) }
-        val exitCode = runCatching { process.exitValue() }.getOrDefault(-1)
-        val text = output.toString().trimEnd()
-        return buildString {
-            append(text.ifBlank { "(пустой вывод)" })
-            if (exitCode != 0) append("\n[exit code $exitCode]")
-        }.take(20_000)
     }
 }

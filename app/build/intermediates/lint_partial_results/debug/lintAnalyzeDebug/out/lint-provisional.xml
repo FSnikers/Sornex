@@ -31,12 +31,12 @@
         message="Consider adding a `&lt;queries>` declaration to your manifest when calling this method; see https://g.co/dev/packagevisibility for details">
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/tools/ToolRegistry.kt"
-            line="699"
+            line="749"
             column="44"
-            startOffset="30557"
-            endLine="699"
+            startOffset="32780"
+            endLine="749"
             endColumn="65"
-            endOffset="30578"/>
+            endOffset="32801"/>
         <map>
             <entry
                 name="queryAll"

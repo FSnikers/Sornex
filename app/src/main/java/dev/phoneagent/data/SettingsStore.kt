@@ -34,8 +34,11 @@ class SettingsStore(context: Context) {
                     !trimmedPrompt.contains("server_add")
                 )
         val prompt = if (isOldDefault) DEFAULT_SYSTEM_PROMPT else storedPrompt
-        val storedSteps = prefs.getInt(KEY_MAX_STEPS, 16)
-        val maxSteps = (if (storedSteps == 8) 16 else storedSteps).coerceIn(4, 24)
+        val storedSteps = prefs.getInt(KEY_MAX_STEPS, 50)
+        val maxSteps = (if (storedSteps == 8 || storedSteps == 16) 50 else storedSteps).coerceIn(1, 1000)
+        val maxOutputTokens = prefs.getInt(KEY_MAX_OUTPUT_TOKENS, 2048).coerceIn(0, 8192)
+        val temperature = prefs.getFloat(KEY_TEMPERATURE, 0.7f).toDouble().coerceIn(0.0, 1.5)
+        val historyLimit = prefs.getInt(KEY_HISTORY_LIMIT, 60).coerceIn(10, 200)
         val raw = prefs.getString(KEY_PROVIDERS, null)
 
         if (raw != null) {
@@ -45,11 +48,20 @@ class SettingsStore(context: Context) {
                 selectedProviderId = prefs.getString(KEY_SELECTED_PROVIDER, null),
                 selectedModelId = prefs.getString(KEY_SELECTED_MODEL, null),
                 systemPrompt = prompt,
-                maxSteps = maxSteps
+                maxSteps = maxSteps,
+                maxOutputTokens = maxOutputTokens,
+                temperature = temperature,
+                historyLimit = historyLimit
             ).normalized()
         }
 
-        return migrateLegacy(prompt, maxSteps)
+        return migrateLegacy(
+            prompt = prompt,
+            maxSteps = maxSteps,
+            maxOutputTokens = maxOutputTokens,
+            temperature = temperature,
+            historyLimit = historyLimit
+        )
     }
 
     fun saveSettings(settings: AppSettings) {
@@ -59,7 +71,10 @@ class SettingsStore(context: Context) {
             .putString(KEY_SELECTED_PROVIDER, normalized.selectedProviderId)
             .putString(KEY_SELECTED_MODEL, normalized.selectedModelId)
             .putString(KEY_SYSTEM_PROMPT, normalized.systemPrompt)
-            .putInt(KEY_MAX_STEPS, normalized.maxSteps.coerceIn(4, 24))
+            .putInt(KEY_MAX_STEPS, normalized.maxSteps.coerceIn(1, 1000))
+            .putInt(KEY_MAX_OUTPUT_TOKENS, normalized.maxOutputTokens.coerceIn(0, 8192))
+            .putFloat(KEY_TEMPERATURE, normalized.temperature.toFloat().coerceIn(0f, 1.5f))
+            .putInt(KEY_HISTORY_LIMIT, normalized.historyLimit.coerceIn(10, 200))
             .remove(LEGACY_BASE_URL)
             .remove(LEGACY_API_KEY)
             .remove(LEGACY_MODEL)
@@ -92,6 +107,76 @@ class SettingsStore(context: Context) {
         }.getOrElse { emptyList() }
     }
 
+    fun loadMcpServers(): List<McpServerConfig> {
+        val raw = prefs.getString(KEY_MCP_SERVERS, null) ?: return emptyList()
+        return runCatching {
+            val array = JSONArray(raw)
+            buildList {
+                for (i in 0 until array.length()) {
+                    val o = array.getJSONObject(i)
+                    val toolsArray = o.optJSONArray("tools") ?: JSONArray()
+                    val tools = buildList {
+                        for (j in 0 until toolsArray.length()) {
+                            val tool = toolsArray.optJSONObject(j) ?: continue
+                            val exposed = tool.optString("exposedName")
+                            val remote = tool.optString("remoteName")
+                            if (exposed.isBlank() || remote.isBlank()) continue
+                            add(
+                                McpToolConfig(
+                                    exposedName = exposed,
+                                    remoteName = remote,
+                                    description = tool.optString("description"),
+                                    inputSchema = tool.optString(
+                                        "inputSchema",
+                                        """{"type":"object","properties":{}}"""
+                                    )
+                                )
+                            )
+                        }
+                    }
+                    add(
+                        McpServerConfig(
+                            id = o.optString("id").ifBlank { UUID.randomUUID().toString() },
+                            name = o.optString("name"),
+                            url = o.optString("url"),
+                            token = o.optString("token"),
+                            headers = o.optString("headers"),
+                            enabled = o.optBoolean("enabled", true),
+                            tools = tools
+                        )
+                    )
+                }
+            }
+        }.getOrElse { emptyList() }
+    }
+
+    fun saveMcpServers(servers: List<McpServerConfig>) {
+        val array = JSONArray()
+        servers.forEach { server ->
+            val tools = JSONArray()
+            server.tools.forEach { tool ->
+                tools.put(
+                    JSONObject()
+                        .put("exposedName", tool.exposedName)
+                        .put("remoteName", tool.remoteName)
+                        .put("description", tool.description)
+                        .put("inputSchema", tool.inputSchema)
+                )
+            }
+            array.put(
+                JSONObject()
+                    .put("id", server.id)
+                    .put("name", server.name)
+                    .put("url", server.url)
+                    .put("token", server.token)
+                    .put("headers", server.headers)
+                    .put("enabled", server.enabled)
+                    .put("tools", tools)
+            )
+        }
+        prefs.edit().putString(KEY_MCP_SERVERS, array.toString()).apply()
+    }
+
     fun saveServers(servers: List<SshServer>) {
         val array = JSONArray()
         servers.forEach { s ->
@@ -112,13 +197,25 @@ class SettingsStore(context: Context) {
         prefs.edit().putString(KEY_SERVERS, array.toString()).apply()
     }
 
-    private fun migrateLegacy(prompt: String, maxSteps: Int): AppSettings {
+    private fun migrateLegacy(
+        prompt: String,
+        maxSteps: Int,
+        maxOutputTokens: Int,
+        temperature: Double,
+        historyLimit: Int
+    ): AppSettings {
         val oldBase = prefs.getString(LEGACY_BASE_URL, null)?.trim().orEmpty()
         val oldKey = prefs.getString(LEGACY_API_KEY, null).orEmpty()
         val oldModel = prefs.getString(LEGACY_MODEL, null)?.trim().orEmpty()
 
         if (oldBase.isEmpty() && oldKey.isEmpty() && oldModel.isEmpty()) {
-            return AppSettings(systemPrompt = prompt, maxSteps = maxSteps)
+            return AppSettings(
+                systemPrompt = prompt,
+                maxSteps = maxSteps,
+                maxOutputTokens = maxOutputTokens,
+                temperature = temperature,
+                historyLimit = historyLimit
+            )
         }
 
         val type = detectType(oldBase)
@@ -147,7 +244,10 @@ class SettingsStore(context: Context) {
             selectedProviderId = provider.id,
             selectedModelId = models.firstOrNull()?.id,
             systemPrompt = prompt,
-            maxSteps = maxSteps
+            maxSteps = maxSteps,
+            maxOutputTokens = maxOutputTokens,
+            temperature = temperature,
+            historyLimit = historyLimit
         ).normalized()
         saveSettings(settings)
         return settings
@@ -237,7 +337,11 @@ class SettingsStore(context: Context) {
         const val KEY_SELECTED_MODEL = "selected_model_v2"
         const val KEY_SYSTEM_PROMPT = "system_prompt"
         const val KEY_MAX_STEPS = "max_steps"
+        const val KEY_MAX_OUTPUT_TOKENS = "max_output_tokens"
+        const val KEY_TEMPERATURE = "temperature"
+        const val KEY_HISTORY_LIMIT = "history_limit"
         const val KEY_SERVERS = "servers"
+        const val KEY_MCP_SERVERS = "mcp_servers"
 
         const val LEGACY_BASE_URL = "base_url"
         const val LEGACY_API_KEY = "api_key"

@@ -12,6 +12,7 @@ import android.view.Display
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityManager
 import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityWindowInfo
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.suspendCancellableCoroutine
 import java.io.File
@@ -36,7 +37,7 @@ class ScreenAgentService : AccessibilityService() {
     }
 
     fun dumpScreen(): String {
-        val root = runCatching { rootInActiveWindow }.getOrNull()
+        val root = foregroundRoot()
             ?: return "Нет активного окна или нет доступа к содержимому экрана."
         val lines = mutableListOf<String>()
         lines.add("package=${root.packageName}")
@@ -85,7 +86,7 @@ class ScreenAgentService : AccessibilityService() {
     fun clickText(query: String): String {
         val needle = query.trim()
         if (needle.isEmpty()) return "Пустой текст для поиска"
-        val root = runCatching { rootInActiveWindow }.getOrNull()
+        val root = foregroundRoot()
             ?: return "Нет активного окна"
         val matches = findNodes(root, needle)
         if (matches.isEmpty()) return "Не найден элемент с текстом «$needle»"
@@ -133,7 +134,7 @@ class ScreenAgentService : AccessibilityService() {
     }
 
     fun typeText(text: String): String {
-        val root = runCatching { rootInActiveWindow }.getOrNull()
+        val root = foregroundRoot()
             ?: return "Нет активного окна"
         val queue = ArrayDeque<AccessibilityNodeInfo>()
         queue.add(root)
@@ -217,6 +218,17 @@ class ScreenAgentService : AccessibilityService() {
                 }
             )
         }
+    }
+
+    private fun foregroundRoot(): AccessibilityNodeInfo? {
+        val ownPackage = packageName
+        val appWindow = runCatching { windows }.getOrNull()
+            .orEmpty()
+            .firstOrNull { info ->
+                info.type == AccessibilityWindowInfo.TYPE_APPLICATION &&
+                    runCatching { info.root?.packageName }.getOrNull() != ownPackage
+            }
+        return appWindow?.root ?: runCatching { rootInActiveWindow }.getOrNull()
     }
 
     private fun findNodes(root: AccessibilityNodeInfo, query: String): List<AccessibilityNodeInfo> {
