@@ -139,8 +139,7 @@ private val english = mapOf(
     "Системный промпт" to "System prompt", "Сбросить к стандартному" to "Reset to default",
     "Максимум шагов (1–1000)" to "Maximum steps (1–1000)",
     "Токенов в ответе: без лимита" to "Response tokens: unlimited",
-    "Настройки сохранены" to "Settings saved", "AI Server Agent · версия 2.5" to
-        "AI Server Agent · version 2.5",
+    "Настройки сохранены" to "Settings saved",
     "Новый чат" to "New chat",
     "Свой API" to "Custom API",
     "Claude, GPT, Gemini и другие модели через один ключ" to

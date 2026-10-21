@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.horizontalScroll
@@ -76,7 +75,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.ui.Alignment
@@ -106,7 +104,7 @@ fun ChatTopBar(
 ) {
     Surface(color = MaterialTheme.colorScheme.background) {
         Row(
-            Modifier.fillMaxWidth().statusBarsPadding()
+            Modifier.fillMaxWidth()
                 .padding(start = 6.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -168,11 +166,10 @@ private fun ModelChip(
 fun ChatScreen(
     vm: MainViewModel,
     onOpenModels: () -> Unit,
-    onPickModel: () -> Unit
+    onPickModel: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    var input by rememberSaveable(vm.currentSessionId, vm.draftResetToken) {
-        mutableStateOf("")
-    }
+    val input = vm.chatDraft
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) vm.importAttachment(uri)
     }
@@ -189,15 +186,15 @@ fun ChatScreen(
     fun submit() {
         if ((input.isNotBlank() || vm.pendingAttachments.isNotEmpty()) && !vm.isRunning) {
             vm.send(input)
-            input = ""
+            vm.chatDraft = ""
         }
     }
 
-    Column(Modifier.fillMaxWidth().imePadding()) {
+    Column(modifier.fillMaxWidth().imePadding()) {
         if (vm.chat.isEmpty()) {
             EmptyChat(
                 hasModel = vm.activeModel != null,
-                onSuggestion = { input = it },
+                onSuggestion = { vm.chatDraft = it },
                 onSetup = onOpenModels,
                 modifier = Modifier.weight(1f)
             )
@@ -213,7 +210,7 @@ fun ChatScreen(
                         entry = entry,
                         canRepeat = !vm.isRunning,
                         isRunning = vm.isRunning,
-                        onEdit = { input = it },
+                        onEdit = { vm.chatDraft = it },
                         onRepeat = { if (!vm.isRunning) vm.send(it) }
                     )
                 }
@@ -286,7 +283,7 @@ fun ChatScreen(
                 }
                 BasicTextField(
                     value = input,
-                    onValueChange = { input = it },
+                    onValueChange = { vm.chatDraft = it },
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 7.dp, vertical = 7.dp),
                     textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
                     cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),

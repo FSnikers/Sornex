@@ -715,7 +715,7 @@ class ToolRegistry(
     }
 
     private fun screenUnavailable(): String =
-        "Ошибка: управление экраном выключено. Пользователь должен включить «AI Agent: управление экраном» в Настройках → Доступность."
+        "Ошибка: управление экраном выключено. Пользователь должен включить «Sornex: управление экраном» в Настройках → Доступность."
 
     private fun generatedDir(): File =
         File(context.filesDir, "generated").apply { mkdirs() }

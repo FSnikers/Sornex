@@ -40,6 +40,8 @@ import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material.icons.filled.Unarchive
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -75,7 +77,6 @@ fun ChatDrawer(
     onClose: () -> Unit,
     onOpenModelPicker: () -> Unit
 ) {
-    var actionSession by remember { mutableStateOf<ChatSession?>(null) }
     var renameSession by remember { mutableStateOf<ChatSession?>(null) }
     var deleteSession by remember { mutableStateOf<ChatSession?>(null) }
     var archiveExpanded by remember { mutableStateOf(false) }
@@ -140,7 +141,9 @@ fun ChatDrawer(
                                 vm.openChat(session.id)
                                 onClose()
                             },
-                            onActions = { actionSession = session }
+                            onRename = { renameSession = session },
+                            onToggleArchive = { vm.toggleArchive(session.id) },
+                            onDelete = { deleteSession = session }
                         )
                     }
                 }
@@ -162,7 +165,9 @@ fun ChatDrawer(
                                     vm.openChat(session.id)
                                     onClose()
                                 },
-                                onActions = { actionSession = session },
+                                onRename = { renameSession = session },
+                                onToggleArchive = { vm.toggleArchive(session.id) },
+                                onDelete = { deleteSession = session },
                                 archived = true
                             )
                         }
@@ -177,41 +182,6 @@ fun ChatDrawer(
                 modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 2.dp, bottom = 8.dp)
             )
         }
-    }
-
-    actionSession?.let { session ->
-        AlertDialog(
-            onDismissRequest = { actionSession = null },
-            title = {
-                Text(
-                    session.title.ifBlank { tr("Чат") },
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-            },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    DrawerAction(tr("Переименовать"), Icons.Default.Edit) {
-                        actionSession = null
-                        renameSession = session
-                    }
-                    DrawerAction(
-                        if (session.archived) tr("Вернуть из архива") else tr("Архивировать"),
-                        if (session.archived) Icons.Default.Unarchive else Icons.Default.Archive
-                    ) {
-                        actionSession = null
-                        vm.toggleArchive(session.id)
-                    }
-                    DrawerAction(tr("Удалить"), Icons.Default.Delete, destructive = true) {
-                        actionSession = null
-                        deleteSession = session
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { actionSession = null }) { Text(tr("Закрыть")) }
-            }
-        )
     }
 
     renameSession?.let { session ->
@@ -306,9 +276,12 @@ private fun ChatRow(
     session: ChatSession,
     selected: Boolean,
     onOpen: () -> Unit,
-    onActions: () -> Unit,
+    onRename: () -> Unit,
+    onToggleArchive: () -> Unit,
+    onDelete: () -> Unit,
     archived: Boolean = false
 ) {
+    var menuExpanded by remember { mutableStateOf(false) }
     Surface(
         color = if (selected) MaterialTheme.colorScheme.primaryContainer
         else MaterialTheme.colorScheme.surface,
@@ -322,7 +295,7 @@ private fun ChatRow(
             .fillMaxWidth()
             .padding(horizontal = 10.dp, vertical = 2.dp)
             .alpha(if (archived) 0.72f else 1f)
-            .combinedClickable(onClick = onOpen, onLongClick = onActions)
+            .combinedClickable(onClick = onOpen, onLongClick = { menuExpanded = true })
     ) {
         Row(
             modifier = Modifier.padding(start = 10.dp, end = 4.dp, top = 9.dp, bottom = 9.dp),
@@ -376,13 +349,41 @@ private fun ChatRow(
                     overflow = TextOverflow.Ellipsis
                 )
             }
-            IconButton(onClick = onActions) {
-                Icon(
-                    Icons.Default.MoreVert,
-                    contentDescription = tr("Действия с чатом"),
-                    modifier = Modifier.size(18.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+            Box {
+                IconButton(onClick = { menuExpanded = true }) {
+                    Icon(
+                        Icons.Default.MoreVert,
+                        contentDescription = tr("Действия с чатом"),
+                        modifier = Modifier.size(18.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                DropdownMenu(
+                    expanded = menuExpanded,
+                    onDismissRequest = { menuExpanded = false },
+                    modifier = Modifier.width(196.dp)
+                ) {
+                    DropdownMenuItem(
+                        text = { Text(tr("Переименовать")) },
+                        leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
+                        onClick = { menuExpanded = false; onRename() }
+                    )
+                    DropdownMenuItem(
+                        text = { Text(if (archived) tr("Вернуть из архива") else tr("Архивировать")) },
+                        leadingIcon = { Icon(
+                            if (archived) Icons.Default.Unarchive else Icons.Default.Archive,
+                            contentDescription = null
+                        ) },
+                        onClick = { menuExpanded = false; onToggleArchive() }
+                    )
+                    HorizontalDivider()
+                    DropdownMenuItem(
+                        text = { Text(tr("Удалить"), color = MaterialTheme.colorScheme.error) },
+                        leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null,
+                            tint = MaterialTheme.colorScheme.error) },
+                        onClick = { menuExpanded = false; onDelete() }
+                    )
+                }
             }
         }
     }
@@ -491,35 +492,6 @@ private fun CurrentModelCard(vm: MainViewModel, onClick: () -> Unit) {
                 tint = MaterialTheme.colorScheme.primary
             )
         }
-    }
-}
-
-@Composable
-private fun DrawerAction(
-    title: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    destructive: Boolean = false,
-    onClick: () -> Unit
-) {
-    TextButton(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp)
-    ) {
-        Icon(
-            icon,
-            contentDescription = null,
-            modifier = Modifier.size(18.dp),
-            tint = if (destructive) MaterialTheme.colorScheme.error
-            else MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(Modifier.width(10.dp))
-        Text(
-            title,
-            modifier = Modifier.weight(1f),
-            color = if (destructive) MaterialTheme.colorScheme.error
-            else MaterialTheme.colorScheme.onSurface
-        )
     }
 }
 

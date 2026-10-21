@@ -8,8 +8,8 @@ Keep this file updated when architecture, commands or UX conventions change.
 - Root: `C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent`
 - Package/application id: `dev.phoneagent`
 - Entry activity: `dev.phoneagent/.MainActivity`
-- Kotlin + Jetpack Compose + Material 3, `minSdk 26`, `compileSdk`/`targetSdk 35`
-- Current version label: `2.5` (`versionCode` 25).
+- Kotlin + Jetpack Compose + Material 3, `minSdk 26`, `compileSdk`/`targetSdk 36`
+- Current version label: `2.6` (`versionCode` 26); launcher name: Sornex.
 - App language: system, Russian, or English. The selection changes the interface and agent reply language. Default agent system prompt: technical English.
 
 ## Quick build loop
@@ -20,8 +20,8 @@ Use PowerShell from the project root. The Gradle daemon is faster for iterative 
 ```powershell
 cd C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent
 .\gradlew.bat :app:assembleDebug
+.\gradlew.bat :app:assembleDebug :app:testDebugUnitTest
 .\gradlew.bat :app:lintDebug
-.\gradlew.bat :app:assembleDebug :app:lintDebug
 python tools\check_encoding.py
 ```
 
@@ -29,13 +29,18 @@ APK: `app\build\outputs\apk\debug\app-debug.apk`
 
 - First build downloads dependencies; subsequent builds are incremental.
 - Use `.\gradlew.bat :app:clean :app:assembleDebug` only when cache/build state is broken.
-- Release signing is not configured; only a debug APK is produced.
+- A local upload keystore and git-ignored `keystore.properties` sign the release AAB.
+- Run `build-play-bundle.bat` for the signed release bundle; see `play-store/RELEASE.md`.
 - Android SDK path is in `local.properties` (git-ignored; do not commit it).
-- The build expects the SDK platform/build-tools for API 35 and JDK 17+.
+- The build expects the SDK platform for API 36, AGP 8.10.1, and JDK 17+.
 
 ## Devices and install
 
 Always discover serials first; the phone serial can change and the cable may disconnect.
+For a one-click build and phone update, run `build-and-install-phone.bat` from the project root
+or double-click it. It selects the single authorized non-emulator device, runs `assembleDebug`,
+installs with `adb install -r` (preserving app data), and opens the app. When multiple phones are
+connected, pass the desired serial as the first argument. Set `PHONE_AGENT_NO_PAUSE=1` for scripts.
 
 ```powershell
 adb devices -l
@@ -56,8 +61,8 @@ adb -s emulator-5554 logcat -d -t 500 | Select-String "FATAL EXCEPTION"
 - Phone in this environment: `SM-S9210`, serial `RFCX2184XWT` (may disappear).
 - Cold start can take 8–15 seconds. Wait before UI automation; taps during the splash are lost.
 - `am start -W` may time out on a slow emulator; prefer `am start` + `Start-Sleep`.
-- After APK install/update, the Accessibility service and overlay foreground service may be stopped;
-  re-enable them in Settings.
+- After APK install/update, Accessibility may need re-enabling. If the overlay was enabled and its
+  permission remains granted, launching the app restarts its foreground service.
 
 ## UI automation shortcuts
 
@@ -81,7 +86,8 @@ adb -s emulator-5554 pull /sdcard/pa.png $env:TEMP\pa.png
 
 - `input text` with Cyrillic is unreliable. Use ASCII names for automated tests.
 - Screen sizes: emulator `1080x2400`, phone `1080x2340`.
-- Bottom navigation has 3 tabs: Chat, Models, Settings. Servers and MCP open from Settings.
+- Bottom navigation has 4 tabs: Chat, Notes, Models, Settings. In Chat, swipe right to open the chat drawer and swipe left to open Notes. Close the drawer by swiping left, tapping outside it, or pressing Back. Horizontal swipes switch the other main tabs; the selected bottom item follows the pager's target page during a swipe. Servers and MCP open from Settings.
+- The chat header lives inside pager page 0 so it slides with the chat instead of appearing after tab settlement. Settings subpages alone use the Scaffold top bar; Notes and Models own their in-page headers.
 - When the keyboard/IME is visible, the bottom navigation is hidden by design. If automation gets
   stuck, force-stop and relaunch the app to reset IME/nav state.
 - Use uiautomator bounds rather than hard-coded coordinates for dialogs; content shifts with keyboard.
@@ -90,12 +96,13 @@ adb -s emulator-5554 pull /sdcard/pa.png $env:TEMP\pa.png
 
 ```text
 app/src/main/java/dev/phoneagent/
-  MainActivity.kt                 scaffold, 3 tabs, settings pages, drawer, IME handling, session reload
-  MainViewModel.kt                app state, sessions, providers/models, MCP servers, agent jobs
+  MainActivity.kt                 scaffold, 4 tabs, settings pages, drawer, IME handling, session reload
+  MainViewModel.kt                app state, sessions, notes, providers/models, MCP servers, agent jobs
   data/
     Models.kt                     provider/model/SSH/message models, presets, default prompt
     SettingsStore.kt              encrypted prefs, provider/model/SSH/MCP persistence, migrations
     ChatSession.kt                ChatEntry persistence + ChatStore (filesDir/chats)
+    NoteStore.kt                   notes persistence (filesDir/notes.json)
     ChatAttachment.kt             imported text/image attachments (filesDir/attachments)
     AppLocale.kt                  app language preference and Activity locale wrapper
     McpModels.kt                  MCP server/tool configuration
@@ -150,7 +157,7 @@ tools/check_encoding.py           UTF-8/mojibake guard
 - **Add a setting**: `AppSettings` + `SettingsStore` load/save + `MainViewModel` + `SettingsScreen`
   (put secondary knobs in the collapsed "Дополнительно" section).
 - **Add a tab**: `MainActivity.kt` (titles, bottom nav, content switch) and the new screen.
-- **Change visual language**: `ui/Theme.kt`, `values/themes.xml`, `values-night/themes.xml`, app icon.
+- **Change visual language**: `ui/Theme.kt`, `values/themes.xml`, `values-night/themes.xml`, app icon. The launcher icon is vector-backed by `drawable/ic_launcher_foreground.xml` and `drawable/ic_launcher_monochrome.xml`; its master is `design/sornex-nexus-icon.svg`.
 - **Change SSH/local execution**: `SshRunner.execute`/`executeLocal`; SFTP is in the same file.
 - **Change overlay UI/menu**: `OverlayAssistantService` (classic Android views, not Compose).
 - **Change file sharing**: `FileProvider` authority `${applicationId}.fileprovider`, paths in
@@ -168,10 +175,11 @@ tools/check_encoding.py           UTF-8/mojibake guard
 - If Console returns 402/403/insufficient funds/free-tier, `OpenAiClient` retries via Go with the same
   key/model. Free OpenCode models may still only work inside the OpenCode client.
 - Chat sessions: `filesDir/chats/<uuid>.json`; generated files: `filesDir/generated/`;
-  screenshots: `cacheDir/screenshots/`; shared prefs are encrypted.
+  screenshots: `cacheDir/screenshots/`. Credentials use encrypted preferences when available,
+  with a private-preferences fallback if Android's secure store cannot initialize.
 - MCP tool names: `mcp_<first-8-of-server-id>_<sanitized-remote-name>` (max 60 chars).
 - MCP transport: Streamable HTTP JSON-RPC. SSE-only servers need an HTTP gateway.
-- Tabs: 0 Chat, 1 Models, 2 Settings. Settings contains Servers and MCP pages.
+- Tabs: 0 Chat, 1 Notes, 2 Models, 3 Settings. Settings contains Servers and MCP pages.
 - Default system prompt is technical English; UI remains Russian.
 
 ## Providers and models
@@ -220,7 +228,7 @@ Test keys must never be committed. Use the running app or environment variables 
 - `ChatStore` persists UI entries + API history per session under `filesDir/chats`.
 - `MainViewModel` keeps the current `chat` and `apiHistory`; switching chats cancels running work and
   bound-session checks prevent old events from leaking into the new chat.
-- Titles auto-generate from the first user message; the drawer supports rename/archive/delete.
+- Titles auto-generate from the first user message; the drawer supports rename/archive/delete through a compact row menu (tap ⋮ or long-press).
 - Chat can import up to four files. Text is included in the prompt; JPG/PNG/WebP images use
   OpenAI-compatible `image_url` content parts. Other files are kept in app storage and their paths
   are passed to the agent for inspection with phone tools. Generated files appear as open/share cards.
@@ -253,8 +261,9 @@ Reinstalling the APK may reset this; use the Settings card to verify/enable agai
 
 - Requires `SYSTEM_ALERT_WINDOW`, `FOREGROUND_SERVICE_SPECIAL_USE`, ideally `POST_NOTIFICATIONS`.
 - Start/stop from the Settings switch; the service is not exported and should not be started by other apps.
-- Panel header menu: model switcher, saved chats, new dialog, window width (300/340/420 dp),
-  hide/show controls, stop running command, close assistant.
+- Panel header popup menu: model switcher, saved chats, new dialog, hide/show controls, stop running command,
+  close assistant. Long-press the bubble for a small open/turn-off menu. Drag the left or bottom edge to resize width or height; the lower-left corner resizes
+  both. The size is saved for the next service start.
 - The send button turns into a stop button while a command runs; cancellation uses the same engine.
 - Overlay chats are persisted via `ChatStore`; the app reloads session metadata on resume.
 - The service uses classic Android views; keep it independent from Compose.
@@ -262,7 +271,8 @@ Reinstalling the APK may reset this; use the Settings card to verify/enable agai
 
 ## Security
 
-- `EncryptedSharedPreferences` stores API keys, tokens, SSH passwords/keys and MCP headers.
+- `EncryptedSharedPreferences` normally stores API keys, tokens, SSH passwords/keys and MCP headers;
+  current fallback uses private SharedPreferences when device encryption cannot initialize.
 - Backups are disabled. Chat JSON, generated files and screenshots stay app-private.
 - Do not log or echo secrets. Do not put real keys in source, AGENTS.md, tests or screenshots.
 - MCP tools and screen tools can perform real actions; keep warnings and prompt confirmation rules.
@@ -292,15 +302,16 @@ MCP strings are frequent victims; verify them in the UI after a build.
 2. Fresh install → provider add → models auto-fetch → free filter → model switch.
 3. Chat: Markdown, copy/whole-chat copy, repeat/edit, stop bar.
 4. Chat list: new, rename, archive, delete; force-stop and verify persistence.
-5. Settings: advanced collapsed by default; steps default 50; save/restart limits.
-6. Interrupt: `server_exec` with `sleep 30`, tap Stop; no orphan process.
-7. Profiles: add local shell, test `getprop`, add/update/delete via agent tools.
-8. Files: agent writes `agent_test.md`; read/share works.
-9. MCP: add Streamable HTTP endpoint → tools load → agent calls an `mcp_*` tool.
-10. Screen: enable Accessibility → `screen_read` returns UI → tap/type works.
-11. Overlay: toggle, bubble, menu model/chat/width/hide/stop/close.
-12. OpenCode Console with a Go key: 402 falls back to Go and returns a response.
-13. Provider dialog and MCP header Cyrillic render correctly.
+5. Notes: create/edit/search/delete, insert into editable main-chat and overlay drafts, restart and verify persistence.
+6. Settings: advanced collapsed by default; steps default 50; save/restart limits.
+7. Interrupt: `server_exec` with `sleep 30`, tap Stop; no orphan process.
+8. Profiles: add local shell, test `getprop`, add/update/delete via agent tools.
+9. Files: agent writes `agent_test.md`; read/share works.
+10. MCP: add Streamable HTTP endpoint → tools load → agent calls an `mcp_*` tool.
+11. Screen: review disclosure, enable Accessibility → `screen_read` returns UI → tap/type works.
+12. Overlay: toggle, bubble, menu model/chat/notes/width/hide/stop/close.
+13. OpenCode Console with a Go key: 402 falls back to Go and returns a response.
+14. Provider dialog and MCP header Cyrillic render correctly.
 
 ## Common pitfalls
 
@@ -341,7 +352,7 @@ MCP strings are frequent victims; verify them in the UI after a build.
 - OpenCode free models may be restricted to the OpenCode client; Go entitlement/fallback is required.
 - DeepSeek Web was removed; DeepSeek API only (official key).
 - SSH/local shell/SFTP only; no RDP/VNC clients.
-- Debug signing only; release/store packaging is not configured.
+- Play Console account setup, public privacy-policy URL, declarations, screenshots, and review are not automated.
 
 ## Useful ADB data commands
 

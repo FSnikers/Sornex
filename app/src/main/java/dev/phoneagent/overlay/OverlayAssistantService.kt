@@ -12,18 +12,23 @@ import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.Typeface
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.IBinder
 import android.provider.Settings
 import android.text.InputType
+import android.text.TextUtils
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.PopupWindow
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.core.app.NotificationCompat
@@ -40,6 +45,7 @@ import dev.phoneagent.ui.tr
 import dev.phoneagent.data.ChatSession
 import dev.phoneagent.data.ChatStore
 import dev.phoneagent.data.DEFAULT_CHAT_TITLE
+import dev.phoneagent.data.NoteStore
 import dev.phoneagent.data.ProviderType
 import dev.phoneagent.data.SettingsStore
 import dev.phoneagent.ui.shortModelName
@@ -54,6 +60,7 @@ import java.util.UUID
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.min
+import kotlin.math.roundToInt
 
 class OverlayAssistantService : Service() {
 
@@ -63,8 +70,9 @@ class OverlayAssistantService : Service() {
 
     private var root: LinearLayout? = null
     private var bubble: TextView? = null
-    private var panel: LinearLayout? = null
+    private var panel: View? = null
     private var input: EditText? = null
+    private var outputScroll: ScrollView? = null
     private var output: TextView? = null
     private var status: TextView? = null
     private var quickRow: LinearLayout? = null
@@ -81,12 +89,17 @@ class OverlayAssistantService : Service() {
     private var running = false
     private var controlsVisible = true
     private var panelWidthDp = 340
+    private var outputHeightDp = 180
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onCreate() {
         super.onCreate()
         Locale.setDefault(Locale.forLanguageTag(AppLocale.languageTag(this)))
+        getSharedPreferences(PANEL_PREFS, MODE_PRIVATE).let { saved ->
+            panelWidthDp = saved.getInt(PANEL_WIDTH, 340).coerceIn(240, 700)
+            outputHeightDp = saved.getInt(OUTPUT_HEIGHT, 180).coerceIn(100, 700)
+        }
         chatStore = ChatStore(this)
         createChannel()
         if (!Settings.canDrawOverlays(this)) {
@@ -177,12 +190,10 @@ class OverlayAssistantService : Service() {
 
         val panelView = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(12), dp(12), dp(12), dp(12))
+            setPadding(dp(18), dp(12), dp(12), dp(26))
             background = rounded(surface, dp(22)).apply {
                 setStroke(dp(1), outline)
             }
-            elevation = dp(16).toFloat()
-            visibility = View.GONE
         }
 
         val header = LinearLayout(this).apply {
@@ -205,7 +216,7 @@ class OverlayAssistantService : Service() {
             setPadding(dp(9), 0, 0, 0)
         }
         titles.addView(TextView(this).apply {
-            text = tr("AI Ассистент")
+            text = tr("Быстрый чат", "Quick chat")
             textSize = 15f
             setTextColor(Color.WHITE)
             typeface = Typeface.DEFAULT_BOLD
@@ -225,7 +236,8 @@ class OverlayAssistantService : Service() {
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER
             setPadding(dp(8), 0, dp(8), 0)
-            setOnClickListener { showOverlayMenu() }
+            contentDescription = tr("Действия", "Actions")
+            setOnClickListener { showOverlayMenu(this) }
         }
         header.addView(menu)
         val collapse = TextView(this).apply {
@@ -260,7 +272,7 @@ class OverlayAssistantService : Service() {
             scroll,
             LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
-                dp(180)
+                dp(outputHeightDp)
             )
         )
 
@@ -335,12 +347,51 @@ class OverlayAssistantService : Service() {
             typeface = Typeface.DEFAULT_BOLD
             background = oval(primary)
             elevation = dp(12).toFloat()
-            contentDescription = tr("Открыть ассистента")
+            contentDescription = tr("Открыть быстрый чат", "Open quick chat")
             isClickable = true
         }
         bubbleView.setOnClickListener { expandPanel() }
         bubbleView.setOnTouchListener(DragListener())
-        container.addView(panelView)
+        val panelFrame = FrameLayout(this).apply {
+            visibility = View.GONE
+            elevation = dp(16).toFloat()
+            clipChildren = false
+        }
+        panelFrame.addView(panelView, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            FrameLayout.LayoutParams.WRAP_CONTENT
+        ))
+        panelFrame.addView(TextView(this).apply {
+            text = "⋮"
+            textSize = 19f
+            gravity = Gravity.CENTER
+            setTextColor(onSurfaceVariant)
+            contentDescription = tr("Потяните левый край, чтобы изменить ширину",
+                "Drag the left edge to resize width")
+            setOnTouchListener(ResizeListener(horizontal = true, vertical = false))
+        }, FrameLayout.LayoutParams(dp(18), FrameLayout.LayoutParams.MATCH_PARENT, Gravity.START))
+        panelFrame.addView(TextView(this).apply {
+            text = "⋯"
+            textSize = 19f
+            gravity = Gravity.CENTER
+            setTextColor(onSurfaceVariant)
+            contentDescription = tr("Потяните нижний край, чтобы изменить высоту",
+                "Drag the bottom edge to resize height")
+            setOnTouchListener(ResizeListener(horizontal = false, vertical = true))
+        }, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, dp(18), Gravity.BOTTOM))
+        panelFrame.addView(TextView(this).apply {
+            text = "⤢"
+            textSize = 19f
+            gravity = Gravity.CENTER
+            setTextColor(onSurfaceVariant)
+            contentDescription = tr("Потяните угол, чтобы изменить размер окна",
+                "Drag the corner to resize the window")
+            setOnTouchListener(ResizeListener(horizontal = true, vertical = true))
+        }, FrameLayout.LayoutParams(dp(32), dp(32), Gravity.START or Gravity.BOTTOM))
+        container.addView(panelFrame, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ))
         container.addView(bubbleView, LinearLayout.LayoutParams(dp(58), dp(58)))
 
         val layoutParams = WindowManager.LayoutParams(
@@ -357,9 +408,10 @@ class OverlayAssistantService : Service() {
         }
 
         root = container
-        panel = panelView
+        panel = panelFrame
         bubble = bubbleView
         input = inputView
+        outputScroll = scroll
         output = outputView
         quickRow = quickRowView
         sendButton = sendView
@@ -388,7 +440,7 @@ class OverlayAssistantService : Service() {
         expanded = true
         bubble?.visibility = View.GONE
         panel?.visibility = View.VISIBLE
-        applyPanelWidth()
+        applyPanelSize()
         input?.requestFocus()
         input?.postDelayed({
             val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
@@ -413,36 +465,96 @@ class OverlayAssistantService : Service() {
         }
     }
 
-    private fun applyPanelWidth() {
-        val width = min(dp(panelWidthDp), resources.displayMetrics.widthPixels - dp(24))
+    private fun applyPanelSize() {
+        val metrics = resources.displayMetrics
+        val maxWidth = (metrics.widthPixels - dp(24)).coerceAtLeast(dp(1))
+        val width = dp(panelWidthDp).coerceIn(min(dp(280), maxWidth), maxWidth)
+        val minOutputHeight = dp(100)
+        val maxOutputHeight = (metrics.heightPixels - dp(280)).coerceAtLeast(minOutputHeight)
+        val outputHeight = dp(outputHeightDp).coerceIn(minOutputHeight, maxOutputHeight)
+        outputScroll?.layoutParams?.let { scrollParams ->
+            if (scrollParams.height != outputHeight) {
+                scrollParams.height = outputHeight
+                outputScroll?.layoutParams = scrollParams
+            }
+        }
         params?.let {
             it.width = width
+            it.x = it.x.coerceIn(dp(8),
+                (metrics.widthPixels - width - dp(8)).coerceAtLeast(dp(8)))
+            it.y = it.y.coerceIn(dp(40),
+                (metrics.heightPixels - outputHeight - dp(240)).coerceAtLeast(dp(40)))
             it.flags = WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
-            it.softInputMode =
-                WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or
-                WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE
-            if (root != null) windowManager.updateViewLayout(root, it)
+            it.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
+            root?.let { view -> windowManager.updateViewLayout(view, it) }
         }
     }
 
-    private fun showOverlayMenu() {
+    private fun showOverlayMenu(anchor: View) {
         val settings = SettingsStore(this).loadSettings()
         val model = settings.activeModel()
         val actions = mutableListOf<Pair<String, () -> Unit>>()
-        actions.add(tr("Модель: ${model?.let { shortModelName(it.id, 24) } ?: tr("не выбрана")}",
-            "Model: ${model?.let { shortModelName(it.id, 24) } ?: tr("не выбрана")}") to { showModelDialog() })
+        actions.add(tr("Модель: ${model?.let { shortModelName(it.id, 14) } ?: tr("не выбрана")}",
+            "Model: ${model?.let { shortModelName(it.id, 14) } ?: tr("не выбрана")}") to { showModelDialog() })
         actions.add(tr("Чаты") to { showChatsDialog() })
+        actions.add(tr("Заметки", "Notes") to { showNotesDialog() })
         actions.add(tr("Новый диалог") to { newDialog() })
-        actions.add(tr("Размер окна: ${panelWidthDp}dp", "Window size: ${panelWidthDp}dp")
-            to { cycleWindowSize() })
         actions.add(
             (if (controlsVisible) tr("Скрыть управление") else tr("Показать управление")) to { toggleControls() }
         )
         if (running) {
             actions.add(tr("Остановить команду") to { cancelAgent() })
         }
-        actions.add(tr("Закрыть ассистента") to { stopSelf() })
-        showActionDialog(tr("Ассистент"), actions)
+        actions.add(tr("Закрыть помощника", "Close helper") to { stopSelf() })
+        showCompactMenu(anchor, actions)
+    }
+
+    private fun showBubbleActions(anchor: View) {
+        showCompactMenu(anchor, listOf(
+            tr("Открыть чат", "Open chat") to { expandPanel() },
+            tr("Закрыть кружок", "Close bubble") to { stopSelf() }
+        ))
+    }
+
+    private fun showCompactMenu(anchor: View, actions: List<Pair<String, () -> Unit>>) {
+        if (actions.isEmpty()) return
+        val night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
+        val background = if (night) Color.parseColor("#252C38") else Color.WHITE
+        val foreground = if (night) Color.parseColor("#F2F4F7") else Color.parseColor("#111827")
+        val outline = if (night) Color.parseColor("#384253") else Color.parseColor("#E4E7EC")
+        val menuView = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(4), dp(5), dp(4), dp(5))
+            this.background = rounded(background, dp(14)).apply { setStroke(dp(1), outline) }
+        }
+        lateinit var popup: PopupWindow
+        actions.forEachIndexed { index, (label, action) ->
+            if (index == 1 || index == actions.lastIndex) {
+                menuView.addView(View(this).apply { setBackgroundColor(outline) },
+                    LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1)).apply {
+                        setMargins(dp(10), dp(3), dp(10), dp(3))
+                    })
+            }
+            menuView.addView(TextView(this).apply {
+                text = label
+                textSize = 14f
+                setTextColor(foreground)
+                gravity = Gravity.CENTER_VERTICAL
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+                setPadding(dp(12), 0, dp(12), 0)
+                isClickable = true
+                setOnClickListener { popup.dismiss(); action() }
+            }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(40)))
+        }
+        popup = PopupWindow(menuView, dp(216), WindowManager.LayoutParams.WRAP_CONTENT, true).apply {
+            setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            isOutsideTouchable = true
+            elevation = dp(12).toFloat()
+            inputMethodMode = PopupWindow.INPUT_METHOD_NOT_NEEDED
+        }
+        popup.showAsDropDown(anchor, 0, dp(4), Gravity.END)
     }
 
     private fun showActionDialog(title: String, actions: List<Pair<String, () -> Unit>>) {
@@ -452,10 +564,13 @@ class OverlayAssistantService : Service() {
             .setItems(actions.map { it.first }.toTypedArray()) { _, which ->
                 actions[which].second()
             }
-            .setNegativeButton(tr("Отмена"), null)
             .create()
         dialog.window?.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY)
         dialog.show()
+        dialog.window?.setLayout(
+            min(dp(320), resources.displayMetrics.widthPixels - dp(32)),
+            WindowManager.LayoutParams.WRAP_CONTENT
+        )
     }
 
     private fun showModelDialog() {
@@ -496,6 +611,26 @@ class OverlayAssistantService : Service() {
             "${session.title}${if (session.archived) tr(" · архив") else ""}" to { loadChatSession(session) }
         }
         showActionDialog(tr("Чаты"), actions)
+    }
+
+    private fun showNotesDialog() {
+        val notes = NoteStore(this).loadAll()
+        if (notes.isEmpty()) {
+            showActionDialog(tr("Заметки", "Notes"),
+                listOf(tr("Пока нет заметок", "No notes yet") to {}))
+            return
+        }
+        val actions = notes.take(80).map { note ->
+            note.title.ifBlank { tr("Без названия", "Untitled") } to {
+                val draft = input?.text?.toString()?.trimEnd().orEmpty()
+                val text = note.asChatText()
+                input?.setText(if (draft.isBlank()) text else "$draft\n\n$text")
+                input?.setSelection(input?.length() ?: 0)
+                input?.requestFocus()
+                Unit
+            }
+        }
+        showActionDialog(tr("Заметки", "Notes"), actions)
     }
 
     private fun newDialog() {
@@ -544,14 +679,6 @@ class OverlayAssistantService : Service() {
         return builder.toString()
     }
 
-    private fun cycleWindowSize() {
-        val sizes = listOf(300, 340, 420)
-        val index = sizes.indexOf(panelWidthDp).coerceAtLeast(0)
-        panelWidthDp = sizes[(index + 1) % sizes.size]
-        if (expanded) applyPanelWidth()
-        setStatus(tr("Ширина окна: ${panelWidthDp}dp", "Window width: ${panelWidthDp}dp"))
-    }
-
     private fun toggleControls() {
         controlsVisible = !controlsVisible
         val visibility = if (controlsVisible) View.VISIBLE else View.GONE
@@ -593,8 +720,8 @@ class OverlayAssistantService : Service() {
     private fun quickScreenAction(action: String) {
         val service = ScreenAgentService.instance
         if (service == null) {
-            append(tr("\n\nУправление экраном выключено. Включите «AI Agent: управление экраном» в настройках доступности.",
-                "\n\nScreen control is off. Enable AI Agent in Accessibility settings."))
+            append(tr("\n\nУправление экраном выключено. Включите «Sornex: управление экраном» в настройках доступности.",
+                "\n\nScreen control is off. Enable Sornex in Accessibility settings."))
             return
         }
         append("\n\n${service.globalAction(action)}")
@@ -761,12 +888,79 @@ class OverlayAssistantService : Service() {
     private fun dp(value: Int): Int =
         (value * resources.displayMetrics.density).toInt()
 
+    private fun savePanelSize() {
+        getSharedPreferences(PANEL_PREFS, MODE_PRIVATE).edit()
+            .putInt(PANEL_WIDTH, panelWidthDp)
+            .putInt(OUTPUT_HEIGHT, outputHeightDp)
+            .apply()
+    }
+
+    private inner class ResizeListener(
+        private val horizontal: Boolean,
+        private val vertical: Boolean
+    ) : View.OnTouchListener {
+        private var downRawX = 0f
+        private var downRawY = 0f
+        private var startWidth = 0
+        private var startHeight = 0
+        private var resizing = false
+
+        override fun onTouch(view: View, event: MotionEvent): Boolean {
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    downRawX = event.rawX
+                    downRawY = event.rawY
+                    startWidth = params?.width ?: dp(panelWidthDp)
+                    startHeight = outputScroll?.layoutParams?.height ?: dp(outputHeightDp)
+                    resizing = false
+                    return true
+                }
+
+                MotionEvent.ACTION_MOVE -> {
+                    val dx = event.rawX - downRawX
+                    val dy = event.rawY - downRawY
+                    if (abs(dx) > dp(3) || abs(dy) > dp(3)) resizing = true
+                    if (resizing) {
+                        val metrics = resources.displayMetrics
+                        if (horizontal) {
+                            val maxWidth = (metrics.widthPixels - (params?.x ?: dp(8)) - dp(8))
+                                .coerceAtLeast(dp(1))
+                            val minWidth = min(dp(280), maxWidth)
+                            val width = (startWidth - dx.roundToInt()).coerceIn(minWidth, maxWidth)
+                            panelWidthDp = (width / metrics.density).roundToInt()
+                        }
+                        if (vertical) {
+                            val minHeight = dp(100)
+                            val maxHeight = (metrics.heightPixels - dp(280))
+                                .coerceAtLeast(minHeight)
+                            val height = (startHeight + dy.roundToInt())
+                                .coerceIn(minHeight, maxHeight)
+                            outputHeightDp = (height / metrics.density).roundToInt()
+                        }
+                        applyPanelSize()
+                    }
+                    return true
+                }
+
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    if (resizing) savePanelSize() else if (event.actionMasked == MotionEvent.ACTION_UP) {
+                        view.performClick()
+                    }
+                    return true
+                }
+            }
+            return false
+        }
+    }
+
     private inner class DragListener : View.OnTouchListener {
         private var downRawX = 0f
         private var downRawY = 0f
         private var startX = 0
         private var startY = 0
         private var moved = false
+        private var longPressed = false
+        private var longPressAction: Runnable? = null
 
         override fun onTouch(view: View, event: MotionEvent): Boolean {
             when (event.actionMasked) {
@@ -776,13 +970,26 @@ class OverlayAssistantService : Service() {
                     startX = params?.x ?: 0
                     startY = params?.y ?: 0
                     moved = false
+                    longPressed = false
+                    longPressAction?.let(view::removeCallbacks)
+                    longPressAction = Runnable {
+                        if (!moved) {
+                            longPressed = true
+                            showBubbleActions(view)
+                        }
+                    }.also { view.postDelayed(it, ViewConfiguration.getLongPressTimeout().toLong()) }
                     return true
                 }
 
                 MotionEvent.ACTION_MOVE -> {
+                    if (longPressed) return true
                     val dx = event.rawX - downRawX
                     val dy = event.rawY - downRawY
-                    if (abs(dx) > dp(5) || abs(dy) > dp(5)) moved = true
+                    if (abs(dx) > ViewConfiguration.get(this@OverlayAssistantService).scaledTouchSlop ||
+                        abs(dy) > ViewConfiguration.get(this@OverlayAssistantService).scaledTouchSlop) {
+                        moved = true
+                        longPressAction?.let(view::removeCallbacks)
+                    }
                     if (moved) {
                         val metrics = resources.displayMetrics
                         params?.let {
@@ -797,7 +1004,15 @@ class OverlayAssistantService : Service() {
                 }
 
                 MotionEvent.ACTION_UP -> {
-                    if (!moved) view.performClick()
+                    longPressAction?.let(view::removeCallbacks)
+                    longPressAction = null
+                    if (!moved && !longPressed) view.performClick()
+                    return true
+                }
+
+                MotionEvent.ACTION_CANCEL -> {
+                    longPressAction?.let(view::removeCallbacks)
+                    longPressAction = null
                     return true
                 }
             }
@@ -809,5 +1024,8 @@ class OverlayAssistantService : Service() {
         const val ACTION_STOP = "dev.phoneagent.overlay.STOP"
         private const val CHANNEL_ID = "overlay_assistant"
         private const val NOTIFICATION_ID = 4102
+        private const val PANEL_PREFS = "overlay_state"
+        private const val PANEL_WIDTH = "panel_width_dp"
+        private const val OUTPUT_HEIGHT = "output_height_dp"
     }
 }

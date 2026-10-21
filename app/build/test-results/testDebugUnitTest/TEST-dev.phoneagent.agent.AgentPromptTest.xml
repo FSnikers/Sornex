@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="dev.phoneagent.agent.AgentPromptTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-21T09:58:19.224Z" hostname="FSNIKERS" time="0.087">
-  <properties/>
-  <testcase name="promptIncludesOnlyEnabledSkillsAndUsesSelectedLanguage" classname="dev.phoneagent.agent.AgentPromptTest" time="0.085"/>
-  <testcase name="autoLanguageUsesRussianOnlyForRussianAppLocale" classname="dev.phoneagent.agent.AgentPromptTest" time="0.0"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

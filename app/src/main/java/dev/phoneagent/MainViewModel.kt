@@ -23,11 +23,13 @@ import dev.phoneagent.data.DEFAULT_CHAT_TITLE
 import dev.phoneagent.data.McpServerConfig
 import dev.phoneagent.data.McpToolConfig
 import dev.phoneagent.data.ModelInfo
+import dev.phoneagent.data.NoteStore
 import dev.phoneagent.data.ProviderConfig
 import dev.phoneagent.data.ProviderType
 import dev.phoneagent.data.ResponseLanguage
 import dev.phoneagent.data.SettingsStore
 import dev.phoneagent.data.SshServer
+import dev.phoneagent.data.SavedNote
 import dev.phoneagent.net.McpClient
 import dev.phoneagent.net.ProviderApi
 import dev.phoneagent.net.ProviderApiException
@@ -46,6 +48,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val store = SettingsStore(application)
     private val chatStore = ChatStore(application)
+    private val noteStore = NoteStore(application)
     private val writeDispatcher: CoroutineDispatcher = Dispatchers.IO.limitedParallelism(1)
 
     var settings by mutableStateOf(store.loadSettings())
@@ -67,6 +70,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         private set
 
     var draftResetToken by mutableStateOf(0)
+        private set
+
+    var chatDraft by mutableStateOf("")
+
+    var notes by mutableStateOf(noteStore.loadAll())
         private set
 
     val chat = mutableStateListOf<ChatEntry>()
@@ -267,6 +275,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         stop()
         discardPendingAttachments()
         draftResetToken++
+        chatDraft = ""
         chat.clear()
         apiHistory = mutableListOf()
         sessionId = UUID.randomUUID().toString()
@@ -275,6 +284,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun newChat() {
         draftResetToken++
+        chatDraft = ""
         if (currentSessionId != null && chat.isEmpty() && apiHistory.isEmpty()) {
             discardPendingAttachments()
             attachmentError = null
@@ -312,6 +322,34 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val session = sessions.firstOrNull { it.id == id } ?: return
         loadSession(session)
         sessionId = UUID.randomUUID().toString()
+    }
+
+    fun saveNote(note: SavedNote): SavedNote {
+        val previous = notes.firstOrNull { it.id == note.id }
+        val saved = note.copy(
+            title = note.title.trim().take(120),
+            body = note.body.trim().take(20_000),
+            createdAt = previous?.createdAt ?: note.createdAt,
+            updatedAt = System.currentTimeMillis()
+        )
+        if (saved.title.isBlank() && saved.body.isBlank()) return note
+        notes = (notes.filterNot { it.id == saved.id } + saved)
+            .sortedByDescending { it.updatedAt }
+        val snapshot = notes
+        viewModelScope.launch(writeDispatcher) { noteStore.saveAll(snapshot) }
+        return saved
+    }
+
+    fun deleteNote(id: String) {
+        notes = notes.filterNot { it.id == id }
+        val snapshot = notes
+        viewModelScope.launch(writeDispatcher) { noteStore.saveAll(snapshot) }
+    }
+
+    fun addNoteToChat(note: SavedNote) {
+        val text = note.asChatText()
+        if (text.isBlank()) return
+        chatDraft = if (chatDraft.isBlank()) text else chatDraft.trimEnd() + "\n\n" + text
     }
 
     fun renameChat(id: String, title: String) {
@@ -570,6 +608,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         chat.addAll(session.entries)
         apiHistory = session.history.toMutableList()
         currentSessionId = session.id
+        chatDraft = ""
     }
 
     private fun createSessionInternal() {
@@ -584,6 +623,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         chat.clear()
         apiHistory = mutableListOf()
         currentSessionId = session.id
+        chatDraft = ""
         sessionId = UUID.randomUUID().toString()
         viewModelScope.launch(writeDispatcher) { chatStore.save(session) }
     }

@@ -42,6 +42,38 @@ import androidx.compose.ui.unit.dp
 import dev.phoneagent.MainViewModel
 import dev.phoneagent.data.AgentSkill
 import dev.phoneagent.data.DEFAULT_AGENT_SKILLS
+import java.util.Locale
+
+private val englishBuiltInLabels = mapOf(
+    "server_diagnostics" to ("Linux and SSH" to "Fast checks for load, storage, and logs"),
+    "service_operations" to ("Services and containers" to "systemd, Docker, and web servers"),
+    "network_checks" to ("Network, DNS, and HTTPS" to "Check routes, names, ports, and responses"),
+    "code_and_files" to ("Code and files" to "Create and edit files, then verify them"),
+    "phone_navigation" to ("Screen control" to "Precise actions in the visible interface"),
+    "phone_diagnostics" to ("Android diagnostics" to "Version, battery, apps, and errors"),
+    "mcp_workflow" to ("Connected tools" to "Choose the right MCP tool and verify its result")
+)
+
+private fun AgentSkill.localizedLabels(): AgentSkill {
+    if (Locale.getDefault().language != "en") return this
+    val builtIn = DEFAULT_AGENT_SKILLS.firstOrNull { it.id == id } ?: return this
+    val labels = englishBuiltInLabels[id] ?: return this
+    return copy(
+        name = if (name == builtIn.name) labels.first else name,
+        description = if (description == builtIn.description) labels.second else description
+    )
+}
+
+private fun restoreBuiltInLabels(saved: AgentSkill, original: AgentSkill?): AgentSkill {
+    if (original == null || Locale.getDefault().language != "en") return saved
+    val builtIn = DEFAULT_AGENT_SKILLS.firstOrNull { it.id == original.id } ?: return saved
+    val labels = englishBuiltInLabels[original.id] ?: return saved
+    return saved.copy(
+        name = if (original.name == builtIn.name && saved.name == labels.first) builtIn.name else saved.name,
+        description = if (original.description == builtIn.description &&
+            saved.description == labels.second) builtIn.description else saved.description
+    )
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -69,6 +101,7 @@ fun SkillsSheet(vm: MainViewModel, onDismiss: () -> Unit) {
             )
 
             vm.settings.skills.forEach { skill ->
+                val displaySkill = skill.localizedLabels()
                 Card(
                     shape = RoundedCornerShape(16.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -77,9 +110,9 @@ fun SkillsSheet(vm: MainViewModel, onDismiss: () -> Unit) {
                     Column(Modifier.padding(start = 14.dp, end = 6.dp, top = 10.dp, bottom = 10.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text(skill.name, fontWeight = FontWeight.SemiBold)
-                                if (skill.description.isNotBlank()) {
-                                    Text(skill.description, style = MaterialTheme.typography.bodySmall,
+                                Text(displaySkill.name, fontWeight = FontWeight.SemiBold)
+                                if (displaySkill.description.isNotBlank()) {
+                                    Text(displaySkill.description, style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
@@ -121,17 +154,17 @@ fun SkillsSheet(vm: MainViewModel, onDismiss: () -> Unit) {
 
     if (showEditor) {
         SkillEditorDialog(
-            initial = editing,
+            initial = editing?.localizedLabels(),
             onDismiss = { showEditor = false },
-            onSave = { vm.upsertSkill(it); showEditor = false }
+            onSave = { vm.upsertSkill(restoreBuiltInLabels(it, editing)); showEditor = false }
         )
     }
     deleteTarget?.let { skill ->
         AlertDialog(
             onDismissRequest = { deleteTarget = null },
             title = { Text(tr("Удалить навык?")) },
-            text = { Text(tr("«${skill.name}» больше не будет использоваться агентом.",
-                "${skill.name} will no longer be used by the agent.")) },
+            text = { Text(tr("«${skill.localizedLabels().name}» больше не будет использоваться агентом.",
+                "${skill.localizedLabels().name} will no longer be used by the agent.")) },
             confirmButton = {
                 TextButton(onClick = { vm.deleteSkill(skill.id); deleteTarget = null }) {
                     Text(tr("Удалить"))

@@ -144,8 +144,8 @@ object McpClient {
                     .put(
                         "clientInfo",
                         JSONObject()
-                            .put("name", "AI Server Agent")
-                            .put("version", "2.4")
+                            .put("name", "Sornex")
+                            .put("version", "2.6")
                     )
                 val result = postRpc(server, "initialize", params, null)
                 val sessionId = result.first
@@ -212,7 +212,7 @@ object McpClient {
             .post(body.toRequestBody(JSON_MEDIA_TYPE))
             .header("Content-Type", "application/json")
             .header("Accept", "application/json, text/event-stream")
-            .header("User-Agent", "AIAgent/2.4 (Android)")
+            .header("User-Agent", "Sornex/2.6 (Android)")
         if (server.token.isNotBlank()) {
             builder.header("Authorization", "Bearer ${server.token.trim()}")
         }

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">AI Server Agent</string>
-    <string name="accessibility_service_label">AI Agent: screen control</string>
+    <string name="app_name">Sornex</string>
+    <string name="accessibility_service_label">Sornex: screen control</string>
     <string name="accessibility_service_description">Allows the agent to read screen text and perform taps, swipes, and typing when you ask it to.</string>
 </resources>

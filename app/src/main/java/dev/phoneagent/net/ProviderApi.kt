@@ -37,14 +37,14 @@ object ProviderApi {
             .url(url)
             .get()
             .header("Accept", "application/json")
-            .header("User-Agent", "AIAgent/2.0 (Android)")
+            .header("User-Agent", "Sornex/2.6 (Android)")
 
         if (provider.apiKey.isNotBlank()) {
             builder.header("Authorization", "Bearer ${provider.apiKey.trim()}")
         }
         if (provider.type == ProviderType.OPENROUTER) {
             builder.header("HTTP-Referer", "https://github.com/phone-ai-agent")
-            builder.header("X-Title", "AI Server Agent")
+            builder.header("X-Title", "Sornex")
         }
 
         val request = builder.build()

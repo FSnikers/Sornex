@@ -33,7 +33,7 @@ class SettingsStore(context: Context) {
             (
                 trimmedPrompt.startsWith("You are a concise, reliable AI agent inside the Android app") &&
                     !trimmedPrompt.contains("server_add")
-                ) || promptFingerprint(storedPrompt) == PREVIOUS_DEFAULT_PROMPT_SHA256
+                ) || promptFingerprint(storedPrompt) in PREVIOUS_DEFAULT_PROMPT_SHA256
         val prompt = if (isOldDefault) DEFAULT_SYSTEM_PROMPT else storedPrompt
         val responseLanguage = runCatching {
             ResponseLanguage.valueOf(prefs.getString(KEY_RESPONSE_LANGUAGE, "AUTO") ?: "AUTO")
@@ -67,7 +67,9 @@ class SettingsStore(context: Context) {
             maxSteps = maxSteps,
             maxOutputTokens = maxOutputTokens,
             temperature = temperature,
-            historyLimit = historyLimit
+            historyLimit = historyLimit,
+            responseLanguage = responseLanguage,
+            skills = skills
         )
     }
 
@@ -92,7 +94,7 @@ class SettingsStore(context: Context) {
 
     private fun loadSkills(): List<AgentSkill> {
         val raw = prefs.getString(KEY_SKILLS, null) ?: return DEFAULT_AGENT_SKILLS
-        return runCatching {
+        val saved = runCatching {
             val array = JSONArray(raw)
             buildList {
                 for (i in 0 until array.length().coerceAtMost(30)) {
@@ -112,6 +114,7 @@ class SettingsStore(context: Context) {
                 }
             }
         }.getOrDefault(DEFAULT_AGENT_SKILLS)
+        return mergeBuiltInSkills(saved)
     }
 
     private fun skillsToJson(skills: List<AgentSkill>): String = JSONArray().apply {
@@ -252,7 +255,9 @@ class SettingsStore(context: Context) {
         maxSteps: Int,
         maxOutputTokens: Int,
         temperature: Double,
-        historyLimit: Int
+        historyLimit: Int,
+        responseLanguage: ResponseLanguage,
+        skills: List<AgentSkill>
     ): AppSettings {
         val oldBase = prefs.getString(LEGACY_BASE_URL, null)?.trim().orEmpty()
         val oldKey = prefs.getString(LEGACY_API_KEY, null).orEmpty()
@@ -264,7 +269,9 @@ class SettingsStore(context: Context) {
                 maxSteps = maxSteps,
                 maxOutputTokens = maxOutputTokens,
                 temperature = temperature,
-                historyLimit = historyLimit
+                historyLimit = historyLimit,
+                responseLanguage = responseLanguage,
+                skills = skills
             )
         }
 
@@ -297,7 +304,9 @@ class SettingsStore(context: Context) {
             maxSteps = maxSteps,
             maxOutputTokens = maxOutputTokens,
             temperature = temperature,
-            historyLimit = historyLimit
+            historyLimit = historyLimit,
+            responseLanguage = responseLanguage,
+            skills = skills
         ).normalized()
         saveSettings(settings)
         return settings
@@ -392,7 +401,10 @@ class SettingsStore(context: Context) {
         const val KEY_HISTORY_LIMIT = "history_limit"
         const val KEY_RESPONSE_LANGUAGE = "response_language"
         const val KEY_SKILLS = "agent_skills_v1"
-        const val PREVIOUS_DEFAULT_PROMPT_SHA256 = "cebc89bada8e835669f032e34f52b499964be615be42d11e2fde47ece96761d6"
+        val PREVIOUS_DEFAULT_PROMPT_SHA256 = setOf(
+            "cebc89bada8e835669f032e34f52b499964be615be42d11e2fde47ece96761d6",
+            "46034e1717d0725f91431e20e01c356b8a641c7ded7f2851c0d0bea53698d442"
+        )
         const val KEY_SERVERS = "servers"
         const val KEY_MCP_SERVERS = "mcp_servers"
 

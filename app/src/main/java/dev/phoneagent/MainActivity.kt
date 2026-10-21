@@ -11,6 +11,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -23,13 +24,17 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChatBubble
+import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
+import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.HorizontalDivider
@@ -44,18 +49,22 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -67,12 +76,15 @@ import dev.phoneagent.ui.ChatTopBar
 import dev.phoneagent.ui.McpScreen
 import dev.phoneagent.ui.ModelPickerSheet
 import dev.phoneagent.ui.ModelsScreen
+import dev.phoneagent.ui.NotesScreen
 import dev.phoneagent.ui.PhoneAgentTheme
 import dev.phoneagent.ui.ServersScreen
 import dev.phoneagent.ui.SettingsScreen
 import dev.phoneagent.ui.tr
 import dev.phoneagent.data.AppLocale
+import dev.phoneagent.overlay.OverlayController
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.collectLatest
 
 class MainActivity : ComponentActivity() {
     override fun attachBaseContext(newBase: Context) {
@@ -81,6 +93,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (OverlayController.isEnabled(this) && OverlayController.canDraw(this)) {
+            runCatching { OverlayController.start(this) }
+        }
         val dark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
             Configuration.UI_MODE_NIGHT_YES
         enableEdgeToEdge(
@@ -106,11 +121,15 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun MainScreen(vm: MainViewModel = viewModel()) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
+    var chatSwipeTarget by remember { mutableStateOf<Int?>(null) }
     var settingsPage by rememberSaveable { mutableStateOf<String?>(null) }
     var showModelPicker by rememberSaveable { mutableStateOf(false) }
+    val pagerState = rememberPagerState(initialPage = tab, pageCount = { 4 })
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     val keyboardVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+    val drawerSwipeThreshold = with(LocalDensity.current) { 72.dp.toPx() }
+    val highlightedTab = chatSwipeTarget ?: if (pagerState.isScrollInProgress) pagerState.targetPage else tab
     val lifecycleOwner = LocalLifecycleOwner.current
 
     DisposableEffect(lifecycleOwner) {
@@ -123,12 +142,19 @@ private fun MainScreen(vm: MainViewModel = viewModel()) {
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
+    LaunchedEffect(tab) {
+        if (pagerState.currentPage != tab) pagerState.animateScrollToPage(tab)
+    }
+    LaunchedEffect(pagerState) {
+        snapshotFlow { pagerState.settledPage }.collectLatest { tab = it }
+    }
+
     BackHandler(drawerState.isOpen) { scope.launch { drawerState.close() } }
     BackHandler(!drawerState.isOpen && settingsPage != null) { settingsPage = null }
 
     ModalNavigationDrawer(
         drawerState = drawerState,
-        gesturesEnabled = tab == 0,
+        gesturesEnabled = drawerState.isOpen,
         drawerContent = {
             ChatDrawer(
                 vm = vm,
@@ -141,22 +167,34 @@ private fun MainScreen(vm: MainViewModel = viewModel()) {
         }
     ) {
     Scaffold(
+        modifier = if (tab == 0 && drawerState.isClosed && !keyboardVisible) {
+            Modifier.pointerInput(drawerSwipeThreshold) {
+                var swipeDistance = 0f
+                detectHorizontalDragGestures(
+                    onDragStart = { swipeDistance = 0f; chatSwipeTarget = null },
+                    onHorizontalDrag = { change, dragAmount ->
+                        swipeDistance += dragAmount
+                        chatSwipeTarget = if (swipeDistance < -drawerSwipeThreshold) 1 else null
+                        change.consume()
+                    },
+                    onDragCancel = { chatSwipeTarget = null },
+                    onDragEnd = {
+                        chatSwipeTarget = null
+                        when {
+                            swipeDistance > drawerSwipeThreshold ->
+                                scope.launch { drawerState.open() }
+                            swipeDistance < -drawerSwipeThreshold -> tab = 1
+                        }
+                    }
+                )
+            }
+        } else Modifier,
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            when (tab) {
-                0 -> ChatTopBar(
-                    vm = vm,
-                    onOpenDrawer = { scope.launch { drawerState.open() } }
-                )
-
-                else -> SimpleHeader(
-                    title = when {
-                        settingsPage == "servers" -> tr("Серверы", "Servers")
-                        settingsPage == "mcp" -> "MCP"
-                        tab == 1 -> tr("Модели", "Models")
-                        else -> tr("Настройки", "Settings")
-                    },
-                    onBack = if (settingsPage != null) ({ settingsPage = null }) else null
+            if (settingsPage != null) {
+                SimpleHeader(
+                    title = if (settingsPage == "servers") tr("Серверы", "Servers") else "MCP",
+                    onBack = { settingsPage = null }
                 )
             }
         },
@@ -173,7 +211,7 @@ private fun MainScreen(vm: MainViewModel = viewModel()) {
                     ) {
                         AppNavItem(
                             modifier = Modifier.weight(1f),
-                            selected = tab == 0,
+                            selected = highlightedTab == 0,
                             onClick = { tab = 0; settingsPage = null },
                             icon = Icons.Outlined.ChatBubbleOutline,
                             selectedIcon = Icons.Filled.ChatBubble,
@@ -181,16 +219,24 @@ private fun MainScreen(vm: MainViewModel = viewModel()) {
                         )
                         AppNavItem(
                             modifier = Modifier.weight(1f),
-                            selected = tab == 1,
+                            selected = highlightedTab == 1,
                             onClick = { tab = 1; settingsPage = null },
+                            icon = Icons.Outlined.Description,
+                            selectedIcon = Icons.Filled.Description,
+                            label = tr("Заметки", "Notes")
+                        )
+                        AppNavItem(
+                            modifier = Modifier.weight(1f),
+                            selected = highlightedTab == 2,
+                            onClick = { tab = 2; settingsPage = null },
                             icon = Icons.Outlined.Inventory2,
                             selectedIcon = Icons.Filled.Inventory2,
                             label = tr("Модели", "Models")
                         )
                         AppNavItem(
                             modifier = Modifier.weight(1f),
-                            selected = tab == 2,
-                            onClick = { tab = 2; settingsPage = null },
+                            selected = highlightedTab == 3,
+                            onClick = { tab = 3; settingsPage = null },
                             icon = Icons.Outlined.Settings,
                             selectedIcon = Icons.Filled.Settings,
                             label = tr("Настройки", "Settings")
@@ -202,20 +248,39 @@ private fun MainScreen(vm: MainViewModel = viewModel()) {
         }
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
-            when (tab) {
-                0 -> ChatScreen(
-                    vm = vm,
-                    onOpenModels = { tab = 1 },
-                    onPickModel = { showModelPicker = true }
-                )
-
-                1 -> ModelsScreen(vm, onPickModel = { showModelPicker = true })
-                else -> when (settingsPage) {
+            if (tab == 3 && settingsPage != null) {
+                when (settingsPage) {
                     "servers" -> ServersScreen(vm)
                     "mcp" -> McpScreen(vm)
-                    else -> SettingsScreen(vm,
-                        onOpenServers = { settingsPage = "servers" },
-                        onOpenMcp = { settingsPage = "mcp" })
+                }
+            } else {
+                HorizontalPager(
+                    state = pagerState,
+                    modifier = Modifier.fillMaxSize(),
+                    userScrollEnabled = tab != 0 && !keyboardVisible && drawerState.isClosed
+                ) { page ->
+                    when (page) {
+                        0 -> Column(Modifier.fillMaxSize()) {
+                            ChatTopBar(
+                                vm = vm,
+                                onOpenDrawer = { scope.launch { drawerState.open() } }
+                            )
+                            ChatScreen(
+                                vm = vm,
+                                onOpenModels = { tab = 2 },
+                                onPickModel = { showModelPicker = true },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                        1 -> NotesScreen(vm, onInsert = { note ->
+                            vm.addNoteToChat(note)
+                            tab = 0
+                        })
+                        2 -> ModelsScreen(vm, onPickModel = { showModelPicker = true })
+                        else -> SettingsScreen(vm,
+                            onOpenServers = { settingsPage = "servers" },
+                            onOpenMcp = { settingsPage = "mcp" })
+                    }
                 }
             }
         }
@@ -228,7 +293,7 @@ private fun MainScreen(vm: MainViewModel = viewModel()) {
             onDismiss = { showModelPicker = false },
             onOpenModels = {
                 showModelPicker = false
-                tab = 1
+                tab = 2
                 settingsPage = null
             }
         )

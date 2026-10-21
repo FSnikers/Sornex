@@ -1,10 +1,20 @@
+# Android Studio / Gradle
 *.iml
-.gradle
-/local.properties
-/.idea
-.DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
+.idea/
+.gradle/
+.kotlin/
+build/
+captures/
+.externalNativeBuild/
+.cxx/
 local.properties
+
+# Local signing configuration
+keystore.properties
+*.jks
+*.keystore
+
+# Generated install and Play packages
+*.apk
+*.aab
+output/

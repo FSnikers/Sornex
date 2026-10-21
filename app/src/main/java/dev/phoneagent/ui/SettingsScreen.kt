@@ -1,7 +1,10 @@
 package dev.phoneagent.ui
 
 import android.Manifest
+import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
+import android.net.Uri
 import android.app.Activity
 import android.content.pm.PackageManager
 import android.os.Build
@@ -26,13 +29,16 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.automirrored.filled.ContactSupport
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Dns
+import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Hub
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.SmartToy
+import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.Warning
@@ -52,11 +58,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -85,7 +93,10 @@ fun SettingsScreen(vm: MainViewModel, onOpenServers: () -> Unit, onOpenMcp: () -
     val appLanguage = AppLocale.selected(context)
     var showLanguage by remember { mutableStateOf(false) }
     var showSkills by remember { mutableStateOf(false) }
+    var showAccessibilityDisclosure by remember { mutableStateOf(false) }
+    var showPrivacy by remember { mutableStateOf(false) }
     var advancedExpanded by remember { mutableStateOf(false) }
+    var contactsExpanded by remember { mutableStateOf(false) }
     var safetyExpanded by remember { mutableStateOf(false) }
     var notice by remember { mutableStateOf<String?>(null) }
     var prompt by remember(saved.systemPrompt) { mutableStateOf(saved.systemPrompt) }
@@ -96,8 +107,20 @@ fun SettingsScreen(vm: MainViewModel, onOpenServers: () -> Unit, onOpenMcp: () -
     var overlayEnabled by remember { mutableStateOf(OverlayController.isEnabled(context)) }
     var overlayError by remember { mutableStateOf<String?>(null) }
     var screenControlEnabled by remember { mutableStateOf(ScreenAgentService.isEnabled(context)) }
+    val settingsScrollState = rememberScrollState()
+    LaunchedEffect(contactsExpanded) {
+        if (contactsExpanded) {
+            withFrameNanos { }
+            settingsScrollState.animateScrollTo(settingsScrollState.maxValue)
+        }
+    }
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner, context) {
+        val overlayPreferences = context.getSharedPreferences("overlay_state", Context.MODE_PRIVATE)
+        val preferenceListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == "enabled") overlayEnabled = OverlayController.isEnabled(context)
+        }
+        overlayPreferences.registerOnSharedPreferenceChangeListener(preferenceListener)
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 overlayEnabled = OverlayController.isEnabled(context)
@@ -105,7 +128,10 @@ fun SettingsScreen(vm: MainViewModel, onOpenServers: () -> Unit, onOpenMcp: () -
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            overlayPreferences.unregisterOnSharedPreferenceChangeListener(preferenceListener)
+        }
     }
 
     fun startOverlay() {
@@ -135,7 +161,7 @@ fun SettingsScreen(vm: MainViewModel, onOpenServers: () -> Unit, onOpenMcp: () -
     }
 
     Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+        modifier = Modifier.fillMaxSize().verticalScroll(settingsScrollState)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
@@ -181,9 +207,7 @@ fun SettingsScreen(vm: MainViewModel, onOpenServers: () -> Unit, onOpenMcp: () -
             SettingsDivider()
             SettingsRow(Icons.Default.Visibility, tr("Управление экраном"),
                 if (screenControlEnabled) tr("Включено · текст и нажатия") else tr("Требуется доступность"),
-                onClick = {
-                    runCatching { context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
-                }, trailing = { Chevron() })
+                onClick = { showAccessibilityDisclosure = true }, trailing = { Chevron() })
             SettingsDivider()
             SettingsRow(Icons.Default.AutoAwesome, tr("Навыки агента"),
                 tr("Включено: ${saved.skills.count { it.enabled }} из ${saved.skills.size}"),
@@ -199,7 +223,13 @@ fun SettingsScreen(vm: MainViewModel, onOpenServers: () -> Unit, onOpenMcp: () -
         SectionTitle(tr("Безопасность"))
         SettingsGroup {
             SettingsRow(Icons.Default.Lock, tr("Данные и доступ"),
-                tr("Ключи зашифрованы; резервное копирование отключено"))
+                tr("Данные хранятся на устройстве; копирование отключено",
+                    "Data stays on device; backup is disabled"))
+            SettingsDivider()
+            SettingsRow(Icons.Default.Lock, tr("Конфиденциальность", "Privacy policy"),
+                tr("Хранение данных и передача провайдерам ИИ",
+                    "Storage and transfer to AI providers"),
+                onClick = { showPrivacy = true }, trailing = { Chevron() })
             SettingsDivider()
             SettingsRow(Icons.Default.Warning, tr("Проверяйте действия агента"),
                 if (safetyExpanded) tr("Агент может выполнять команды и управлять экраном. Не используйте его для ввода паролей или платежей.")
@@ -270,12 +300,77 @@ fun SettingsScreen(vm: MainViewModel, onOpenServers: () -> Unit, onOpenMcp: () -
                 }
             }
         }
-        Text(tr("AI Server Agent · версия 2.5"), style = MaterialTheme.typography.labelSmall,
+        Text(tr("Sornex · версия 2.6", "Sornex · version 2.6"), style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 6.dp, bottom = 24.dp))
+            modifier = Modifier.padding(top = 6.dp, bottom = 4.dp))
+        SettingsGroup {
+            SettingsRow(Icons.AutoMirrored.Filled.ContactSupport, tr("Контакты", "Contacts"),
+                tr("Telegram и почта", "Telegram and email"),
+                onClick = { contactsExpanded = !contactsExpanded }, trailing = {
+                    Icon(if (contactsExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                })
+            if (contactsExpanded) {
+                SettingsDivider()
+                SettingsRow(Icons.AutoMirrored.Filled.Send, "Telegram", "@FSnickers",
+                    onClick = {
+                        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW,
+                            Uri.parse("https://t.me/FSnickers"))) }
+                    }, trailing = { Chevron() })
+                SettingsDivider()
+                SettingsRow(Icons.Default.Email, tr("Электронная почта", "Email"),
+                    "vladislaugood@gmail.com",
+                    onClick = {
+                        runCatching { context.startActivity(Intent(Intent.ACTION_SENDTO,
+                            Uri.parse("mailto:vladislaugood@gmail.com"))) }
+                    }, trailing = { Chevron() })
+            }
+        }
+        Spacer(Modifier.size(16.dp))
     }
 
     if (showSkills) SkillsSheet(vm, onDismiss = { showSkills = false })
+    if (showAccessibilityDisclosure) {
+        AlertDialog(
+            onDismissRequest = { showAccessibilityDisclosure = false },
+            title = { Text(tr("Доступ к экрану", "Screen access")) },
+            text = {
+                Text(tr(
+                    "Sornex получает доступ к тексту и элементам открытых приложений через службу доступности, чтобы отвечать о видимом экране и выполнять ваши команды. При отправке запроса из плавающего окна или работе с экраном эти данные могут быть переданы выбранному вами провайдеру ИИ. Агент также может нажимать кнопки, прокручивать и вводить текст. Доступ необязателен: его можно выключить в настройках Android.",
+                    "Sornex can access text and controls in open apps through Accessibility to answer questions about the visible screen and carry out your commands. When you send a request from the floating assistant or ask it to work with the screen, this data may be sent to your selected AI provider. The agent can also tap, scroll, and type. This access is optional and can be turned off in Android settings."
+                ))
+            },
+            confirmButton = {
+                Button(onClick = {
+                    showAccessibilityDisclosure = false
+                    runCatching { context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+                }) { Text(tr("Продолжить", "Continue")) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showAccessibilityDisclosure = false }) {
+                    Text(tr("Не сейчас", "Not now"))
+                }
+            }
+        )
+    }
+    if (showPrivacy) {
+        AlertDialog(
+            onDismissRequest = { showPrivacy = false },
+            title = { Text(tr("Политика конфиденциальности", "Privacy policy")) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    Text(tr(
+                        "Sornex хранит чаты, заметки, созданные файлы и настройки во внутреннем хранилище устройства. Резервное копирование приложения отключено. Ключи API, пароли SSH и токены MCP сохраняются в защищённых настройках Android, если они доступны; иначе используются приватные настройки приложения без дополнительного шифрования.\n\nКогда вы отправляете сообщение, его текст и выбранные вами вложения передаются напрямую выбранному провайдеру ИИ. При работе с экраном или плавающим помощником в запрос может попасть текст видимого экрана. SSH-команды и MCP-запросы отправляются на настроенные вами серверы. Приложение не содержит рекламы и аналитики.\n\nДанные на устройстве остаются до удаления вами чата, заметки или профиля либо очистки данных приложения. Обработка данных внешними провайдерами и серверами определяется их политиками. Вы можете выключить доступность и плавающий помощник в настройках. По вопросам конфиденциальности: vladislaugood@gmail.com.",
+                        "Sornex stores chats, notes, generated files, and settings in the device's private storage. App backup is disabled. API keys, SSH passwords, and MCP tokens are saved in Android secure preferences when available; otherwise, the app uses private preferences without additional encryption.\n\nWhen you send a message, its text and the attachments you select go directly to your chosen AI provider. Screen text may be included when you use screen tools or the floating assistant. SSH commands and MCP requests go to the servers you configure. The app has no ads or analytics.\n\nOn-device data remains until you delete a chat, note, or profile, or clear the app's data. External providers and servers handle data under their own policies. You can disable Accessibility and the floating assistant in settings. For privacy inquiries: vladislaugood@gmail.com."
+                    ), style = MaterialTheme.typography.bodySmall)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showPrivacy = false }) { Text(tr("Закрыть", "Close")) }
+            }
+        )
+    }
     if (showLanguage) {
         AlertDialog(
             onDismissRequest = { showLanguage = false },

@@ -1,0 +1,11 @@
+# Sornex artwork
+
+The original artwork was generated with the built-in `image_gen` tool. The current launcher and Google Play icon use the Nexus Compass direction from `logo-explorations/02-nexus-compass.png`, redrawn as a clean vector master in `sornex-nexus-icon.svg`. Android uses the matching `ic_launcher_foreground.xml` and `ic_launcher_monochrome.xml` resources over a dark navy background. `play-store/icon-512.png` is rendered from the same master.
+
+The older `sornex-mark-source.png` and `app/src/main/res/drawable-nodpi/sornex_mark.png` remain as previous explorations; they are no longer launcher assets. `sornex-feature-source.png` is the source of the feature graphics, with Russian and English text added separately.
+
+Original logo brief (superseded by Nexus Compass): Create a production-ready foreground logo mark for a premium Android AI assistant app named Sornex. Transparent square canvas; no background, text, letters, or words. A distinctive abstract connected-path emblem: two smooth, interlocking curved ribbons forming a subtle S-shaped route between three small circular nodes, suggesting a conversation moving between phone and server. Strong crisp silhouette legible at 48 pixels. Main ribbon solid white with one pale icy cyan (`#9DE8F1`) accent. Precise flat vector-style geometry, balanced negative space, no gradients, shadows, bevel, 3D, brain, robot, or sparkle. Keep the mark inside the central 58% for the Android adaptive icon safe area.
+
+Feature artwork brief: Create a premium wide landscape graphic for a mobile AI assistant. Deep navy backdrop, with a clear quiet area on the left for later typesetting. On the right, show a refined connected route between a chat bubble, a terminal/server window, and a note card. Use crisp cobalt blue and pale cyan highlights, restrained depth, and generous negative space. No lettering, logos, brands, or people. The final 1024×500 graphics were composed from this art with exact localized Sornex copy.
+
+Current outputs: `../app/src/main/res/drawable/ic_launcher_foreground.xml`, `../app/src/main/res/drawable/ic_launcher_monochrome.xml`, `../play-store/icon-512.png`, `../play-store/feature-graphic-ru.png`, and `../play-store/feature-graphic-en.png`.

@@ -85,14 +85,14 @@ class OpenAiClient(
             .url(target.chatCompletionsUrl())
             .post(body.toRequestBody(JSON_MEDIA_TYPE))
             .header("Content-Type", "application/json")
-            .header("User-Agent", "AIAgent/2.0 (Android)")
+            .header("User-Agent", "Sornex/2.6 (Android)")
 
         if (target.apiKey.isNotBlank()) {
             requestBuilder.header("Authorization", "Bearer ${target.apiKey.trim()}")
         }
         if (target.type == ProviderType.OPENROUTER) {
             requestBuilder.header("HTTP-Referer", "https://github.com/phone-ai-agent")
-            requestBuilder.header("X-Title", "AI Server Agent")
+            requestBuilder.header("X-Title", "Sornex")
         }
         if (target.type == ProviderType.OPENCODE || target.type == ProviderType.OPENCODE_GO) {
             requestBuilder.header("x-opencode-session", sessionId)
