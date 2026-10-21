@@ -4,31 +4,31 @@
         "source": "dev.phoneagent.app-main-47:/xml/file_paths.xml"
     },
     {
-        "merged": "C:\\Users\\uvev1\\.gradle\\daemon\\8.13\\dev.phoneagent.app-debug-45:\\mipmap-anydpi-v26_ic_launcher.xml.flat",
-        "source": "C:\\Users\\uvev1\\.gradle\\daemon\\8.13\\dev.phoneagent.app-main-47:\\mipmap-anydpi-v26\\ic_launcher.xml"
+        "merged": "dev.phoneagent.app-debug-45:/mipmap-anydpi-v26_ic_launcher.xml.flat",
+        "source": "dev.phoneagent.app-main-47:/mipmap-anydpi-v26/ic_launcher.xml"
     },
     {
-        "merged": "C:\\Users\\uvev1\\.gradle\\daemon\\8.13\\dev.phoneagent.app-debug-45:\\drawable_ic_launcher_monochrome.xml.flat",
-        "source": "C:\\Users\\uvev1\\.gradle\\daemon\\8.13\\dev.phoneagent.app-main-47:\\drawable\\ic_launcher_monochrome.xml"
+        "merged": "dev.phoneagent.app-debug-45:/xml_backup_rules.xml.flat",
+        "source": "dev.phoneagent.app-main-47:/xml/backup_rules.xml"
     },
     {
-        "merged": "C:\\Users\\uvev1\\.gradle\\daemon\\8.13\\dev.phoneagent.app-debug-45:\\drawable_ic_stat_agent.xml.flat",
-        "source": "C:\\Users\\uvev1\\.gradle\\daemon\\8.13\\dev.phoneagent.app-main-47:\\drawable\\ic_stat_agent.xml"
+        "merged": "dev.phoneagent.app-debug-45:/mipmap-anydpi-v26_ic_launcher_round.xml.flat",
+        "source": "dev.phoneagent.app-main-47:/mipmap-anydpi-v26/ic_launcher_round.xml"
     },
     {
-        "merged": "C:\\Users\\uvev1\\.gradle\\daemon\\8.13\\dev.phoneagent.app-debug-45:\\drawable_ic_launcher_foreground.xml.flat",
-        "source": "C:\\Users\\uvev1\\.gradle\\daemon\\8.13\\dev.phoneagent.app-main-47:\\drawable\\ic_launcher_foreground.xml"
-    },
-    {
-        "merged": "C:\\Users\\uvev1\\.gradle\\daemon\\8.13\\dev.phoneagent.app-debug-45:\\xml_backup_rules.xml.flat",
-        "source": "C:\\Users\\uvev1\\.gradle\\daemon\\8.13\\dev.phoneagent.app-main-47:\\xml\\backup_rules.xml"
+        "merged": "dev.phoneagent.app-debug-45:/drawable_ic_launcher_monochrome.xml.flat",
+        "source": "dev.phoneagent.app-main-47:/drawable/ic_launcher_monochrome.xml"
     },
     {
         "merged": "dev.phoneagent.app-debug-45:/xml_screen_accessibility.xml.flat",
         "source": "dev.phoneagent.app-main-47:/xml/screen_accessibility.xml"
     },
     {
-        "merged": "C:\\Users\\uvev1\\.gradle\\daemon\\8.13\\dev.phoneagent.app-debug-45:\\mipmap-anydpi-v26_ic_launcher_round.xml.flat",
-        "source": "C:\\Users\\uvev1\\.gradle\\daemon\\8.13\\dev.phoneagent.app-main-47:\\mipmap-anydpi-v26\\ic_launcher_round.xml"
+        "merged": "dev.phoneagent.app-debug-45:/drawable_ic_launcher_foreground.xml.flat",
+        "source": "dev.phoneagent.app-main-47:/drawable/ic_launcher_foreground.xml"
+    },
+    {
+        "merged": "dev.phoneagent.app-debug-45:/drawable_ic_stat_agent.xml.flat",
+        "source": "dev.phoneagent.app-main-47:/drawable/ic_stat_agent.xml"
     }
 ]

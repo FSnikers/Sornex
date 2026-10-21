@@ -55,7 +55,9 @@ class ChatStore(context: Context) {
             val o = JSONObject()
             when (entry) {
                 is ChatEntry.User -> o.put("type", "user").put("text", entry.text)
+                    .put("attachments", attachmentsToJson(entry.attachments))
                 is ChatEntry.Assistant -> o.put("type", "assistant").put("text", entry.text)
+                is ChatEntry.File -> o.put("type", "file").put("name", entry.name).put("path", entry.path)
                 is ChatEntry.Tool -> o
                     .put("type", "tool")
                     .put("name", entry.name)
@@ -74,6 +76,7 @@ class ChatStore(context: Context) {
                 .put("content", message.content ?: JSONObject.NULL)
             if (message.toolCallId != null) o.put("toolCallId", message.toolCallId)
             if (message.name != null) o.put("name", message.name)
+            if (message.images.isNotEmpty()) o.put("images", attachmentsToJson(message.images))
             if (message.toolCalls.isNotEmpty()) {
                 val calls = JSONArray()
                 message.toolCalls.forEach { call ->
@@ -107,8 +110,10 @@ class ChatStore(context: Context) {
             for (i in 0 until entriesArray.length()) {
                 val e = entriesArray.optJSONObject(i) ?: continue
                 when (e.optString("type")) {
-                    "user" -> add(ChatEntry.User(e.optString("text")))
+                    "user" -> add(ChatEntry.User(e.optString("text"),
+                        attachmentsFromJson(e.optJSONArray("attachments"))))
                     "assistant" -> add(ChatEntry.Assistant(e.optString("text")))
+                    "file" -> add(ChatEntry.File(e.optString("name"), e.optString("path")))
                     "tool" -> add(
                         ChatEntry.Tool(
                             name = e.optString("name"),
@@ -148,7 +153,8 @@ class ChatStore(context: Context) {
                         content = if (m.isNull("content")) null else m.optString("content"),
                         toolCalls = calls,
                         toolCallId = m.optString("toolCallId").ifBlank { null },
-                        name = m.optString("name").ifBlank { null }
+                        name = m.optString("name").ifBlank { null },
+                        images = attachmentsFromJson(m.optJSONArray("images"))
                     )
                 )
             }
@@ -163,5 +169,24 @@ class ChatStore(context: Context) {
             entries = entries,
             history = history
         )
+    }
+
+    private fun attachmentsToJson(attachments: List<ChatAttachment>): JSONArray = JSONArray().apply {
+        attachments.forEach { attachment ->
+            put(JSONObject().put("name", attachment.name).put("path", attachment.path)
+                .put("mime", attachment.mimeType).put("size", attachment.size))
+        }
+    }
+
+    private fun attachmentsFromJson(array: JSONArray?): List<ChatAttachment> = buildList {
+        if (array == null) return@buildList
+        for (i in 0 until array.length()) {
+            val item = array.optJSONObject(i) ?: continue
+            val name = item.optString("name")
+            val path = item.optString("path")
+            if (name.isNotBlank() && path.isNotBlank()) {
+                add(ChatAttachment(name, path, item.optString("mime"), item.optLong("size")))
+            }
+        }
     }
 }

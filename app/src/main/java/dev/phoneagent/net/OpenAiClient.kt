@@ -1,10 +1,15 @@
 package dev.phoneagent.net
 
+import android.content.Context
+import android.util.Base64
 import dev.phoneagent.data.ApiMessage
+import dev.phoneagent.data.ChatAttachments
 import dev.phoneagent.data.ProviderConfig
 import dev.phoneagent.data.ProviderType
 import dev.phoneagent.data.ToolCall
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.MediaType.Companion.toMediaType
@@ -27,6 +32,7 @@ data class AssistantReply(
 class ApiException(message: String) : IOException(message)
 
 class OpenAiClient(
+    private val context: Context,
     private val provider: ProviderConfig,
     private val modelId: String,
     private val sessionId: String,
@@ -44,17 +50,17 @@ class OpenAiClient(
         messages: List<ApiMessage>,
         tools: JSONArray
     ): AssistantReply {
-        val bodyObject = JSONObject()
-            .put("model", modelId)
-            .put("messages", messagesToJson(messages))
-            .put("tools", tools)
-            .put("tool_choice", "auto")
-            .put("stream", false)
-            .put("temperature", temperature)
-        if (maxOutputTokens > 0) {
-            bodyObject.put("max_tokens", maxOutputTokens)
+        val body = withContext(Dispatchers.IO) {
+            val bodyObject = JSONObject()
+                .put("model", modelId)
+                .put("messages", messagesToJson(messages))
+                .put("tools", tools)
+                .put("tool_choice", "auto")
+                .put("stream", false)
+                .put("temperature", temperature)
+            if (maxOutputTokens > 0) bodyObject.put("max_tokens", maxOutputTokens)
+            bodyObject.toString()
         }
-        val body = bodyObject.toString()
 
         return try {
             execute(provider, body)
@@ -225,6 +231,19 @@ class OpenAiClient(
                             )
                         }
                     })
+                }
+                m.role == "user" && m.images.isNotEmpty() -> {
+                    val parts = JSONArray()
+                    if (!m.content.isNullOrBlank()) {
+                        parts.put(JSONObject().put("type", "text").put("text", m.content))
+                    }
+                    m.images.forEach { image ->
+                        val encoded = Base64.encodeToString(
+                            ChatAttachments.imageBytes(context, image), Base64.NO_WRAP)
+                        parts.put(JSONObject().put("type", "image_url").put("image_url",
+                            JSONObject().put("url", "data:${image.mimeType};base64,$encoded")))
+                    }
+                    o.put("content", parts)
                 }
                 m.content == null -> o.put("content", JSONObject.NULL)
                 else -> o.put("content", m.content)

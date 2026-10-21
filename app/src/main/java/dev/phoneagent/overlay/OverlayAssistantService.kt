@@ -35,6 +35,8 @@ import dev.phoneagent.agent.AgentEngine
 import dev.phoneagent.agent.AgentEvent
 import dev.phoneagent.data.ApiMessage
 import dev.phoneagent.data.ChatEntry
+import dev.phoneagent.data.AppLocale
+import dev.phoneagent.ui.tr
 import dev.phoneagent.data.ChatSession
 import dev.phoneagent.data.ChatStore
 import dev.phoneagent.data.DEFAULT_CHAT_TITLE
@@ -49,6 +51,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import java.util.UUID
+import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.min
 
@@ -73,6 +76,7 @@ class OverlayAssistantService : Service() {
     private var currentSession: ChatSession? = null
     private var sessionId = UUID.randomUUID().toString()
     private var job: Job? = null
+    private var runId = 0L
     private var expanded = false
     private var running = false
     private var controlsVisible = true
@@ -82,6 +86,7 @@ class OverlayAssistantService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        Locale.setDefault(Locale.forLanguageTag(AppLocale.languageTag(this)))
         chatStore = ChatStore(this)
         createChannel()
         if (!Settings.canDrawOverlays(this)) {
@@ -134,12 +139,12 @@ class OverlayAssistantService : Service() {
         )
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_agent)
-            .setContentTitle("Ассистент активен")
-            .setContentText("Нажмите на плавающую кнопку, чтобы дать команду")
+            .setContentTitle(tr("Ассистент активен"))
+            .setContentText(tr("Нажмите на плавающую кнопку, чтобы дать команду"))
             .setContentIntent(openIntent)
             .setOngoing(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
-            .addAction(0, "Остановить", stopIntent)
+            .addAction(0, tr("Остановить"), stopIntent)
             .build()
     }
 
@@ -148,7 +153,7 @@ class OverlayAssistantService : Service() {
             val manager = getSystemService(NotificationManager::class.java)
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                "Плавающий ассистент",
+                tr("Плавающий ассистент"),
                 NotificationManager.IMPORTANCE_LOW
             )
             manager.createNotificationChannel(channel)
@@ -200,13 +205,13 @@ class OverlayAssistantService : Service() {
             setPadding(dp(9), 0, 0, 0)
         }
         titles.addView(TextView(this).apply {
-            text = "AI Ассистент"
+            text = tr("AI Ассистент")
             textSize = 15f
             setTextColor(Color.WHITE)
             typeface = Typeface.DEFAULT_BOLD
         })
         titles.addView(TextView(this).apply {
-            text = "Экран, MCP и телефон"
+            text = tr("Экран, MCP и телефон")
             textSize = 10f
             setTextColor(Color.argb(210, 255, 255, 255))
         })
@@ -215,7 +220,7 @@ class OverlayAssistantService : Service() {
             LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         )
         val menu = TextView(this).apply {
-            text = "⋯"
+            setText("⋯")
             textSize = 22f
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER
@@ -224,7 +229,7 @@ class OverlayAssistantService : Service() {
         }
         header.addView(menu)
         val collapse = TextView(this).apply {
-            text = "—"
+            setText("—")
             textSize = 22f
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER
@@ -235,7 +240,7 @@ class OverlayAssistantService : Service() {
         panelView.addView(header)
 
         status = TextView(this).apply {
-            text = "Готов"
+            text = tr("Готов")
             textSize = 10f
             setTextColor(onSurfaceVariant)
             setPadding(dp(4), dp(7), dp(4), dp(2))
@@ -244,7 +249,7 @@ class OverlayAssistantService : Service() {
 
         val scroll = ScrollView(this)
         val outputView = TextView(this).apply {
-            text = "Готов помочь. Напишите команду."
+            text = tr("Готов помочь. Напишите команду.")
             textSize = 13f
             setTextColor(onSurface)
             setTextIsSelectable(true)
@@ -263,13 +268,13 @@ class OverlayAssistantService : Service() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        quickRowView.addView(quickChip("Что на экране?", fieldBackground, onSurface) {
-            submit("Кратко опиши, что сейчас на экране, и предложи следующее действие.")
+        quickRowView.addView(quickChip(tr("Что на экране?"), fieldBackground, onSurface) {
+            submit(tr("Кратко опиши, что сейчас на экране, и предложи следующее действие."))
         })
-        quickRowView.addView(quickChip("Назад", fieldBackground, onSurface) {
+        quickRowView.addView(quickChip(tr("Назад"), fieldBackground, onSurface) {
             quickScreenAction("back")
         })
-        quickRowView.addView(quickChip("Домой", fieldBackground, onSurface) {
+        quickRowView.addView(quickChip(tr("Домой"), fieldBackground, onSurface) {
             quickScreenAction("home")
         })
         panelView.addView(
@@ -285,7 +290,7 @@ class OverlayAssistantService : Service() {
             gravity = Gravity.BOTTOM
         }
         val inputView = EditText(this).apply {
-            hint = "Команда…"
+            hint = tr("Команда…")
             setHintTextColor(onSurfaceVariant)
             setTextColor(onSurface)
             textSize = 14f
@@ -306,7 +311,7 @@ class OverlayAssistantService : Service() {
             gravity = Gravity.CENTER
             setTextColor(Color.WHITE)
             background = oval(primary)
-            contentDescription = "Отправить"
+            contentDescription = tr("Отправить")
             isClickable = true
             setOnClickListener { if (running) cancelAgent() else submit() }
         }
@@ -330,7 +335,7 @@ class OverlayAssistantService : Service() {
             typeface = Typeface.DEFAULT_BOLD
             background = oval(primary)
             elevation = dp(12).toFloat()
-            contentDescription = "Открыть ассистента"
+            contentDescription = tr("Открыть ассистента")
             isClickable = true
         }
         bubbleView.setOnClickListener { expandPanel() }
@@ -364,7 +369,7 @@ class OverlayAssistantService : Service() {
 
     private fun quickChip(label: String, background: Int, textColor: Int, onClick: () -> Unit): TextView =
         TextView(this).apply {
-            text = label
+            setText(label)
             textSize = 11f
             setTextColor(textColor)
             gravity = Gravity.CENTER
@@ -424,18 +429,20 @@ class OverlayAssistantService : Service() {
         val settings = SettingsStore(this).loadSettings()
         val model = settings.activeModel()
         val actions = mutableListOf<Pair<String, () -> Unit>>()
-        actions.add("Модель: ${model?.let { shortModelName(it.id, 24) } ?: "не выбрана"}" to { showModelDialog() })
-        actions.add("Чаты" to { showChatsDialog() })
-        actions.add("Новый диалог" to { newDialog() })
-        actions.add("Размер окна: ${panelWidthDp}dp" to { cycleWindowSize() })
+        actions.add(tr("Модель: ${model?.let { shortModelName(it.id, 24) } ?: tr("не выбрана")}",
+            "Model: ${model?.let { shortModelName(it.id, 24) } ?: tr("не выбрана")}") to { showModelDialog() })
+        actions.add(tr("Чаты") to { showChatsDialog() })
+        actions.add(tr("Новый диалог") to { newDialog() })
+        actions.add(tr("Размер окна: ${panelWidthDp}dp", "Window size: ${panelWidthDp}dp")
+            to { cycleWindowSize() })
         actions.add(
-            (if (controlsVisible) "Скрыть управление" else "Показать управление") to { toggleControls() }
+            (if (controlsVisible) tr("Скрыть управление") else tr("Показать управление")) to { toggleControls() }
         )
         if (running) {
-            actions.add("Остановить команду" to { cancelAgent() })
+            actions.add(tr("Остановить команду") to { cancelAgent() })
         }
-        actions.add("Закрыть ассистента" to { stopSelf() })
-        showActionDialog("Ассистент", actions)
+        actions.add(tr("Закрыть ассистента") to { stopSelf() })
+        showActionDialog(tr("Ассистент"), actions)
     }
 
     private fun showActionDialog(title: String, actions: List<Pair<String, () -> Unit>>) {
@@ -445,7 +452,7 @@ class OverlayAssistantService : Service() {
             .setItems(actions.map { it.first }.toTypedArray()) { _, which ->
                 actions[which].second()
             }
-            .setNegativeButton("Отмена", null)
+            .setNegativeButton(tr("Отмена"), null)
             .create()
         dialog.window?.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY)
         dialog.show()
@@ -460,7 +467,7 @@ class OverlayAssistantService : Service() {
             }
         }
         if (choices.isEmpty()) {
-            showActionDialog("Модель", listOf("Нет моделей. Добавьте провайдера в приложении." to {}))
+            showActionDialog(tr("Модель"), listOf(tr("Нет моделей. Добавьте провайдера в приложении.") to {}))
             return
         }
         val actions = choices.take(120).map { (label, ids) ->
@@ -470,23 +477,25 @@ class OverlayAssistantService : Service() {
                     selectedModelId = ids.second
                 ).normalized()
                 store.saveSettings(updated)
-                setStatus("Модель: ${updated.activeModel()?.id ?: ids.second}")
-                append("\n\nМодель: ${updated.activeModel()?.id ?: ids.second}")
+                setStatus(tr("Модель: ${updated.activeModel()?.id ?: ids.second}",
+                    "Model: ${updated.activeModel()?.id ?: ids.second}"))
+                append(tr("\n\nМодель: ${updated.activeModel()?.id ?: ids.second}",
+                    "\n\nModel: ${updated.activeModel()?.id ?: ids.second}"))
             }
         }
-        showActionDialog("Модель", actions)
+        showActionDialog(tr("Модель"), actions)
     }
 
     private fun showChatsDialog() {
         val sessions = runCatching { chatStore.loadAll() }.getOrElse { emptyList() }
         if (sessions.isEmpty()) {
-            showActionDialog("Чаты", listOf("Пока нет сохранённых чатов." to {}))
+            showActionDialog(tr("Чаты"), listOf(tr("Пока нет сохранённых чатов.") to {}))
             return
         }
         val actions = sessions.take(80).map { session ->
-            "${session.title}${if (session.archived) " · архив" else ""}" to { loadChatSession(session) }
+            "${session.title}${if (session.archived) tr(" · архив") else ""}" to { loadChatSession(session) }
         }
-        showActionDialog("Чаты", actions)
+        showActionDialog(tr("Чаты"), actions)
     }
 
     private fun newDialog() {
@@ -495,8 +504,8 @@ class OverlayAssistantService : Service() {
         entries = mutableListOf()
         history.clear()
         sessionId = UUID.randomUUID().toString()
-        output?.text = "Новый диалог. Напишите команду."
-        setStatus("Готов")
+        output?.text = tr("Новый диалог. Напишите команду.")
+        setStatus(tr("Готов"))
     }
 
     private fun loadChatSession(session: ChatSession) {
@@ -507,26 +516,28 @@ class OverlayAssistantService : Service() {
         history.addAll(session.history)
         sessionId = UUID.randomUUID().toString()
         output?.text = sessionPreview(session)
-        setStatus("Чат: ${session.title}")
+        setStatus(tr("Чат: ${session.title}", "Chat: ${session.title}"))
     }
 
     private fun sessionPreview(session: ChatSession): String {
         if (session.entries.isEmpty()) {
-            return "Чат «${session.title}» загружен. Напишите команду."
+            return tr("Чат «${session.title}» загружен. Напишите команду.",
+                "Chat ${session.title} loaded. Enter a command.")
         }
-        val builder = StringBuilder("Чат: ${session.title}\n")
+        val builder = StringBuilder(tr("Чат: ${session.title}\n", "Chat: ${session.title}\n"))
         session.entries.takeLast(6).forEach { entry ->
             builder.append("\n")
             when (entry) {
-                is ChatEntry.User -> builder.append("Вы: ").append(entry.text)
+                is ChatEntry.User -> builder.append(tr("Вы: ")).append(entry.text)
                 is ChatEntry.Assistant -> builder.append(entry.text)
+                is ChatEntry.File -> builder.append(tr("Файл: ")).append(entry.name)
                 is ChatEntry.Tool -> builder
                     .append("[")
                     .append(entry.name)
                     .append("] ")
-                    .append(entry.result ?: "выполняется")
+                    .append(entry.result ?: tr("выполняется"))
 
-                is ChatEntry.Error -> builder.append("Ошибка: ").append(entry.message)
+                is ChatEntry.Error -> builder.append(tr("Ошибка: ")).append(entry.message)
             }
             if (builder.length > 3500) return builder.take(3500).toString()
         }
@@ -538,7 +549,7 @@ class OverlayAssistantService : Service() {
         val index = sizes.indexOf(panelWidthDp).coerceAtLeast(0)
         panelWidthDp = sizes[(index + 1) % sizes.size]
         if (expanded) applyPanelWidth()
-        setStatus("Ширина окна: ${panelWidthDp}dp")
+        setStatus(tr("Ширина окна: ${panelWidthDp}dp", "Window width: ${panelWidthDp}dp"))
     }
 
     private fun toggleControls() {
@@ -582,7 +593,8 @@ class OverlayAssistantService : Service() {
     private fun quickScreenAction(action: String) {
         val service = ScreenAgentService.instance
         if (service == null) {
-            append("\n\nУправление экраном выключено. Включите «AI Agent: управление экраном» в настройках доступности.")
+            append(tr("\n\nУправление экраном выключено. Включите «AI Agent: управление экраном» в настройках доступности.",
+                "\n\nScreen control is off. Enable AI Agent in Accessibility settings."))
             return
         }
         append("\n\n${service.globalAction(action)}")
@@ -597,21 +609,22 @@ class OverlayAssistantService : Service() {
         ensureSession(text)
         entries.add(ChatEntry.User(text))
         persistSession()
-        append("\n\nВы: $text")
-        setStatus("Думаю…")
+        append(tr("\n\nВы: $text", "\n\nYou: $text"))
+        setStatus(tr("Думаю…"))
 
         val store = SettingsStore(applicationContext)
         val settings = store.loadSettings()
         val provider = settings.activeProvider()
         val model = settings.activeModel()
         if (provider == null || model == null) {
-            append("\nНет активной модели. Настройте провайдера в приложении.")
-            setStatus("Модель не выбрана")
+            append(tr("\nНет активной модели. Настройте провайдера в приложении.",
+                "\nNo active model. Set up a provider in the app."))
+            setStatus(tr("Модель не выбрана"))
             return
         }
         if (provider.type != ProviderType.CUSTOM && provider.apiKey.isBlank()) {
-            append("\nУкажите API-ключ в приложении.")
-            setStatus("Нет API-ключа")
+            append(tr("\nУкажите API-ключ в приложении.", "\nEnter an API key in the app."))
+            setStatus(tr("Нет API-ключа"))
             return
         }
 
@@ -621,6 +634,7 @@ class OverlayAssistantService : Service() {
 
         running = true
         setSending(true)
+        val token = ++runId
         job = scope.launch {
             try {
                 AgentEngine(applicationContext, store).send(
@@ -631,7 +645,8 @@ class OverlayAssistantService : Service() {
                     model = model,
                     sessionId = sessionId,
                     extraContext = screenContext
-                ) { event ->
+                ) events@{ event ->
+                    if (token != runId) return@events
                     when (event) {
                         is AgentEvent.AssistantText -> {
                             entries.add(ChatEntry.Assistant(event.text))
@@ -661,30 +676,51 @@ class OverlayAssistantService : Service() {
                     }
                     persistSession()
                 }
-                setStatus("Готов")
+                if (token == runId) setStatus(tr("Готов"))
             } catch (e: CancellationException) {
-                entries.add(ChatEntry.Error("Остановлено пользователем."))
-                persistSession()
-                append("\n\nОстановлено.")
-                setStatus("Остановлено")
+                if (token == runId) {
+                    finishPendingTools()
+                    persistSession()
+                    setStatus(tr("Готов"))
+                }
             } catch (t: Throwable) {
-                entries.add(ChatEntry.Error(t.message ?: t.javaClass.simpleName))
-                persistSession()
-                append("\n\nОшибка: ${t.message ?: t.javaClass.simpleName}")
-                setStatus("Ошибка")
+                if (token == runId) {
+                    entries.add(ChatEntry.Error(t.message ?: t.javaClass.simpleName))
+                    persistSession()
+                    append(tr("\n\nОшибка: ${t.message ?: t.javaClass.simpleName}",
+                        "\n\nError: ${t.message ?: t.javaClass.simpleName}"))
+                    setStatus(tr("Ошибка"))
+                }
             } finally {
-                running = false
-                job = null
-                setSending(false)
-                persistSession()
+                if (token == runId) {
+                    running = false
+                    job = null
+                    setSending(false)
+                    persistSession()
+                }
             }
         }
     }
 
     private fun cancelAgent() {
         if (!running) return
-        setStatus("Останавливаю…")
+        runId++
+        finishPendingTools()
+        persistSession()
+        running = false
+        setSending(false)
+        setStatus(tr("Готов"))
         job?.cancel()
+        job = null
+    }
+
+    private fun finishPendingTools() {
+        entries.indices.forEach { index ->
+            val entry = entries[index]
+            if (entry is ChatEntry.Tool && entry.result == null) {
+                entries[index] = entry.copy(result = tr("Прервано"))
+            }
+        }
     }
 
     private fun append(text: String) {
@@ -707,7 +743,7 @@ class OverlayAssistantService : Service() {
         sendButton?.isEnabled = true
         sendButton?.isClickable = true
         sendButton?.alpha = 1f
-        sendButton?.contentDescription = if (sending) "Остановить" else "Отправить"
+        sendButton?.contentDescription = if (sending) tr("Остановить") else tr("Отправить")
     }
 
     private fun rounded(color: Int, radius: Int): GradientDrawable =

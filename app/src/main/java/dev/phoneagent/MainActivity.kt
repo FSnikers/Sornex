@@ -1,11 +1,13 @@
 package dev.phoneagent
 
+import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
+import androidx.activity.compose.BackHandler
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -23,18 +25,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.ChatBubble
-import androidx.compose.material.icons.filled.Dns
-import androidx.compose.material.icons.filled.Extension
+import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
-import androidx.compose.material.icons.outlined.Dns
-import androidx.compose.material.icons.outlined.Extension
+import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalNavigationDrawer
@@ -70,9 +70,15 @@ import dev.phoneagent.ui.ModelsScreen
 import dev.phoneagent.ui.PhoneAgentTheme
 import dev.phoneagent.ui.ServersScreen
 import dev.phoneagent.ui.SettingsScreen
+import dev.phoneagent.ui.tr
+import dev.phoneagent.data.AppLocale
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLocale.wrap(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val dark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
@@ -100,6 +106,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun MainScreen(vm: MainViewModel = viewModel()) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
+    var settingsPage by rememberSaveable { mutableStateOf<String?>(null) }
     var showModelPicker by rememberSaveable { mutableStateOf(false) }
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
@@ -116,9 +123,12 @@ private fun MainScreen(vm: MainViewModel = viewModel()) {
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
+    BackHandler(drawerState.isOpen) { scope.launch { drawerState.close() } }
+    BackHandler(!drawerState.isOpen && settingsPage != null) { settingsPage = null }
+
     ModalNavigationDrawer(
         drawerState = drawerState,
-        gesturesEnabled = drawerState.isOpen,
+        gesturesEnabled = tab == 0,
         drawerContent = {
             ChatDrawer(
                 vm = vm,
@@ -136,18 +146,17 @@ private fun MainScreen(vm: MainViewModel = viewModel()) {
             when (tab) {
                 0 -> ChatTopBar(
                     vm = vm,
-                    onPickModel = { showModelPicker = true },
-                    onClear = vm::clearChat,
                     onOpenDrawer = { scope.launch { drawerState.open() } }
                 )
 
                 else -> SimpleHeader(
-                    when (tab) {
-                        3 -> "MCP-серверы"
-                        1 -> "Модели"
-                        2 -> "Серверы"
-                        else -> "Настройки"
-                    }
+                    title = when {
+                        settingsPage == "servers" -> tr("Серверы", "Servers")
+                        settingsPage == "mcp" -> "MCP"
+                        tab == 1 -> tr("Модели", "Models")
+                        else -> tr("Настройки", "Settings")
+                    },
+                    onBack = if (settingsPage != null) ({ settingsPage = null }) else null
                 )
             }
         },
@@ -165,42 +174,26 @@ private fun MainScreen(vm: MainViewModel = viewModel()) {
                         AppNavItem(
                             modifier = Modifier.weight(1f),
                             selected = tab == 0,
-                            onClick = { tab = 0 },
+                            onClick = { tab = 0; settingsPage = null },
                             icon = Icons.Outlined.ChatBubbleOutline,
                             selectedIcon = Icons.Filled.ChatBubble,
-                            label = "Чат"
+                            label = tr("Чат", "Chat")
                         )
                         AppNavItem(
                             modifier = Modifier.weight(1f),
                             selected = tab == 1,
-                            onClick = { tab = 1 },
-                            icon = Icons.Outlined.AutoAwesome,
-                            selectedIcon = Icons.Filled.AutoAwesome,
-                            label = "Модели"
+                            onClick = { tab = 1; settingsPage = null },
+                            icon = Icons.Outlined.Inventory2,
+                            selectedIcon = Icons.Filled.Inventory2,
+                            label = tr("Модели", "Models")
                         )
                         AppNavItem(
                             modifier = Modifier.weight(1f),
                             selected = tab == 2,
-                            onClick = { tab = 2 },
-                            icon = Icons.Outlined.Dns,
-                            selectedIcon = Icons.Filled.Dns,
-                            label = "Серверы"
-                        )
-                        AppNavItem(
-                            modifier = Modifier.weight(1f),
-                            selected = tab == 3,
-                            onClick = { tab = 3 },
-                            icon = Icons.Outlined.Extension,
-                            selectedIcon = Icons.Filled.Extension,
-                            label = "MCP"
-                        )
-                        AppNavItem(
-                            modifier = Modifier.weight(1f),
-                            selected = tab == 4,
-                            onClick = { tab = 4 },
+                            onClick = { tab = 2; settingsPage = null },
                             icon = Icons.Outlined.Settings,
                             selectedIcon = Icons.Filled.Settings,
-                            label = "Настройки"
+                            label = tr("Настройки", "Settings")
                         )
                     }
                 }
@@ -216,10 +209,14 @@ private fun MainScreen(vm: MainViewModel = viewModel()) {
                     onPickModel = { showModelPicker = true }
                 )
 
-                1 -> ModelsScreen(vm)
-                2 -> ServersScreen(vm)
-                3 -> McpScreen(vm)
-                else -> SettingsScreen(vm)
+                1 -> ModelsScreen(vm, onPickModel = { showModelPicker = true })
+                else -> when (settingsPage) {
+                    "servers" -> ServersScreen(vm)
+                    "mcp" -> McpScreen(vm)
+                    else -> SettingsScreen(vm,
+                        onOpenServers = { settingsPage = "servers" },
+                        onOpenMcp = { settingsPage = "mcp" })
+                }
             }
         }
     }
@@ -232,23 +229,30 @@ private fun MainScreen(vm: MainViewModel = viewModel()) {
             onOpenModels = {
                 showModelPicker = false
                 tab = 1
+                settingsPage = null
             }
         )
     }
 }
 
 @Composable
-private fun SimpleHeader(title: String) {
+private fun SimpleHeader(title: String, onBack: (() -> Unit)? = null) {
     Surface(color = MaterialTheme.colorScheme.background) {
-        Text(
-            title,
-            modifier = Modifier
-                .fillMaxWidth()
-                .statusBarsPadding()
-                .padding(horizontal = 16.dp, vertical = 14.dp),
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold
-        )
+        Column {
+            Row(Modifier.fillMaxWidth().statusBarsPadding()
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                if (onBack != null) {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = tr("Назад", "Back"))
+                    }
+                }
+                Text(title, modifier = Modifier.padding(start = if (onBack == null) 8.dp else 0.dp),
+                    style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        }
     }
 }
 
@@ -266,7 +270,7 @@ private fun AppNavItem(
     Column(
         modifier = modifier
             .clickable(onClick = onClick)
-            .padding(vertical = 5.dp),
+            .padding(vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box(

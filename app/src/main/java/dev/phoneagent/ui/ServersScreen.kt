@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.AlertDialog
@@ -33,6 +34,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -52,6 +55,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -67,33 +71,24 @@ fun ServersScreen(vm: MainViewModel) {
     var deleteTarget by remember { mutableStateOf<SshServer?>(null) }
 
     Column(Modifier.fillMaxSize()) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
+        Button(
+            onClick = { editing = null; showEditor = true },
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+            shape = RoundedCornerShape(14.dp)
         ) {
-            Column(Modifier.weight(1f)) {
-                Text("Профили", style = MaterialTheme.typography.titleLarge)
-                Text(
-                    "Сохранено: ${vm.servers.size}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            Button(onClick = { editing = null; showEditor = true }) {
-                Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(17.dp))
-                Spacer(Modifier.width(5.dp))
-                Text("Добавить")
-            }
+            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(tr("Добавить сервер"))
         }
 
         if (vm.servers.isEmpty()) {
             Card(
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
-                shape = RoundedCornerShape(22.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                shape = RoundedCornerShape(18.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
             ) {
-                Column(Modifier.padding(20.dp)) {
+                    Column(Modifier.padding(18.dp)) {
                     Box(
                         modifier = Modifier
                             .size(44.dp)
@@ -110,10 +105,10 @@ fun ServersScreen(vm: MainViewModel) {
                         )
                     }
                     Spacer(Modifier.size(12.dp))
-                    Text("Добавьте первый профиль", style = MaterialTheme.typography.titleMedium)
+                    Text(tr("Добавьте первый профиль"), style = MaterialTheme.typography.titleMedium)
                     Spacer(Modifier.size(4.dp))
                     Text(
-                        "SSH-сервер или локальный Android shell. Для SSH — хост, пользователь и пароль/ключ. Данные хранятся в зашифрованных настройках приложения.",
+                        tr("Подключите SSH-сервер или локальный Android shell. Учётные данные хранятся в зашифрованных настройках."),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -126,14 +121,15 @@ fun ServersScreen(vm: MainViewModel) {
                 verticalArrangement = Arrangement.spacedBy(9.dp)
             ) {
                 items(vm.servers, key = { it.id }) { server ->
+                    var menuExpanded by remember(server.id) { mutableStateOf(false) }
                     Card(
                         Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(20.dp),
+                        shape = RoundedCornerShape(18.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)),
                         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                     ) {
-                        Column(Modifier.padding(13.dp)) {
+                        Column(Modifier.padding(start = 13.dp, end = 7.dp, top = 12.dp, bottom = 12.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Box(
                                     modifier = Modifier
@@ -155,46 +151,55 @@ fun ServersScreen(vm: MainViewModel) {
                                 Column(Modifier.weight(1f)) {
                                     Text(
                                         server.name.ifBlank {
-                                            if (server.type == SshServer.TYPE_LOCAL) "Локальный shell" else server.host
+                                            if (server.type == SshServer.TYPE_LOCAL) tr("Локальный shell") else server.host
                                         },
                                         fontWeight = FontWeight.SemiBold,
                                         style = MaterialTheme.typography.titleMedium
                                     )
                                     Text(
                                         if (server.type == SshServer.TYPE_LOCAL) {
-                                            "Локальный shell · Android"
+                                            tr("Локальный shell · Android")
                                         } else {
                                             "${server.username}@${server.host}:${server.port}"
                                         },
                                         style = MaterialTheme.typography.labelSmall,
                                         fontFamily = FontFamily.Monospace,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
                                     )
                                 }
-                                IconButton(onClick = { editing = server; showEditor = true }) {
-                                    Icon(
-                                        Icons.Default.Edit,
-                                        contentDescription = "Изменить",
-                                        modifier = Modifier.size(18.dp),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                                IconButton(onClick = { deleteTarget = server }) {
-                                    Icon(
-                                        Icons.Default.Delete,
-                                        contentDescription = "Удалить",
-                                        modifier = Modifier.size(18.dp),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
+                                Box {
+                                    IconButton(onClick = { menuExpanded = true }) {
+                                        Icon(Icons.Default.MoreVert, contentDescription = tr("Действия с профилем"))
+                                    }
+                                    DropdownMenu(
+                                        expanded = menuExpanded,
+                                        onDismissRequest = { menuExpanded = false }
+                                    ) {
+                                        DropdownMenuItem(
+                                            text = { Text(tr("Изменить")) },
+                                            leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
+                                            onClick = { menuExpanded = false; editing = server; showEditor = true }
+                                        )
+                                        DropdownMenuItem(
+                                            text = { Text(tr("Удалить")) },
+                                            leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null) },
+                                            onClick = { menuExpanded = false; deleteTarget = server }
+                                        )
+                                    }
                                 }
                             }
-                            Spacer(Modifier.size(6.dp))
+                            androidx.compose.material3.HorizontalDivider(
+                                modifier = Modifier.padding(top = 10.dp, bottom = 8.dp),
+                                color = MaterialTheme.colorScheme.outlineVariant
+                            )
                             Text(
                                 when {
                                     server.type == SshServer.TYPE_LOCAL ->
-                                        "Без авторизации · команды от UID приложения"
-                                    server.authType == SshServer.AUTH_KEY -> "Авторизация: приватный ключ"
-                                    else -> "Авторизация: пароль"
+                                        tr("Без авторизации · команды от UID приложения")
+                                    server.authType == SshServer.AUTH_KEY -> tr("Авторизация: приватный ключ")
+                                    else -> tr("Авторизация: пароль")
                                 },
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.primary
@@ -221,16 +226,17 @@ fun ServersScreen(vm: MainViewModel) {
     deleteTarget?.let { server ->
         AlertDialog(
             onDismissRequest = { deleteTarget = null },
-            title = { Text("Удалить сервер?") },
-            text = { Text("«${server.name.ifBlank { server.host }}» будет удалён вместе с сохранёнными учётными данными.") },
+            title = { Text(tr("Удалить сервер?")) },
+            text = { Text(tr("«${server.name.ifBlank { server.host }}» будет удалён вместе с сохранёнными учётными данными.",
+                "${server.name.ifBlank { server.host }} and its saved credentials will be deleted.")) },
             confirmButton = {
                 TextButton(onClick = {
                     vm.deleteServer(server.id)
                     deleteTarget = null
-                }) { Text("Удалить") }
+                }) { Text(tr("Удалить")) }
             },
             dismissButton = {
-                TextButton(onClick = { deleteTarget = null }) { Text("Отмена") }
+                TextButton(onClick = { deleteTarget = null }) { Text(tr("Отмена")) }
             }
         )
     }
@@ -260,7 +266,7 @@ private fun ServerEditorDialog(
 
     fun buildServer(): SshServer? {
         if (type == SshServer.TYPE_LOCAL) {
-            error = if (name.isBlank()) "Укажи название профиля" else null
+            error = if (name.isBlank()) tr("Укажи название профиля") else null
             if (error != null) return null
             return SshServer(
                 id = initial?.id ?: "",
@@ -275,11 +281,11 @@ private fun ServerEditorDialog(
 
         val parsedPort = port.toIntOrNull()
         error = when {
-            host.isBlank() -> "Укажи хост"
-            username.isBlank() -> "Укажи пользователя"
-            parsedPort == null || parsedPort !in 1..65535 -> "Некорректный порт"
-            authType == SshServer.AUTH_PASSWORD && password.isEmpty() -> "Укажи пароль"
-            authType == SshServer.AUTH_KEY && privateKey.isBlank() -> "Вставь приватный ключ"
+            host.isBlank() -> tr("Укажи хост")
+            username.isBlank() -> tr("Укажи пользователя")
+            parsedPort == null || parsedPort !in 1..65535 -> tr("Некорректный порт")
+            authType == SshServer.AUTH_PASSWORD && password.isEmpty() -> tr("Укажи пароль")
+            authType == SshServer.AUTH_KEY && privateKey.isBlank() -> tr("Вставь приватный ключ")
             else -> null
         }
         if (error != null) return null
@@ -299,7 +305,7 @@ private fun ServerEditorDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (initial == null) "Новый профиль" else "Редактировать профиль") },
+        title = { Text(if (initial == null) tr("Новый профиль") else tr("Редактировать профиль")) },
         text = {
             Column(
                 modifier = Modifier
@@ -310,7 +316,7 @@ private fun ServerEditorDialog(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Название") },
+                    label = { Text(tr("Название")) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
                 )
@@ -318,12 +324,12 @@ private fun ServerEditorDialog(
                     FilterChip(
                         selected = type == SshServer.TYPE_SSH,
                         onClick = { type = SshServer.TYPE_SSH },
-                        label = { Text("SSH-сервер") }
+                        label = { Text(tr("SSH-сервер")) }
                     )
                     FilterChip(
                         selected = type == SshServer.TYPE_LOCAL,
                         onClick = { type = SshServer.TYPE_LOCAL },
-                        label = { Text("Локальный shell") }
+                        label = { Text(tr("Локальный shell")) }
                     )
                 }
                 if (type == SshServer.TYPE_SSH) {
@@ -331,14 +337,14 @@ private fun ServerEditorDialog(
                     OutlinedTextField(
                         value = host,
                         onValueChange = { host = it },
-                        label = { Text("Хост") },
+                        label = { Text(tr("Хост")) },
                         modifier = Modifier.weight(1f),
                         singleLine = true
                     )
                     OutlinedTextField(
                         value = port,
                         onValueChange = { port = it.filter { c -> c.isDigit() } },
-                        label = { Text("Порт") },
+                        label = { Text(tr("Порт")) },
                         modifier = Modifier.width(96.dp),
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
@@ -347,7 +353,7 @@ private fun ServerEditorDialog(
                 OutlinedTextField(
                     value = username,
                     onValueChange = { username = it },
-                    label = { Text("Пользователь") },
+                    label = { Text(tr("Пользователь")) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
                 )
@@ -355,18 +361,18 @@ private fun ServerEditorDialog(
                     FilterChip(
                         selected = authType == SshServer.AUTH_PASSWORD,
                         onClick = { authType = SshServer.AUTH_PASSWORD },
-                        label = { Text("Пароль") }
+                        label = { Text(tr("Пароль")) }
                     )
                     FilterChip(
                         selected = authType == SshServer.AUTH_KEY,
                         onClick = { authType = SshServer.AUTH_KEY },
-                        label = { Text("Ключ") }
+                        label = { Text(tr("Ключ")) }
                     )
                     Spacer(Modifier.weight(1f))
                     IconButton(onClick = { showSecrets = !showSecrets }) {
                         Icon(
                             if (showSecrets) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                            contentDescription = "Показать секреты"
+                            contentDescription = tr("Показать секреты")
                         )
                     }
                 }
@@ -375,7 +381,7 @@ private fun ServerEditorDialog(
                     OutlinedTextField(
                         value = password,
                         onValueChange = { password = it },
-                        label = { Text("Пароль") },
+                        label = { Text(tr("Пароль")) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         visualTransformation = if (showSecrets) VisualTransformation.None else PasswordVisualTransformation(),
@@ -385,7 +391,7 @@ private fun ServerEditorDialog(
                     OutlinedTextField(
                         value = privateKey,
                         onValueChange = { privateKey = it },
-                        label = { Text("Приватный ключ (PEM / OpenSSH)") },
+                        label = { Text(tr("Приватный ключ (PEM / OpenSSH)")) },
                         modifier = Modifier.fillMaxWidth(),
                         minLines = 4,
                         maxLines = 8,
@@ -394,7 +400,7 @@ private fun ServerEditorDialog(
                     OutlinedTextField(
                         value = passphrase,
                         onValueChange = { passphrase = it },
-                        label = { Text("Passphrase (если есть)") },
+                        label = { Text(tr("Passphrase (если есть)")) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         visualTransformation = if (showSecrets) VisualTransformation.None else PasswordVisualTransformation(),
@@ -408,7 +414,7 @@ private fun ServerEditorDialog(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
-                            "Команды выполняются через sh от имени приложения, без root. Доступны getprop, date, ls, df и файлы в песочнице приложения.",
+                            tr("Команды выполняются через sh от имени приложения, без root. Доступны getprop, date, ls, df и файлы в песочнице приложения."),
                             modifier = Modifier.padding(10.dp),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -420,7 +426,7 @@ private fun ServerEditorDialog(
                     onClick = {
                         val server = buildServer() ?: return@OutlinedButton
                         testing = true
-                        testResult = "Подключение…"
+                        testResult = tr("Подключение…")
                         scope.launch {
                             testResult = onTest(server)
                             testing = false
@@ -434,7 +440,7 @@ private fun ServerEditorDialog(
                     }
                     Icon(Icons.Default.Lock, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Проверить подключение")
+                    Text(tr("Проверить подключение"))
                 }
 
                 testResult?.let {
@@ -460,10 +466,10 @@ private fun ServerEditorDialog(
             TextButton(onClick = {
                 val server = buildServer() ?: return@TextButton
                 onSave(server)
-            }) { Text("Сохранить") }
+            }) { Text(tr("Сохранить")) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Отмена") }
+            TextButton(onClick = onDismiss) { Text(tr("Отмена")) }
         }
     )
 }

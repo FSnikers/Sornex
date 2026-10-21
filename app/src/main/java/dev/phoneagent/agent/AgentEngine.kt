@@ -2,14 +2,20 @@ package dev.phoneagent.agent
 
 import android.content.Context
 import dev.phoneagent.data.ApiMessage
+import dev.phoneagent.data.AppLocale
 import dev.phoneagent.data.AppSettings
+import dev.phoneagent.data.ChatAttachment
+import dev.phoneagent.data.ChatAttachments
 import dev.phoneagent.data.ModelInfo
 import dev.phoneagent.data.ProviderConfig
 import dev.phoneagent.data.SettingsStore
+import dev.phoneagent.data.ResponseLanguage
 import dev.phoneagent.net.OpenAiClient
 import dev.phoneagent.tools.ToolRegistry
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 sealed interface AgentEvent {
     data class AssistantText(val text: String) : AgentEvent
@@ -30,12 +36,28 @@ class AgentEngine(
         model: ModelInfo,
         sessionId: String,
         extraContext: String? = null,
+        attachments: List<ChatAttachment> = emptyList(),
         onEvent: suspend (AgentEvent) -> Unit
     ) {
         sanitizeHistory(history)
-        history.add(ApiMessage(role = "user", content = userText))
+        val textAttachments = attachments.filter { it.isText }
+        val otherAttachments = attachments.filterNot { it.isImage || it.isText }
+        val attachmentText = withContext(Dispatchers.IO) {
+            textAttachments.joinToString("\n\n") { attachment ->
+                "[Attached file: ${attachment.name}]\n" + ChatAttachments.content(context, attachment)
+            }
+        }
+        val otherText = otherAttachments.joinToString("\n") { attachment ->
+            "[Attached file: ${attachment.name}; type: ${attachment.mimeType}; local path: ${attachment.path}. " +
+                "The file content is not embedded. Use the available phone tools to inspect it.]"
+        }
+        val messageText = listOf(userText, attachmentText, otherText).filter { it.isNotBlank() }
+            .joinToString("\n\n")
+        history.add(ApiMessage(role = "user", content = messageText,
+            images = attachments.filter { it.isImage }))
 
         val client = OpenAiClient(
+            context = context,
             provider = provider,
             modelId = model.id,
             sessionId = sessionId,
@@ -45,6 +67,10 @@ class AgentEngine(
         val registry = ToolRegistry(context, store)
         val tools = registry.definitions()
         val maxSteps = settings.maxSteps.coerceIn(1, 1000)
+        val appLanguage = AppLocale.languageTag(context)
+        val systemContent = buildAgentPrompt(settings.copy(responseLanguage = ResponseLanguage.AUTO),
+            appLanguage, extraContext) +
+            "\n\nWhen you create a file with phone_write_file or sftp_download, the app shows it as a downloadable card in the chat."
         var finished = false
         var lastFingerprint: String? = null
         var repeatCount = 0
@@ -54,14 +80,6 @@ class AgentEngine(
             currentCoroutineContext().ensureActive()
 
             val trimmedHistory = trimHistory(history, settings.historyLimit)
-            val systemContent = buildString {
-                append(settings.systemPrompt)
-                if (!extraContext.isNullOrBlank()) {
-                    append("\n\nLIVE SCREEN CONTEXT\nThe user is interacting with another app through a floating overlay. Visible UI snapshot (may be partial):\n")
-                    append(extraContext.take(7000))
-                    append("\nUse this snapshot to identify text fields, buttons and the active app. Call screen_read if you need a fresh view. Do not interact with password, payment or sensitive screens.")
-                }
-            }
             val request = ArrayList<ApiMessage>(trimmedHistory.size + 1)
             request.add(ApiMessage(role = "system", content = systemContent))
             request.addAll(trimmedHistory)

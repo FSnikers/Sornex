@@ -178,7 +178,7 @@ private fun CodeBlock(language: String, code: String) {
                 ) {
                     Icon(
                         Icons.Default.ContentCopy,
-                        contentDescription = "Копировать код",
+                        contentDescription = tr("Копировать код", "Copy code"),
                         modifier = Modifier.size(15.dp),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )

@@ -12,8 +12,8 @@ android {
         applicationId = "dev.phoneagent"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 25
+        versionName = "2.5"
     }
 
     buildTypes {
@@ -65,4 +65,5 @@ dependencies {
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("com.github.mwiede:jsch:0.2.20")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.1")
+    testImplementation("junit:junit:4.13.2")
 }

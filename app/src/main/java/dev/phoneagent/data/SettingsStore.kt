@@ -6,6 +6,7 @@ import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 import org.json.JSONArray
 import org.json.JSONObject
+import java.security.MessageDigest
 import java.util.UUID
 
 class SettingsStore(context: Context) {
@@ -32,8 +33,12 @@ class SettingsStore(context: Context) {
             (
                 trimmedPrompt.startsWith("You are a concise, reliable AI agent inside the Android app") &&
                     !trimmedPrompt.contains("server_add")
-                )
+                ) || promptFingerprint(storedPrompt) == PREVIOUS_DEFAULT_PROMPT_SHA256
         val prompt = if (isOldDefault) DEFAULT_SYSTEM_PROMPT else storedPrompt
+        val responseLanguage = runCatching {
+            ResponseLanguage.valueOf(prefs.getString(KEY_RESPONSE_LANGUAGE, "AUTO") ?: "AUTO")
+        }.getOrDefault(ResponseLanguage.AUTO)
+        val skills = loadSkills()
         val storedSteps = prefs.getInt(KEY_MAX_STEPS, 50)
         val maxSteps = (if (storedSteps == 8 || storedSteps == 16) 50 else storedSteps).coerceIn(1, 1000)
         val maxOutputTokens = prefs.getInt(KEY_MAX_OUTPUT_TOKENS, 2048).coerceIn(0, 8192)
@@ -51,7 +56,9 @@ class SettingsStore(context: Context) {
                 maxSteps = maxSteps,
                 maxOutputTokens = maxOutputTokens,
                 temperature = temperature,
-                historyLimit = historyLimit
+                historyLimit = historyLimit,
+                responseLanguage = responseLanguage,
+                skills = skills
             ).normalized()
         }
 
@@ -75,11 +82,54 @@ class SettingsStore(context: Context) {
             .putInt(KEY_MAX_OUTPUT_TOKENS, normalized.maxOutputTokens.coerceIn(0, 8192))
             .putFloat(KEY_TEMPERATURE, normalized.temperature.toFloat().coerceIn(0f, 1.5f))
             .putInt(KEY_HISTORY_LIMIT, normalized.historyLimit.coerceIn(10, 200))
+            .putString(KEY_RESPONSE_LANGUAGE, normalized.responseLanguage.name)
+            .putString(KEY_SKILLS, skillsToJson(normalized.skills))
             .remove(LEGACY_BASE_URL)
             .remove(LEGACY_API_KEY)
             .remove(LEGACY_MODEL)
             .apply()
     }
+
+    private fun loadSkills(): List<AgentSkill> {
+        val raw = prefs.getString(KEY_SKILLS, null) ?: return DEFAULT_AGENT_SKILLS
+        return runCatching {
+            val array = JSONArray(raw)
+            buildList {
+                for (i in 0 until array.length().coerceAtMost(30)) {
+                    val item = array.optJSONObject(i) ?: continue
+                    val name = item.optString("name").trim()
+                    val instructions = item.optString("instructions").trim()
+                    if (name.isBlank() || instructions.isBlank()) continue
+                    add(
+                        AgentSkill(
+                            id = item.optString("id").ifBlank { UUID.randomUUID().toString() },
+                            name = name,
+                            description = item.optString("description"),
+                            instructions = instructions,
+                            enabled = item.optBoolean("enabled", false)
+                        )
+                    )
+                }
+            }
+        }.getOrDefault(DEFAULT_AGENT_SKILLS)
+    }
+
+    private fun skillsToJson(skills: List<AgentSkill>): String = JSONArray().apply {
+        skills.forEach { skill ->
+            put(
+                JSONObject()
+                    .put("id", skill.id)
+                    .put("name", skill.name)
+                    .put("description", skill.description)
+                    .put("instructions", skill.instructions)
+                    .put("enabled", skill.enabled)
+            )
+        }
+    }.toString()
+
+    private fun promptFingerprint(prompt: String): String = MessageDigest.getInstance("SHA-256")
+        .digest(prompt.replace("\r\n", "\n").toByteArray(Charsets.UTF_8))
+        .joinToString("") { "%02x".format(it.toInt() and 0xff) }
 
     fun loadServers(): List<SshServer> {
         val raw = prefs.getString(KEY_SERVERS, null) ?: return emptyList()
@@ -340,6 +390,9 @@ class SettingsStore(context: Context) {
         const val KEY_MAX_OUTPUT_TOKENS = "max_output_tokens"
         const val KEY_TEMPERATURE = "temperature"
         const val KEY_HISTORY_LIMIT = "history_limit"
+        const val KEY_RESPONSE_LANGUAGE = "response_language"
+        const val KEY_SKILLS = "agent_skills_v1"
+        const val PREVIOUS_DEFAULT_PROMPT_SHA256 = "cebc89bada8e835669f032e34f52b499964be615be42d11e2fde47ece96761d6"
         const val KEY_SERVERS = "servers"
         const val KEY_MCP_SERVERS = "mcp_servers"
 

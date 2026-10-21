@@ -89,12 +89,12 @@ fun ModelPickerSheet(
                 .imePadding()
         ) {
             Text(
-                "Выберите модель",
+                tr("Выберите модель"),
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)
             )
             Text(
-                "Модели из настроенных провайдеров",
+                tr("Модели из настроенных провайдеров"),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 20.dp)
@@ -107,7 +107,7 @@ fun ModelPickerSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp),
-                placeholder = { Text("Поиск модели") },
+                placeholder = { Text(tr("Поиск модели")) },
                 singleLine = true,
                 shape = CircleShape,
                 leadingIcon = {
@@ -116,7 +116,7 @@ fun ModelPickerSheet(
                 trailingIcon = {
                     if (query.isNotBlank()) {
                         IconButton(onClick = { query = "" }) {
-                            Icon(Icons.Default.Close, contentDescription = "Очистить", modifier = Modifier.size(18.dp))
+                            Icon(Icons.Default.Close, contentDescription = tr("Очистить"), modifier = Modifier.size(18.dp))
                         }
                     }
                 },
@@ -137,7 +137,7 @@ fun ModelPickerSheet(
                 FilterChip(
                     selected = freeOnly,
                     onClick = { freeOnly = !freeOnly },
-                    label = { Text("Только бесплатные") }
+                    label = { Text(tr("Только бесплатные")) }
                 )
                 Spacer(Modifier.weight(1f))
                 val current = vm.activeModel
@@ -186,20 +186,20 @@ fun ModelPickerSheet(
                     )
                     Spacer(Modifier.size(12.dp))
                     Text(
-                        if (vm.settings.providers.isEmpty()) "Нет подключённых моделей" else "Ничего не найдено",
+                        if (vm.settings.providers.isEmpty()) tr("Нет подключённых моделей") else tr("Ничего не найдено"),
                         style = MaterialTheme.typography.titleMedium
                     )
                     Spacer(Modifier.size(4.dp))
                     Text(
                         if (vm.settings.providers.isEmpty())
-                            "Добавьте OpenCode, OpenRouter, OpenAI или DeepSeek"
-                        else "Измените запрос или отключите фильтр бесплатных",
+                            tr("Добавьте OpenCode, OpenRouter, OpenAI или DeepSeek")
+                        else tr("Измените запрос или отключите фильтр бесплатных"),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(Modifier.size(14.dp))
                     if (vm.settings.providers.isEmpty()) {
-                        Button(onClick = onOpenModels) { Text("Добавить провайдера") }
+                        Button(onClick = onOpenModels) { Text(tr("Добавить провайдера")) }
                     }
                 }
             } else {
@@ -254,7 +254,7 @@ fun ModelPickerSheet(
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Text(
-                                            "Модели не загружены. Нажмите, чтобы загрузить.",
+                                            tr("Модели не загружены. Нажмите, чтобы загрузить."),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -302,7 +302,8 @@ private fun ProviderGroupHeader(
         Column(Modifier.weight(1f)) {
             Text(provider.name, style = MaterialTheme.typography.titleMedium)
             Text(
-                "${provider.type.title} · $modelCount моделей" + if (isActiveProvider) " · активен" else "",
+                tr("${tr(provider.type.title)} · $modelCount моделей") +
+                    if (isActiveProvider) tr(" · активен") else "",
                 style = MaterialTheme.typography.labelSmall,
                 color = if (isActiveProvider) MaterialTheme.colorScheme.primary
                 else MaterialTheme.colorScheme.onSurfaceVariant
@@ -314,7 +315,7 @@ private fun ProviderGroupHeader(
             IconButton(onClick = onRefresh) {
                 Icon(
                     Icons.Default.Refresh,
-                    contentDescription = "Обновить модели",
+                    contentDescription = tr("Обновить модели"),
                     modifier = Modifier.size(18.dp),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -322,7 +323,7 @@ private fun ProviderGroupHeader(
         }
         Icon(
             if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-            contentDescription = if (expanded) "Свернуть" else "Развернуть",
+            contentDescription = if (expanded) tr("Свернуть") else tr("Развернуть"),
             modifier = Modifier.size(20.dp),
             tint = MaterialTheme.colorScheme.onSurfaceVariant
         )

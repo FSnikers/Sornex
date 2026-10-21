@@ -3,8 +3,10 @@
 package dev.phoneagent.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -27,6 +29,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
@@ -35,6 +38,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
@@ -73,7 +78,7 @@ import dev.phoneagent.data.presetFor
 import kotlinx.coroutines.launch
 
 @Composable
-fun ModelsScreen(vm: MainViewModel) {
+fun ModelsScreen(vm: MainViewModel, onPickModel: () -> Unit) {
     var showEditor by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<ProviderConfig?>(null) }
     var deleteTarget by remember { mutableStateOf<ProviderConfig?>(null) }
@@ -82,26 +87,20 @@ fun ModelsScreen(vm: MainViewModel) {
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(7.dp)
     ) {
         item {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
+                modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(Modifier.weight(1f)) {
-                    Text("Провайдеры", style = MaterialTheme.typography.titleLarge)
-                    Text(
-                        "Ключи, модели и быстрый выбор",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                Button(onClick = { editing = null; showEditor = true }) {
+                Text(tr("Провайдеры"), style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f))
+                TextButton(onClick = { editing = null; showEditor = true }) {
                     Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(17.dp))
-                    Spacer(Modifier.width(5.dp))
-                    Text("Добавить")
+                    Spacer(Modifier.width(4.dp))
+                    Text(tr("Добавить"))
                 }
             }
         }
@@ -134,10 +133,10 @@ fun ModelsScreen(vm: MainViewModel) {
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(Modifier.padding(18.dp)) {
-                        Text("Пока нет провайдеров", style = MaterialTheme.typography.titleMedium)
+                        Text(tr("Пока нет провайдеров"), style = MaterialTheme.typography.titleMedium)
                         Spacer(Modifier.size(5.dp))
                         Text(
-                            "Введите API-ключ — приложение само загрузит список моделей. Поддерживаются OpenCode, OpenCode Go, OpenRouter, OpenAI, DeepSeek и свои OpenAI-совместимые серверы.",
+                            tr("Введите API-ключ — приложение само загрузит список моделей. Поддерживаются OpenCode, OpenCode Go, OpenRouter, OpenAI, DeepSeek и свои OpenAI-совместимые серверы."),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -145,7 +144,7 @@ fun ModelsScreen(vm: MainViewModel) {
                         FilledTonalButton(onClick = { editing = null; showEditor = true }) {
                             Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(17.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Подключить провайдера")
+                            Text(tr("Подключить провайдера"))
                         }
                     }
                 }
@@ -156,21 +155,63 @@ fun ModelsScreen(vm: MainViewModel) {
             ProviderCard(
                 provider = provider,
                 isActive = vm.activeProvider?.id == provider.id,
-                activeModelId = if (vm.activeProvider?.id == provider.id) vm.activeModel?.id else null,
                 refreshing = vm.refreshingProviderId == provider.id,
                 onSelectProvider = { vm.selectProviderDefault(provider.id) },
-                onSelectModel = { model -> vm.selectModel(provider.id, model.id) },
+                onPickModel = onPickModel,
                 onRefresh = {
                     scope.launch {
                         vm.refreshProvider(provider.id).fold(
-                            onSuccess = { message = "Модели «${provider.name}» обновлены: $it" },
-                            onFailure = { message = "Ошибка: ${it.message}" }
+                            onSuccess = { message = tr("Модели «${provider.name}» обновлены: $it") },
+                            onFailure = { message = tr("Ошибка: ${it.message}") }
                         )
                     }
                 },
                 onEdit = { editing = provider; showEditor = true },
                 onDelete = { deleteTarget = provider }
             )
+        }
+
+        if (vm.activeModel != null && vm.activeProvider != null) {
+            item {
+                Row(
+                    Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(tr("Выбранная модель"), style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.weight(1f))
+                    TextButton(onClick = onPickModel) { Text(tr("Изменить")) }
+                }
+            }
+            item {
+                Surface(
+                    onClick = onPickModel,
+                    color = MaterialTheme.colorScheme.surface,
+                    shape = RoundedCornerShape(18.dp),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        ProviderAvatar(vm.activeProvider!!.type, size = 38.dp)
+                        Spacer(Modifier.width(11.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(shortModelName(vm.activeModel!!.id, 34),
+                                style = MaterialTheme.typography.titleMedium,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(vm.activeProvider!!.name,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        if (vm.activeModel!!.free) {
+                            Surface(color = MaterialTheme.colorScheme.primaryContainer,
+                                shape = CircleShape) {
+                                Text("FREE", Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer)
+                            }
+                        }
+                    }
+                }
+            }
         }
 
     }
@@ -183,7 +224,7 @@ fun ModelsScreen(vm: MainViewModel) {
             onSave = {
                 vm.upsertProvider(it)
                 showEditor = false
-                message = "Провайдер «${it.name}» сохранён, моделей: ${it.models.size}"
+                message = tr("Провайдер «${it.name}» сохранён, моделей: ${it.models.size}")
             }
         )
     }
@@ -191,16 +232,17 @@ fun ModelsScreen(vm: MainViewModel) {
     deleteTarget?.let { provider ->
         AlertDialog(
             onDismissRequest = { deleteTarget = null },
-            title = { Text("Удалить провайдера?") },
-            text = { Text("«${provider.name}» и сохранённый ключ будут удалены.") },
+            title = { Text(tr("Удалить провайдера?")) },
+            text = { Text(tr("«${provider.name}» и сохранённый ключ будут удалены.",
+                "${provider.name} and its saved key will be deleted.")) },
             confirmButton = {
                 TextButton(onClick = {
                     vm.deleteProvider(provider.id)
                     deleteTarget = null
-                }) { Text("Удалить") }
+                }) { Text(tr("Удалить")) }
             },
             dismissButton = {
-                TextButton(onClick = { deleteTarget = null }) { Text("Отмена") }
+                TextButton(onClick = { deleteTarget = null }) { Text(tr("Отмена")) }
             }
         )
     }
@@ -210,46 +252,55 @@ fun ModelsScreen(vm: MainViewModel) {
 private fun ProviderCard(
     provider: ProviderConfig,
     isActive: Boolean,
-    activeModelId: String?,
     refreshing: Boolean,
     onSelectProvider: () -> Unit,
-    onSelectModel: (ModelInfo) -> Unit,
+    onPickModel: () -> Unit,
     onRefresh: () -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
+    var menuExpanded by remember { mutableStateOf(false) }
     Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
+        modifier = Modifier.fillMaxWidth().clickable {
+            when {
+                provider.models.isEmpty() -> onRefresh()
+                isActive -> onPickModel()
+                else -> onSelectProvider()
+            }
+        },
+        shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(
             1.dp,
-            if (isActive) MaterialTheme.colorScheme.primary.copy(alpha = 0.65f)
+            if (isActive) MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
             else MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
-        Column(Modifier.padding(14.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                ProviderAvatar(provider.type)
+        Row(
+            Modifier.padding(start = 14.dp, end = 6.dp, top = 13.dp, bottom = 13.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+                ProviderAvatar(provider.type, size = 38.dp)
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             provider.name,
                             style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.weight(1f, fill = false),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                         if (isActive) {
-                            Spacer(Modifier.width(7.dp))
+                            Spacer(Modifier.width(6.dp))
                             Surface(
                                 shape = CircleShape,
                                 color = MaterialTheme.colorScheme.primaryContainer,
                                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                             ) {
                                 Text(
-                                    "активен",
+                                    tr("Активен"),
                                     modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
                                     style = MaterialTheme.typography.labelSmall
                                 )
@@ -257,94 +308,36 @@ private fun ProviderCard(
                         }
                     }
                     Text(
-                        "${provider.type.title} · " +
-                            if (provider.apiKey.isBlank()) "без ключа" else "ключ сохранён",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        tr("Моделей: ${provider.models.size} · бесплатных: ${provider.freeModelCount()}"),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1
                     )
                 }
-                IconButton(onClick = onEdit) {
-                    Icon(
-                        Icons.Default.Edit,
-                        contentDescription = "Изменить",
-                        modifier = Modifier.size(18.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                IconButton(onClick = onDelete) {
-                    Icon(
-                        Icons.Default.Delete,
-                        contentDescription = "Удалить",
-                        modifier = Modifier.size(18.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-
-            Spacer(Modifier.size(10.dp))
-
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    "${provider.models.size} моделей · ${provider.freeModelCount()} бесплатных",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.weight(1f)
-                )
-                if (refreshing) {
-                    CircularProgressIndicator(Modifier.size(17.dp), strokeWidth = 2.dp)
-                    Spacer(Modifier.width(6.dp))
-                }
-                TextButton(onClick = onRefresh, enabled = !refreshing) {
-                    Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(15.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text("Обновить")
-                }
-            }
-
-            if (provider.models.isNotEmpty()) {
-                Spacer(Modifier.size(4.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    provider.models.take(14).forEach { model ->
-                        FilterChip(
-                            selected = isActive && activeModelId == model.id,
-                            onClick = { onSelectModel(model) },
-                            label = {
-                                Text(
-                                    shortModelName(model.id, 20) + if (model.free) " · free" else "",
-                                    maxLines = 1
-                                )
-                            }
+                if (refreshing) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                Box {
+                    IconButton(onClick = { menuExpanded = true }) {
+                        Icon(Icons.Default.MoreVert, contentDescription = tr("Действия с провайдером"))
+                    }
+                    DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
+                        DropdownMenuItem(
+                            text = { Text(tr("Обновить модели")) },
+                            leadingIcon = { Icon(Icons.Default.Refresh, contentDescription = null) },
+                            enabled = !refreshing,
+                            onClick = { menuExpanded = false; onRefresh() }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(tr("Изменить")) },
+                            leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
+                            onClick = { menuExpanded = false; onEdit() }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(tr("Удалить")) },
+                            leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null) },
+                            onClick = { menuExpanded = false; onDelete() }
                         )
                     }
                 }
-                if (provider.models.size > 14) {
-                    Text(
-                        "Ещё ${provider.models.size - 14} моделей — выберите в чате",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                Spacer(Modifier.size(6.dp))
-            } else {
-                Text(
-                    "Нажмите «Обновить», чтобы загрузить список моделей.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(Modifier.size(6.dp))
-            }
-
-            if (!isActive) {
-                FilledTonalButton(
-                    onClick = onSelectProvider,
-                    enabled = provider.models.isNotEmpty()
-                ) {
-                    Text("Сделать активным")
-                }
-            }
         }
     }
 }
@@ -374,12 +367,12 @@ private fun ProviderEditorDialog(
 
     fun buildDraft(): ProviderConfig? {
         if (preset.requiresKey && apiKey.isBlank()) {
-            error = "Введите API-ключ"
+            error = tr("Введите API-ключ")
             return null
         }
         val cleanBase = baseUrl.trim()
         if (cleanBase.isBlank()) {
-            error = "Укажите Base URL"
+            error = tr("Укажите Base URL")
             return null
         }
         val cleanModelsUrl = when (type) {
@@ -405,7 +398,7 @@ private fun ProviderEditorDialog(
         scope.launch {
             runCatching { onLoadModels(draft) }
                 .onSuccess { fetched = it }
-                .onFailure { error = it.message ?: "Не удалось загрузить модели" }
+                .onFailure { error = it.message ?: tr("Не удалось загрузить модели") }
             loading = false
         }
     }
@@ -421,12 +414,12 @@ private fun ProviderEditorDialog(
                     .onSuccess { loaded ->
                         val models = if (freeOnly) loaded.filter { it.free } else loaded
                         if (models.isEmpty()) {
-                            error = "Бесплатных моделей не найдено. Отключите фильтр и попробуйте снова."
+                            error = tr("Бесплатных моделей не найдено. Отключите фильтр и попробуйте снова.")
                         } else {
                             onSave(draft.copy(models = models))
                         }
                     }
-                    .onFailure { error = it.message ?: "Не удалось загрузить модели" }
+                    .onFailure { error = it.message ?: tr("Не удалось загрузить модели") }
                 loading = false
             }
             return
@@ -439,7 +432,7 @@ private fun ProviderEditorDialog(
             listOf(ModelInfo(id = id, name = id, free = isFreeModelId(id)))
         }
         if (models.isEmpty()) {
-            error = "Загрузите модели или укажите модель вручную"
+            error = tr("Загрузите модели или укажите модель вручную")
             return
         }
         onSave(draft.copy(models = models))
@@ -448,7 +441,7 @@ private fun ProviderEditorDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
-            Text(if (editing) "Провайдер" else "Новый провайдер")
+            Text(if (editing) tr("Провайдер") else tr("Новый провайдер"))
         },
         text = {
             Column(
@@ -458,7 +451,7 @@ private fun ProviderEditorDialog(
                 verticalArrangement = Arrangement.spacedBy(9.dp)
             ) {
                 Text(
-                    "Выберите сервис",
+                    tr("Выберите сервис"),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -480,13 +473,13 @@ private fun ProviderEditorDialog(
                                 manualModel = ""
                                 error = null
                             },
-                            label = { Text(p.type.title) }
+                            label = { Text(tr(p.type.title)) }
                         )
                     }
                 }
 
                 Text(
-                    preset.description,
+                    tr(preset.description),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -494,7 +487,7 @@ private fun ProviderEditorDialog(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Название") },
+                    label = { Text(tr("Название")) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
                 )
@@ -502,7 +495,7 @@ private fun ProviderEditorDialog(
                 OutlinedTextField(
                     value = apiKey,
                     onValueChange = { apiKey = it; error = null },
-                    label = { Text("API-ключ") },
+                    label = { Text(tr("API-ключ")) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     placeholder = {
@@ -520,7 +513,7 @@ private fun ProviderEditorDialog(
                         IconButton(onClick = { showKey = !showKey }) {
                             Icon(
                                 if (showKey) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                                contentDescription = "Показать ключ"
+                                contentDescription = tr("Показать ключ")
                             )
                         }
                     }
@@ -538,7 +531,7 @@ private fun ProviderEditorDialog(
                     OutlinedTextField(
                         value = modelsUrl,
                         onValueChange = { modelsUrl = it },
-                        label = { Text("URL списка моделей (необязательно)") },
+                        label = { Text(tr("URL списка моделей (необязательно)")) },
                         placeholder = { Text("https://example.com/v1/models") },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true
@@ -546,8 +539,8 @@ private fun ProviderEditorDialog(
                     OutlinedTextField(
                         value = manualModel,
                         onValueChange = { manualModel = it },
-                        label = { Text("Модель вручную (если /models недоступен)") },
-                        placeholder = { Text("например, local-model") },
+                        label = { Text(tr("Модель вручную (если /models недоступен)")) },
+                        placeholder = { Text(tr("например, local-model")) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true
                     )
@@ -561,9 +554,9 @@ private fun ProviderEditorDialog(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(Modifier.weight(1f)) {
-                            Text("Только бесплатные модели", style = MaterialTheme.typography.bodyMedium)
+                            Text(tr("Только бесплатные модели"), style = MaterialTheme.typography.bodyMedium)
                             Text(
-                                "После изменения фильтра загрузите модели заново",
+                                tr("После изменения фильтра загрузите модели заново"),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -579,7 +572,7 @@ private fun ProviderEditorDialog(
                     }
                     if (freeOnly && (type == ProviderType.OPENCODE || type == ProviderType.OPENCODE_GO)) {
                         Text(
-                            "Free-модели OpenCode могут быть доступны только внутри клиента OpenCode. Если API вернёт 403, используйте модели Go/Console с балансом.",
+                            tr("Free-модели OpenCode могут быть доступны только внутри клиента OpenCode. Если API вернёт 403, используйте модели Go/Console с балансом."),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -596,9 +589,9 @@ private fun ProviderEditorDialog(
                         Column(Modifier.padding(10.dp)) {
                             Text(
                                 if (fetched != null) {
-                                    "Найдено ${visibleModels.size} моделей · ${visibleModels.count { it.free }} бесплатных"
+                                    tr("Найдено ${visibleModels.size} моделей · ${visibleModels.count { it.free }} бесплатных")
                                 } else {
-                                    "Сейчас сохранено ${visibleModels.size} моделей"
+                                    tr("Сейчас сохранено ${visibleModels.size} моделей")
                                 },
                                 style = MaterialTheme.typography.labelLarge
                             )
@@ -628,7 +621,7 @@ private fun ProviderEditorDialog(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
                         Spacer(Modifier.width(8.dp))
-                        Text("Загружаю модели…", style = MaterialTheme.typography.bodySmall)
+                        Text(tr("Загружаю модели…"), style = MaterialTheme.typography.bodySmall)
                     }
                 }
 
@@ -656,15 +649,15 @@ private fun ProviderEditorDialog(
                 ) {
                     Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Загрузить модели")
+                    Text(tr("Загрузить модели"))
                 }
             }
         },
         confirmButton = {
-            Button(onClick = { save() }, enabled = !loading) { Text("Сохранить") }
+            Button(onClick = { save() }, enabled = !loading) { Text(tr("Сохранить")) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Отмена") }
+            TextButton(onClick = onDismiss) { Text(tr("Отмена")) }
         }
     )
 }
@@ -690,7 +683,7 @@ private fun EndpointInfo(preset: ProviderPreset) {
                 overflow = TextOverflow.Ellipsis
             )
             Text(
-                "Модели: ${preset.modelsUrl}",
+                tr("Модели: ${preset.modelsUrl}", "Models: ${preset.modelsUrl}"),
                 style = MaterialTheme.typography.labelSmall,
                 fontFamily = FontFamily.Monospace,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -1,6 +1,7 @@
 package dev.phoneagent
 
 import android.app.Application
+import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -10,8 +11,12 @@ import androidx.lifecycle.viewModelScope
 import dev.phoneagent.agent.AgentEngine
 import dev.phoneagent.agent.AgentEvent
 import dev.phoneagent.data.ApiMessage
+import dev.phoneagent.data.AgentSkill
 import dev.phoneagent.data.AppSettings
+import dev.phoneagent.data.AppLocale
 import dev.phoneagent.data.ChatEntry
+import dev.phoneagent.data.ChatAttachment
+import dev.phoneagent.data.ChatAttachments
 import dev.phoneagent.data.ChatSession
 import dev.phoneagent.data.ChatStore
 import dev.phoneagent.data.DEFAULT_CHAT_TITLE
@@ -20,6 +25,7 @@ import dev.phoneagent.data.McpToolConfig
 import dev.phoneagent.data.ModelInfo
 import dev.phoneagent.data.ProviderConfig
 import dev.phoneagent.data.ProviderType
+import dev.phoneagent.data.ResponseLanguage
 import dev.phoneagent.data.SettingsStore
 import dev.phoneagent.data.SshServer
 import dev.phoneagent.net.McpClient
@@ -34,6 +40,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.UUID
+import java.io.File
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -59,7 +66,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     var currentSessionId by mutableStateOf<String?>(null)
         private set
 
+    var draftResetToken by mutableStateOf(0)
+        private set
+
     val chat = mutableStateListOf<ChatEntry>()
+    val pendingAttachments = mutableStateListOf<ChatAttachment>()
+    var attachmentError by mutableStateOf<String?>(null)
+        private set
 
     var isRunning by mutableStateOf(false)
         private set
@@ -69,6 +82,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private var apiHistory = mutableListOf<ApiMessage>()
     private var job: Job? = null
+    private var activeHistory: MutableList<ApiMessage>? = null
+    private var runId = 0L
     private var sessionId = UUID.randomUUID().toString()
 
     val activeProvider: ProviderConfig?
@@ -91,19 +106,58 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun importAttachment(uri: Uri) {
+        if (pendingAttachments.size >= 4) {
+            attachmentError = localized("Не более четырёх файлов в сообщении",
+                "You can attach up to four files")
+            return
+        }
+        val targetSession = currentSessionId
+        val targetDraftToken = draftResetToken
+        viewModelScope.launch {
+            runCatching { withContext(Dispatchers.IO) {
+                ChatAttachments.import(getApplication(), uri)
+            } }.onSuccess {
+                if (targetSession == currentSessionId && targetDraftToken == draftResetToken) {
+                    pendingAttachments.add(it)
+                    attachmentError = null
+                } else {
+                    File(it.path).delete()
+                }
+            }.onFailure {
+                attachmentError = when (it.message) {
+                    "Файл слишком большой" -> localized("Файл слишком большой", "File is too large")
+                    "Не удалось открыть файл" -> localized("Не удалось открыть файл", "Could not open file")
+                    else -> it.message ?: localized("Не удалось прикрепить файл", "Could not attach file")
+                }
+            }
+        }
+    }
+
+    fun removeAttachment(path: String) {
+        if (pendingAttachments.removeAll { it.path == path }) {
+            viewModelScope.launch(Dispatchers.IO) { File(path).delete() }
+        }
+        attachmentError = null
+    }
+
     fun send(text: String) {
         val trimmed = text.trim()
-        if (trimmed.isEmpty() || isRunning) return
+        val attachments = pendingAttachments.toList()
+        if ((trimmed.isEmpty() && attachments.isEmpty()) || isRunning) return
 
         if (currentSessionId == null) createSessionInternal()
 
         val provider = activeProvider
         val model = activeModel
         val problem = when {
-            provider == null -> "Сначала добавь провайдера и модель на вкладке «Модели»."
-            model == null -> "У выбранного провайдера нет моделей. Обнови список моделей."
+            provider == null -> localized("Сначала добавь провайдера и модель на вкладке «Модели».",
+                "Add a provider and model in Models first.")
+            model == null -> localized("У выбранного провайдера нет моделей. Обнови список моделей.",
+                "The selected provider has no models. Refresh its model list.")
             provider.type != ProviderType.CUSTOM && provider.apiKey.isBlank() ->
-                "Укажи API-ключ для провайдера «${provider.name}»."
+                localized("Укажи API-ключ для провайдера «${provider.name}».",
+                    "Enter an API key for ${provider.name}.")
 
             else -> null
         }
@@ -116,27 +170,33 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val boundSessionId = currentSessionId
         val current = currentSession
         val autoTitle = if (current == null || current.title.isBlank() || current.title == DEFAULT_CHAT_TITLE) {
-            makeChatTitle(trimmed)
+            makeChatTitle(trimmed.ifBlank { attachments.first().name })
         } else {
             null
         }
 
-        chat.add(ChatEntry.User(trimmed))
+        finishPendingTools()
+        chat.add(ChatEntry.User(trimmed, attachments))
+        pendingAttachments.clear()
         persistCurrent(titleOverride = autoTitle)
         isRunning = true
+        val token = ++runId
+        val historyForRun = apiHistory.toMutableList()
+        activeHistory = historyForRun
 
         job = viewModelScope.launch {
             try {
                 AgentEngine(getApplication(), store).send(
                     userText = trimmed,
-                    history = apiHistory,
+                    history = historyForRun,
                     settings = settings,
                     provider = provider!!,
                     model = model!!,
-                    sessionId = sessionId
+                    sessionId = sessionId,
+                    attachments = attachments
                 ) { event ->
                     withContext(NonCancellable + Dispatchers.Main) {
-                        if (currentSessionId != boundSessionId) return@withContext
+                        if (currentSessionId != boundSessionId || runId != token) return@withContext
                         when (event) {
                             is AgentEvent.AssistantText ->
                                 chat.add(ChatEntry.Assistant(event.text))
@@ -152,29 +212,40 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                                     val currentTool = chat[index] as ChatEntry.Tool
                                     chat[index] = currentTool.copy(result = event.result)
                                 }
+                                generatedFile(event.name, event.result)?.let { chat.add(it) }
                             }
                         }
+                        apiHistory = historyForRun.toMutableList()
                         persistCurrent()
                     }
                 }
+                if (currentSessionId == boundSessionId && runId == token) {
+                    apiHistory = historyForRun
+                    persistCurrent()
+                }
             } catch (_: CancellationException) {
                 withContext(NonCancellable + Dispatchers.Main) {
-                    if (currentSessionId == boundSessionId) {
-                        chat.add(ChatEntry.Error("Остановлено пользователем."))
+                    if (currentSessionId == boundSessionId && runId == token) {
+                        apiHistory = historyForRun
+                        finishPendingTools()
                         persistCurrent()
                     }
                 }
             } catch (t: Throwable) {
                 withContext(NonCancellable + Dispatchers.Main) {
-                    if (currentSessionId == boundSessionId) {
+                    if (currentSessionId == boundSessionId && runId == token) {
+                        apiHistory = historyForRun
+                        finishPendingTools()
                         chat.add(ChatEntry.Error(t.message ?: t.javaClass.simpleName))
                         persistCurrent()
                     }
                 }
             } finally {
                 withContext(NonCancellable + Dispatchers.Main) {
-                    if (currentSessionId == boundSessionId) {
+                    if (currentSessionId == boundSessionId && runId == token) {
                         isRunning = false
+                        job = null
+                        activeHistory = null
                     }
                 }
             }
@@ -184,9 +255,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun stop() {
         job?.cancel()
         job = null
+        apiHistory = activeHistory?.toMutableList() ?: apiHistory
+        activeHistory = null
+        runId++
+        isRunning = false
+        finishPendingTools()
+        persistCurrent()
     }
 
     fun clearChat() {
+        stop()
+        discardPendingAttachments()
+        draftResetToken++
         chat.clear()
         apiHistory = mutableListOf()
         sessionId = UUID.randomUUID().toString()
@@ -194,7 +274,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun newChat() {
-        if (currentSessionId != null && chat.isEmpty() && apiHistory.isEmpty()) return
+        draftResetToken++
+        if (currentSessionId != null && chat.isEmpty() && apiHistory.isEmpty()) {
+            discardPendingAttachments()
+            attachmentError = null
+            return
+        }
         stopForSwitch()
         persistCurrent()
         createSessionInternal()
@@ -202,10 +287,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun reloadSessionsFromDisk() {
         val loaded = chatStore.loadAll()
-        sessions = loaded
+        val active = currentSession
+        sessions = if (active != null && loaded.none { it.id == active.id }) {
+            (loaded + active).sortedByDescending { it.updatedAt }
+        } else {
+            loaded
+        }
         val current = currentSessionId
-        if (current == null || loaded.none { it.id == current }) {
-            val initial = loaded.firstOrNull { !it.archived }
+        if (current == null || sessions.none { it.id == current }) {
+            val initial = sessions.firstOrNull { !it.archived }
             if (initial != null) {
                 loadSession(initial)
                 sessionId = UUID.randomUUID().toString()
@@ -290,6 +380,34 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 historyLimit = historyLimit.coerceIn(10, 200)
             )
         )
+    }
+
+    fun setResponseLanguage(language: ResponseLanguage) {
+        updateSettings(settings.copy(responseLanguage = language))
+    }
+
+    fun upsertSkill(skill: AgentSkill) {
+        val prepared = skill.copy(
+            id = skill.id.ifBlank { UUID.randomUUID().toString() },
+            name = skill.name.trim().take(60),
+            description = skill.description.trim().take(160),
+            instructions = skill.instructions.trim().take(4000)
+        )
+        if (prepared.name.isBlank() || prepared.instructions.isBlank()) return
+        val list = settings.skills.toMutableList()
+        val index = list.indexOfFirst { it.id == prepared.id }
+        if (index >= 0) list[index] = prepared else if (list.size < 30) list.add(prepared)
+        updateSettings(settings.copy(skills = list))
+    }
+
+    fun setSkillEnabled(id: String, enabled: Boolean) {
+        updateSettings(settings.copy(skills = settings.skills.map {
+            if (it.id == id) it.copy(enabled = enabled) else it
+        }))
+    }
+
+    fun deleteSkill(id: String) {
+        updateSettings(settings.copy(skills = settings.skills.filterNot { it.id == id }))
     }
 
     fun selectModel(providerId: String, modelId: String) {
@@ -485,9 +603,38 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun stopForSwitch() {
-        job?.cancel()
-        job = null
-        isRunning = false
+        stop()
+        discardPendingAttachments()
+        attachmentError = null
+    }
+
+    private fun discardPendingAttachments() {
+        val paths = pendingAttachments.map { it.path }
+        pendingAttachments.clear()
+        viewModelScope.launch(Dispatchers.IO) { paths.forEach { File(it).delete() } }
+    }
+
+    private fun finishPendingTools() {
+        chat.indices.forEach { index ->
+            val entry = chat[index]
+            if (entry is ChatEntry.Tool && entry.result == null) {
+                chat[index] = entry.copy(result = "Прервано")
+            }
+        }
+    }
+
+    private fun generatedFile(tool: String, result: String): ChatEntry.File? {
+        if (tool !in setOf("phone_write_file", "sftp_download", "screen_screenshot")) return null
+        val path = result.lineSequence().firstOrNull {
+            it.startsWith("Файл сохранён: ") || it.startsWith("Файл скачан: ") ||
+                it.startsWith("Скриншот сохранён: ")
+        }?.substringAfter(": ") ?: return null
+        val file = runCatching { File(path).canonicalFile }.getOrNull() ?: return null
+        val generated = File(getApplication<Application>().filesDir, "generated").canonicalFile
+        val screenshots = File(getApplication<Application>().cacheDir, "screenshots").canonicalFile
+        if ((!file.path.startsWith(generated.path + File.separator) &&
+                !file.path.startsWith(screenshots.path + File.separator)) || !file.isFile) return null
+        return ChatEntry.File(file.name, file.absolutePath)
     }
 
     private fun makeChatTitle(text: String): String {
@@ -500,4 +647,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         settings = newSettings.normalized()
         store.saveSettings(settings)
     }
+
+    private fun localized(ru: String, en: String): String =
+        if (AppLocale.languageTag(getApplication()) == "en") en else ru
 }

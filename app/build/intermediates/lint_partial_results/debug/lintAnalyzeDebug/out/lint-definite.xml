@@ -29,10 +29,10 @@
             file="${:app*projectDir}/build.gradle.kts"
             line="51"
             column="20"
-            startOffset="1043"
+            startOffset="1044"
             endLine="51"
             endColumn="51"
-            endOffset="1074"/>
+            endOffset="1075"/>
     </incident>
 
     <incident
@@ -49,10 +49,10 @@
             file="${:app*projectDir}/build.gradle.kts"
             line="52"
             column="20"
-            startOffset="1095"
+            startOffset="1096"
             endLine="52"
             endColumn="68"
-            endOffset="1143"/>
+            endOffset="1144"/>
     </incident>
 
     <incident
@@ -69,10 +69,10 @@
             file="${:app*projectDir}/build.gradle.kts"
             line="53"
             column="20"
-            startOffset="1164"
+            startOffset="1165"
             endLine="53"
             endColumn="74"
-            endOffset="1218"/>
+            endOffset="1219"/>
     </incident>
 
     <incident
@@ -89,10 +89,10 @@
             file="${:app*projectDir}/build.gradle.kts"
             line="54"
             column="20"
-            startOffset="1239"
+            startOffset="1240"
             endLine="54"
             endColumn="63"
-            endOffset="1282"/>
+            endOffset="1283"/>
     </incident>
 
     <incident
@@ -109,10 +109,10 @@
             file="${:app*projectDir}/build.gradle.kts"
             line="56"
             column="20"
-            startOffset="1304"
+            startOffset="1305"
             endLine="56"
             endColumn="71"
-            endOffset="1355"/>
+            endOffset="1356"/>
     </incident>
 
     <incident
@@ -122,12 +122,12 @@
         <fix-data conditional="true"/>
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
-            line="147"
+            line="152"
             column="13"
-            startOffset="5121"
-            endLine="147"
+            startOffset="5327"
+            endLine="152"
             endColumn="59"
-            endOffset="5167"/>
+            endOffset="5373"/>
     </incident>
 
     <incident
@@ -137,6 +137,100 @@
         <fix-data file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/mipmap-anydpi-v26" folderName="mipmap-anydpi" requiresApi="26"/>
         <location
             file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/mipmap-anydpi-v26"/>
+    </incident>
+
+    <incident
+        id="AutoboxingStateCreation"
+        severity="informational"
+        message="Prefer `mutableIntStateOf` instead of `mutableStateOf`">
+        <fix-replace
+            description="Replace with mutableIntStateOf"
+            replacement="androidx.compose.runtime.mutableIntStateOf"
+            shortenNames="true"
+            priority="0">
+            <range
+                file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/MainViewModel.kt"
+                startOffset="2400"
+                endOffset="2414"/>
+        </fix-replace>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/MainViewModel.kt"
+            line="69"
+            column="28"
+            startOffset="2400"
+            endLine="69"
+            endColumn="42"
+            endOffset="2414"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?">
+        <fix-composite
+            description="Replace with the edit extension function"
+            family="Replace with the edit extension function"
+            robot="true"
+            independent="true">
+            <fix-replace
+                description="Replace with edit"
+                robot="true"
+                independent="true"
+                oldString="edit"
+                replacement="edit"
+                reformat="value"
+                imports="androidx.core.content.edit"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/AppLocale.kt"
+                    startOffset="734"
+                    endOffset="738"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with ) {"
+                robot="true"
+                independent="true"
+                oldString=")"
+                replacement=") {"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/AppLocale.kt"
+                    startOffset="739"
+                    endOffset="740"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with }"
+                robot="true"
+                independent="true"
+                oldString=".apply()"
+                replacement="}"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/AppLocale.kt"
+                    startOffset="770"
+                    endOffset="778"/>
+            </fix-replace>
+            <fix-replace
+                description="Delete &quot;.&quot;"
+                robot="true"
+                independent="true"
+                oldString="."
+                replacement=""
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/AppLocale.kt"
+                    startOffset="740"
+                    endOffset="741"/>
+            </fix-replace>
+        </fix-composite>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/AppLocale.kt"
+            line="21"
+            column="9"
+            startOffset="663"
+            endLine="22"
+            endColumn="20"
+            endOffset="740"/>
     </incident>
 
     <incident
@@ -155,17 +249,17 @@
             priority="0">
             <range
                 file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
-                startOffset="5700"
-                endOffset="5727"/>
+                startOffset="5910"
+                endOffset="5937"/>
         </fix-replace>
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
-            line="161"
+            line="166"
             column="34"
-            startOffset="5700"
-            endLine="161"
+            startOffset="5910"
+            endLine="166"
             endColumn="61"
-            endOffset="5727"/>
+            endOffset="5937"/>
     </incident>
 
     <incident
@@ -184,17 +278,17 @@
             priority="0">
             <range
                 file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
-                startOffset="5780"
-                endOffset="5807"/>
+                startOffset="5990"
+                endOffset="6017"/>
         </fix-replace>
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
-            line="162"
+            line="167"
             column="36"
-            startOffset="5780"
-            endLine="162"
+            startOffset="5990"
+            endLine="167"
             endColumn="63"
-            endOffset="5807"/>
+            endOffset="6017"/>
     </incident>
 
     <incident
@@ -213,17 +307,17 @@
             priority="0">
             <range
                 file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
-                startOffset="5813"
-                endOffset="5840"/>
+                startOffset="6023"
+                endOffset="6050"/>
         </fix-replace>
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
-            line="162"
+            line="167"
             column="69"
-            startOffset="5813"
-            endLine="162"
+            startOffset="6023"
+            endLine="167"
             endColumn="96"
-            endOffset="5840"/>
+            endOffset="6050"/>
     </incident>
 
     <incident
@@ -242,17 +336,17 @@
             priority="0">
             <range
                 file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
-                startOffset="5883"
-                endOffset="5910"/>
+                startOffset="6093"
+                endOffset="6120"/>
         </fix-replace>
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
-            line="163"
+            line="168"
             column="43"
-            startOffset="5883"
-            endLine="163"
+            startOffset="6093"
+            endLine="168"
             endColumn="70"
-            endOffset="5910"/>
+            endOffset="6120"/>
     </incident>
 
     <incident
@@ -271,17 +365,17 @@
             priority="0">
             <range
                 file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
-                startOffset="5916"
-                endOffset="5943"/>
+                startOffset="6126"
+                endOffset="6153"/>
         </fix-replace>
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
-            line="163"
+            line="168"
             column="76"
-            startOffset="5916"
-            endLine="163"
+            startOffset="6126"
+            endLine="168"
             endColumn="103"
-            endOffset="5943"/>
+            endOffset="6153"/>
     </incident>
 
     <incident
@@ -300,17 +394,17 @@
             priority="0">
             <range
                 file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
-                startOffset="5977"
-                endOffset="6004"/>
+                startOffset="6187"
+                endOffset="6214"/>
         </fix-replace>
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
-            line="164"
+            line="169"
             column="34"
-            startOffset="5977"
-            endLine="164"
+            startOffset="6187"
+            endLine="169"
             endColumn="61"
-            endOffset="6004"/>
+            endOffset="6214"/>
     </incident>
 
     <incident
@@ -329,17 +423,17 @@
             priority="0">
             <range
                 file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
-                startOffset="6010"
-                endOffset="6037"/>
+                startOffset="6220"
+                endOffset="6247"/>
         </fix-replace>
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
-            line="164"
+            line="169"
             column="67"
-            startOffset="6010"
-            endLine="164"
+            startOffset="6220"
+            endLine="169"
             endColumn="94"
-            endOffset="6037"/>
+            endOffset="6247"/>
     </incident>
 
     <incident
@@ -358,17 +452,17 @@
             priority="0">
             <range
                 file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
-                startOffset="6079"
-                endOffset="6106"/>
+                startOffset="6289"
+                endOffset="6316"/>
         </fix-replace>
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
-            line="165"
+            line="170"
             column="42"
-            startOffset="6079"
-            endLine="165"
+            startOffset="6289"
+            endLine="170"
             endColumn="69"
-            endOffset="6106"/>
+            endOffset="6316"/>
     </incident>
 
     <incident
@@ -387,17 +481,17 @@
             priority="0">
             <range
                 file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
-                startOffset="6112"
-                endOffset="6139"/>
+                startOffset="6322"
+                endOffset="6349"/>
         </fix-replace>
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
-            line="165"
+            line="170"
             column="75"
-            startOffset="6112"
-            endLine="165"
+            startOffset="6322"
+            endLine="170"
             endColumn="102"
-            endOffset="6139"/>
+            endOffset="6349"/>
     </incident>
 
     <incident
@@ -416,17 +510,17 @@
             priority="0">
             <range
                 file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
-                startOffset="6173"
-                endOffset="6200"/>
+                startOffset="6383"
+                endOffset="6410"/>
         </fix-replace>
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
-            line="166"
+            line="171"
             column="34"
-            startOffset="6173"
-            endLine="166"
+            startOffset="6383"
+            endLine="171"
             endColumn="61"
-            endOffset="6200"/>
+            endOffset="6410"/>
     </incident>
 
     <incident
@@ -445,17 +539,17 @@
             priority="0">
             <range
                 file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
-                startOffset="6206"
-                endOffset="6233"/>
+                startOffset="6416"
+                endOffset="6443"/>
         </fix-replace>
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
-            line="166"
+            line="171"
             column="67"
-            startOffset="6206"
-            endLine="166"
+            startOffset="6416"
+            endLine="171"
             endColumn="94"
-            endOffset="6233"/>
+            endOffset="6443"/>
     </incident>
 
     <incident
@@ -589,8 +683,8 @@
                 priority="0">
                 <range
                     file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/SettingsStore.kt"
-                    startOffset="2902"
-                    endOffset="2906"/>
+                    startOffset="3312"
+                    endOffset="3316"/>
             </fix-replace>
             <fix-replace
                 description="Replace with ) {"
@@ -601,8 +695,8 @@
                 priority="0">
                 <range
                     file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/SettingsStore.kt"
-                    startOffset="2907"
-                    endOffset="2908"/>
+                    startOffset="3317"
+                    endOffset="3318"/>
             </fix-replace>
             <fix-replace
                 description="Replace with }"
@@ -613,8 +707,8 @@
                 priority="0">
                 <range
                     file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/SettingsStore.kt"
-                    startOffset="3657"
-                    endOffset="3665"/>
+                    startOffset="4215"
+                    endOffset="4223"/>
             </fix-replace>
             <fix-replace
                 description="Delete &quot;.&quot;"
@@ -625,8 +719,8 @@
                 priority="0">
                 <range
                     file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/SettingsStore.kt"
-                    startOffset="2921"
-                    endOffset="2922"/>
+                    startOffset="3331"
+                    endOffset="3332"/>
             </fix-replace>
             <fix-replace
                 description="Replace with     "
@@ -637,8 +731,8 @@
                 priority="0">
                 <range
                     file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/SettingsStore.kt"
-                    startOffset="2909"
-                    endOffset="2909"/>
+                    startOffset="3319"
+                    endOffset="3319"/>
             </fix-replace>
             <fix-replace
                 description="Replace with     "
@@ -649,8 +743,8 @@
                 priority="0">
                 <range
                     file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/SettingsStore.kt"
-                    startOffset="2986"
-                    endOffset="2986"/>
+                    startOffset="3396"
+                    endOffset="3396"/>
             </fix-replace>
             <fix-replace
                 description="Replace with     "
@@ -661,8 +755,8 @@
                 priority="0">
                 <range
                     file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/SettingsStore.kt"
-                    startOffset="3063"
-                    endOffset="3063"/>
+                    startOffset="3473"
+                    endOffset="3473"/>
             </fix-replace>
             <fix-replace
                 description="Replace with     "
@@ -673,80 +767,8 @@
                 priority="0">
                 <range
                     file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/SettingsStore.kt"
-                    startOffset="3134"
-                    endOffset="3134"/>
-            </fix-replace>
-            <fix-replace
-                description="Replace with     "
-                robot="true"
-                independent="true"
-                oldString=""
-                replacement="    "
-                priority="0">
-                <range
-                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/SettingsStore.kt"
-                    startOffset="3201"
-                    endOffset="3201"/>
-            </fix-replace>
-            <fix-replace
-                description="Replace with     "
-                robot="true"
-                independent="true"
-                oldString=""
-                replacement="    "
-                priority="0">
-                <range
-                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/SettingsStore.kt"
-                    startOffset="3275"
-                    endOffset="3275"/>
-            </fix-replace>
-            <fix-replace
-                description="Replace with     "
-                robot="true"
-                independent="true"
-                oldString=""
-                replacement="    "
-                priority="0">
-                <range
-                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/SettingsStore.kt"
-                    startOffset="3364"
-                    endOffset="3364"/>
-            </fix-replace>
-            <fix-replace
-                description="Replace with     "
-                robot="true"
-                independent="true"
-                oldString=""
-                replacement="    "
-                priority="0">
-                <range
-                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/SettingsStore.kt"
-                    startOffset="3456"
-                    endOffset="3456"/>
-            </fix-replace>
-            <fix-replace
-                description="Replace with     "
-                robot="true"
-                independent="true"
-                oldString=""
-                replacement="    "
-                priority="0">
-                <range
-                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/SettingsStore.kt"
-                    startOffset="3538"
-                    endOffset="3538"/>
-            </fix-replace>
-            <fix-replace
-                description="Replace with     "
-                robot="true"
-                independent="true"
-                oldString=""
-                replacement="    "
-                priority="0">
-                <range
-                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/SettingsStore.kt"
-                    startOffset="3575"
-                    endOffset="3575"/>
+                    startOffset="3544"
+                    endOffset="3544"/>
             </fix-replace>
             <fix-replace
                 description="Replace with     "
@@ -760,15 +782,111 @@
                     startOffset="3611"
                     endOffset="3611"/>
             </fix-replace>
+            <fix-replace
+                description="Replace with     "
+                robot="true"
+                independent="true"
+                oldString=""
+                replacement="    "
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/SettingsStore.kt"
+                    startOffset="3685"
+                    endOffset="3685"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with     "
+                robot="true"
+                independent="true"
+                oldString=""
+                replacement="    "
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/SettingsStore.kt"
+                    startOffset="3774"
+                    endOffset="3774"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with     "
+                robot="true"
+                independent="true"
+                oldString=""
+                replacement="    "
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/SettingsStore.kt"
+                    startOffset="3866"
+                    endOffset="3866"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with     "
+                robot="true"
+                independent="true"
+                oldString=""
+                replacement="    "
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/SettingsStore.kt"
+                    startOffset="3948"
+                    endOffset="3948"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with     "
+                robot="true"
+                independent="true"
+                oldString=""
+                replacement="    "
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/SettingsStore.kt"
+                    startOffset="4028"
+                    endOffset="4028"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with     "
+                robot="true"
+                independent="true"
+                oldString=""
+                replacement="    "
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/SettingsStore.kt"
+                    startOffset="4096"
+                    endOffset="4096"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with     "
+                robot="true"
+                independent="true"
+                oldString=""
+                replacement="    "
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/SettingsStore.kt"
+                    startOffset="4133"
+                    endOffset="4133"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with     "
+                robot="true"
+                independent="true"
+                oldString=""
+                replacement="    "
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/SettingsStore.kt"
+                    startOffset="4169"
+                    endOffset="4169"/>
+            </fix-replace>
         </fix-composite>
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/SettingsStore.kt"
-            line="69"
+            line="76"
             column="9"
-            startOffset="2896"
-            endLine="69"
+            startOffset="3306"
+            endLine="76"
             endColumn="21"
-            endOffset="2908"/>
+            endOffset="3318"/>
     </incident>
 
     <incident
@@ -791,8 +909,8 @@
                 priority="0">
                 <range
                     file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/SettingsStore.kt"
-                    startOffset="7834"
-                    endOffset="7838"/>
+                    startOffset="10197"
+                    endOffset="10201"/>
             </fix-replace>
             <fix-replace
                 description="Replace with ) {"
@@ -803,8 +921,8 @@
                 priority="0">
                 <range
                     file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/SettingsStore.kt"
-                    startOffset="7839"
-                    endOffset="7840"/>
+                    startOffset="10202"
+                    endOffset="10203"/>
             </fix-replace>
             <fix-replace
                 description="Replace with }"
@@ -815,8 +933,8 @@
                 priority="0">
                 <range
                     file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/SettingsStore.kt"
-                    startOffset="7885"
-                    endOffset="7893"/>
+                    startOffset="10248"
+                    endOffset="10256"/>
             </fix-replace>
             <fix-replace
                 description="Delete &quot;.&quot;"
@@ -827,18 +945,18 @@
                 priority="0">
                 <range
                     file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/SettingsStore.kt"
-                    startOffset="7840"
-                    endOffset="7841"/>
+                    startOffset="10203"
+                    endOffset="10204"/>
             </fix-replace>
         </fix-composite>
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/SettingsStore.kt"
-            line="177"
+            line="227"
             column="9"
-            startOffset="7828"
-            endLine="177"
+            startOffset="10191"
+            endLine="227"
             endColumn="21"
-            endOffset="7840"/>
+            endOffset="10203"/>
     </incident>
 
     <incident
@@ -861,8 +979,8 @@
                 priority="0">
                 <range
                     file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/SettingsStore.kt"
-                    startOffset="8556"
-                    endOffset="8560"/>
+                    startOffset="10919"
+                    endOffset="10923"/>
             </fix-replace>
             <fix-replace
                 description="Replace with ) {"
@@ -873,8 +991,8 @@
                 priority="0">
                 <range
                     file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/SettingsStore.kt"
-                    startOffset="8561"
-                    endOffset="8562"/>
+                    startOffset="10924"
+                    endOffset="10925"/>
             </fix-replace>
             <fix-replace
                 description="Replace with }"
@@ -885,8 +1003,8 @@
                 priority="0">
                 <range
                     file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/SettingsStore.kt"
-                    startOffset="8603"
-                    endOffset="8611"/>
+                    startOffset="10966"
+                    endOffset="10974"/>
             </fix-replace>
             <fix-replace
                 description="Delete &quot;.&quot;"
@@ -897,18 +1015,18 @@
                 priority="0">
                 <range
                     file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/SettingsStore.kt"
-                    startOffset="8562"
-                    endOffset="8563"/>
+                    startOffset="10925"
+                    endOffset="10926"/>
             </fix-replace>
         </fix-composite>
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/data/SettingsStore.kt"
-            line="197"
+            line="247"
             column="9"
-            startOffset="8550"
-            endLine="197"
+            startOffset="10913"
+            endLine="247"
             endColumn="21"
-            endOffset="8562"/>
+            endOffset="10925"/>
     </incident>
 
     <incident
@@ -946,12 +1064,12 @@
         message="Custom view ``TextView`` has `setOnTouchListener` called on it but does not override `performClick`">
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
-            line="337"
+            line="342"
             column="9"
-            startOffset="12269"
-            endLine="337"
+            startOffset="12527"
+            endLine="342"
             endColumn="54"
-            endOffset="12314"/>
+            endOffset="12572"/>
     </incident>
 
     <incident
@@ -960,12 +1078,12 @@
         message="String literal in `setText` can not be translated. Use Android resources instead.">
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
-            line="190"
+            line="195"
             column="21"
-            startOffset="7055"
-            endLine="190"
+            startOffset="7265"
+            endLine="195"
             endColumn="23"
-            endOffset="7057"/>
+            endOffset="7267"/>
     </incident>
 
     <incident
@@ -974,40 +1092,12 @@
         message="String literal in `setText` can not be translated. Use Android resources instead.">
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
-            line="203"
+            line="331"
             column="21"
-            startOffset="7540"
-            endLine="203"
-            endColumn="33"
-            endOffset="7552"/>
-    </incident>
-
-    <incident
-        id="SetTextI18n"
-        severity="warning"
-        message="String literal in `setText` can not be translated. Use Android resources instead.">
-        <location
-            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
-            line="209"
-            column="21"
-            startOffset="7741"
-            endLine="209"
-            endColumn="41"
-            endOffset="7761"/>
-    </incident>
-
-    <incident
-        id="SetTextI18n"
-        severity="warning"
-        message="String literal in `setText` can not be translated. Use Android resources instead.">
-        <location
-            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/phoneagent/overlay/OverlayAssistantService.kt"
-            line="326"
-            column="21"
-            startOffset="11879"
-            endLine="326"
+            startOffset="12133"
+            endLine="331"
             endColumn="23"
-            endOffset="11881"/>
+            endOffset="12135"/>
     </incident>
 
 </incidents>

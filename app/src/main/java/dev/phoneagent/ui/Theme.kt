@@ -87,14 +87,14 @@ private val DarkColors = darkColorScheme(
 
 private val AppTypography = Typography(
     headlineMedium = TextStyle(
-        fontSize = 28.sp,
-        lineHeight = 34.sp,
+        fontSize = 26.sp,
+        lineHeight = 32.sp,
         fontWeight = FontWeight.Bold,
         letterSpacing = (-0.6).sp
     ),
     titleLarge = TextStyle(
-        fontSize = 22.sp,
-        lineHeight = 28.sp,
+        fontSize = 20.sp,
+        lineHeight = 26.sp,
         fontWeight = FontWeight.SemiBold,
         letterSpacing = (-0.2).sp
     ),

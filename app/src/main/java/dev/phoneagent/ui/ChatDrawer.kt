@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -84,7 +85,8 @@ fun ChatDrawer(
     val groups = groupSessions(active)
 
     ModalDrawerSheet(
-        drawerContainerColor = MaterialTheme.colorScheme.surface
+        drawerContainerColor = MaterialTheme.colorScheme.surface,
+        modifier = Modifier.widthIn(max = 310.dp)
     ) {
         Column(
             Modifier
@@ -105,7 +107,7 @@ fun ChatDrawer(
             ) {
                 Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(19.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("Новый чат", fontWeight = FontWeight.SemiBold)
+                Text(tr("Новый чат"), fontWeight = FontWeight.SemiBold)
             }
 
             Spacer(Modifier.size(12.dp))
@@ -118,7 +120,7 @@ fun ChatDrawer(
                 if (active.isEmpty()) {
                     item(key = "empty_active") {
                         Text(
-                            "Пока нет активных чатов",
+                            tr("Пока нет активных чатов"),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 22.dp, vertical = 16.dp)
@@ -168,13 +170,8 @@ fun ChatDrawer(
                 }
             }
 
-            CurrentModelCard(
-                vm = vm,
-                onClick = onOpenModelPicker
-            )
-
             Text(
-                "Долгое нажатие — переименовать, архивировать или удалить",
+                tr("Долгое нажатие — переименовать, архивировать или удалить"),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 2.dp, bottom = 8.dp)
@@ -187,32 +184,32 @@ fun ChatDrawer(
             onDismissRequest = { actionSession = null },
             title = {
                 Text(
-                    session.title.ifBlank { "Чат" },
+                    session.title.ifBlank { tr("Чат") },
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    DrawerAction("Переименовать", Icons.Default.Edit) {
+                    DrawerAction(tr("Переименовать"), Icons.Default.Edit) {
                         actionSession = null
                         renameSession = session
                     }
                     DrawerAction(
-                        if (session.archived) "Вернуть из архива" else "Архивировать",
+                        if (session.archived) tr("Вернуть из архива") else tr("Архивировать"),
                         if (session.archived) Icons.Default.Unarchive else Icons.Default.Archive
                     ) {
                         actionSession = null
                         vm.toggleArchive(session.id)
                     }
-                    DrawerAction("Удалить", Icons.Default.Delete, destructive = true) {
+                    DrawerAction(tr("Удалить"), Icons.Default.Delete, destructive = true) {
                         actionSession = null
                         deleteSession = session
                     }
                 }
             },
             confirmButton = {
-                TextButton(onClick = { actionSession = null }) { Text("Закрыть") }
+                TextButton(onClick = { actionSession = null }) { Text(tr("Закрыть")) }
             }
         )
     }
@@ -231,16 +228,19 @@ fun ChatDrawer(
     deleteSession?.let { session ->
         AlertDialog(
             onDismissRequest = { deleteSession = null },
-            title = { Text("Удалить чат?") },
-            text = { Text("«${session.title.ifBlank { "Чат" }}» будет удалён без возможности восстановления.") },
+            title = { Text(tr("Удалить чат?")) },
+            text = { Text(tr(
+                "«${session.title.ifBlank { "Чат" }}» будет удалён без возможности восстановления.",
+                "${session.title.ifBlank { "Chat" }} will be deleted permanently."
+            )) },
             confirmButton = {
                 TextButton(onClick = {
                     vm.deleteChat(session.id)
                     deleteSession = null
-                }) { Text("Удалить") }
+                }) { Text(tr("Удалить")) }
             },
             dismissButton = {
-                TextButton(onClick = { deleteSession = null }) { Text("Отмена") }
+                TextButton(onClick = { deleteSession = null }) { Text(tr("Отмена")) }
             }
         )
     }
@@ -270,12 +270,12 @@ private fun DrawerHeader(onClose: () -> Unit) {
         Spacer(Modifier.width(11.dp))
         Column(Modifier.weight(1f)) {
             Text(
-                "AI Server Agent",
+                tr("История чатов", "Chat history"),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold
             )
             Text(
-                "Диалоги с агентом",
+                tr("Выберите диалог", "Choose a conversation"),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -283,7 +283,7 @@ private fun DrawerHeader(onClose: () -> Unit) {
         IconButton(onClick = onClose) {
             Icon(
                 Icons.Default.Close,
-                contentDescription = "Закрыть меню",
+                contentDescription = tr("Закрыть меню"),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
@@ -350,7 +350,7 @@ private fun ChatRow(
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        session.title.ifBlank { "Чат" },
+                        tr(session.title.ifBlank { tr("Чат") }),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
                         maxLines = 1,
@@ -379,7 +379,7 @@ private fun ChatRow(
             IconButton(onClick = onActions) {
                 Icon(
                     Icons.Default.MoreVert,
-                    contentDescription = "Действия с чатом",
+                    contentDescription = tr("Действия с чатом"),
                     modifier = Modifier.size(18.dp),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -405,7 +405,7 @@ private fun ArchiveHeader(count: Int, expanded: Boolean, onClick: () -> Unit) {
         )
         Spacer(Modifier.width(8.dp))
         Text(
-            "Архив",
+            tr("Архив"),
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.weight(1f)
         )
@@ -423,7 +423,7 @@ private fun ArchiveHeader(count: Int, expanded: Boolean, onClick: () -> Unit) {
         Spacer(Modifier.width(6.dp))
         Icon(
             if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-            contentDescription = if (expanded) "Свернуть архив" else "Развернуть архив",
+            contentDescription = if (expanded) tr("Свернуть архив") else tr("Развернуть архив"),
             modifier = Modifier.size(18.dp),
             tint = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -466,19 +466,19 @@ private fun CurrentModelCard(vm: MainViewModel, onClick: () -> Unit) {
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    "Текущая модель",
+                    tr("Текущая модель"),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
-                    model?.let { shortModelName(it.id, 30) } ?: "Не выбрана",
+                    model?.let { shortModelName(it.id, 30) } ?: tr("Не выбрана"),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    provider?.name ?: "Добавьте провайдера",
+                    provider?.name ?: tr("Добавьте провайдера"),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -487,7 +487,7 @@ private fun CurrentModelCard(vm: MainViewModel, onClick: () -> Unit) {
             }
             Icon(
                 Icons.Default.ChevronRight,
-                contentDescription = "Сменить модель",
+                contentDescription = tr("Сменить модель"),
                 tint = MaterialTheme.colorScheme.primary
             )
         }
@@ -532,7 +532,7 @@ private fun RenameChatDialog(
     var title by remember(initial) { mutableStateOf(initial) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Название чата") },
+        title = { Text(tr("Название чата")) },
         text = {
             OutlinedTextField(
                 value = title,
@@ -543,11 +543,11 @@ private fun RenameChatDialog(
         },
         confirmButton = {
             TextButton(onClick = { onRename(title) }, enabled = title.isNotBlank()) {
-                Text("Сохранить")
+                Text(tr("Сохранить"))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Отмена") }
+            TextButton(onClick = onDismiss) { Text(tr("Отмена")) }
         }
     )
 }
@@ -557,16 +557,16 @@ private fun groupSessions(sessions: List<ChatSession>): List<Pair<String, List<C
     val today = Calendar.getInstance()
     val yesterday = (today.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, -1) }
     val buckets = linkedMapOf(
-        "Сегодня" to mutableListOf<ChatSession>(),
-        "Вчера" to mutableListOf<ChatSession>(),
-        "Ранее" to mutableListOf<ChatSession>()
+        tr("Сегодня") to mutableListOf<ChatSession>(),
+        tr("Вчера") to mutableListOf<ChatSession>(),
+        tr("Ранее") to mutableListOf<ChatSession>()
     )
     sessions.forEach { session ->
         val calendar = Calendar.getInstance().apply { timeInMillis = session.updatedAt }
         val label = when {
-            isSameDay(calendar, today) -> "Сегодня"
-            isSameDay(calendar, yesterday) -> "Вчера"
-            else -> "Ранее"
+            isSameDay(calendar, today) -> tr("Сегодня")
+            isSameDay(calendar, yesterday) -> tr("Вчера")
+            else -> tr("Ранее")
         }
         buckets.getValue(label).add(session)
     }
@@ -580,11 +580,12 @@ private fun isSameDay(a: Calendar, b: Calendar): Boolean =
         a.get(Calendar.DAY_OF_YEAR) == b.get(Calendar.DAY_OF_YEAR)
 
 private fun previewOf(session: ChatSession): String {
-    val entry = session.entries.lastOrNull() ?: return "Пустой чат"
+    val entry = session.entries.lastOrNull() ?: return tr("Пустой чат")
     val raw = when (entry) {
-        is ChatEntry.User -> "Вы: ${entry.text}"
+        is ChatEntry.User -> tr("Вы: ${entry.text.ifBlank { entry.attachments.firstOrNull()?.name ?: "" }}")
         is ChatEntry.Assistant -> entry.text
-        is ChatEntry.Tool -> "Инструмент: ${entry.name}"
+        is ChatEntry.File -> tr("Файл: ${entry.name}")
+        is ChatEntry.Tool -> tr("Инструмент: ${entry.name}")
         is ChatEntry.Error -> entry.message
     }
     val clean = raw

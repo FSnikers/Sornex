@@ -1,7 +1,13 @@
 package dev.phoneagent.ui
 
+import android.content.Intent
+import android.webkit.MimeTypeMap
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.FileProvider
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,6 +21,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -22,19 +31,30 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForwardIos
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.Terminal
+import androidx.compose.material.icons.filled.AttachFile
+import androidx.compose.material.icons.filled.InsertDriveFile
+import androidx.compose.material.icons.filled.OpenInNew
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -68,70 +88,38 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import android.widget.Toast
 import dev.phoneagent.MainViewModel
 import dev.phoneagent.data.ChatEntry
+import dev.phoneagent.data.ChatAttachment
 import dev.phoneagent.data.ModelInfo
 import dev.phoneagent.data.ProviderConfig
+import java.io.File
 
 @Composable
 fun ChatTopBar(
     vm: MainViewModel,
-    onPickModel: () -> Unit,
-    onClear: () -> Unit,
     onOpenDrawer: () -> Unit
 ) {
-    val clipboard = LocalClipboardManager.current
-    val context = LocalContext.current
     Surface(color = MaterialTheme.colorScheme.background) {
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .statusBarsPadding()
-                .padding(start = 4.dp, end = 6.dp, top = 6.dp, bottom = 4.dp)
+        Row(
+            Modifier.fillMaxWidth().statusBarsPadding()
+                .padding(start = 6.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onOpenDrawer) {
-                    Icon(
-                        Icons.Default.Menu,
-                        contentDescription = "Список чатов",
-                        tint = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        "AI Server Agent",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Spacer(Modifier.size(4.dp))
-                    ModelChip(
-                        provider = vm.activeProvider,
-                        model = vm.activeModel,
-                        onClick = onPickModel
-                    )
-                }
-                IconButton(onClick = {
-                    val text = transcript(vm.chat)
-                    if (text.isNotBlank()) {
-                        clipboard.setText(AnnotatedString(text))
-                        Toast.makeText(context, "Чат скопирован", Toast.LENGTH_SHORT).show()
-                    }
-                }) {
-                    Icon(
-                        Icons.Default.ContentCopy,
-                        contentDescription = "Копировать весь чат",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                IconButton(onClick = onClear) {
-                    Icon(
-                        Icons.Default.Delete,
-                        contentDescription = "Очистить чат",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+            IconButton(onClick = onOpenDrawer) {
+                Icon(Icons.Default.Menu, contentDescription = tr("Список чатов", "Chats"))
+            }
+            Text(vm.currentSession?.title?.let(::tr) ?: tr("Новый чат", "New chat"),
+                modifier = Modifier.weight(1f).padding(start = 6.dp),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1, overflow = TextOverflow.Ellipsis)
+            IconButton(onClick = vm::newChat) {
+                Icon(Icons.Default.Add, contentDescription = tr("Начать новый чат", "Start new chat"))
             }
         }
     }
@@ -147,11 +135,11 @@ private fun ModelChip(
     Surface(
         onClick = onClick,
         shape = CircleShape,
-        color = color.copy(alpha = 0.10f),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.70f),
         contentColor = color
     ) {
         Row(
-            modifier = Modifier.padding(start = 10.dp, end = 6.dp, top = 5.dp, bottom = 5.dp),
+            modifier = Modifier.padding(start = 8.dp, end = 4.dp, top = 5.dp, bottom = 5.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
@@ -161,11 +149,11 @@ private fun ModelChip(
             )
             Spacer(Modifier.width(6.dp))
             Text(
-                text = model?.let { shortModelName(it.id, 30) } ?: "Выбрать модель",
+            text = model?.let { shortModelName(it.id, 24) } ?: tr("Выбрать модель", "Choose model"),
                 style = MaterialTheme.typography.labelSmall,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.widthIn(max = 230.dp)
+            modifier = Modifier.widthIn(max = 200.dp)
             )
             Icon(
                 Icons.Default.KeyboardArrowDown,
@@ -182,7 +170,12 @@ fun ChatScreen(
     onOpenModels: () -> Unit,
     onPickModel: () -> Unit
 ) {
-    var input by rememberSaveable { mutableStateOf("") }
+    var input by rememberSaveable(vm.currentSessionId, vm.draftResetToken) {
+        mutableStateOf("")
+    }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) vm.importAttachment(uri)
+    }
     val listState = rememberLazyListState()
     val lastEntry = vm.chat.lastOrNull()
 
@@ -194,7 +187,7 @@ fun ChatScreen(
     }
 
     fun submit() {
-        if (input.isNotBlank() && !vm.isRunning) {
+        if ((input.isNotBlank() || vm.pendingAttachments.isNotEmpty()) && !vm.isRunning) {
             vm.send(input)
             input = ""
         }
@@ -219,43 +212,13 @@ fun ChatScreen(
                     ChatBubble(
                         entry = entry,
                         canRepeat = !vm.isRunning,
+                        isRunning = vm.isRunning,
                         onEdit = { input = it },
                         onRepeat = { if (!vm.isRunning) vm.send(it) }
                     )
                 }
                 if (vm.isRunning) {
                     item { WorkingBubble() }
-                }
-            }
-        }
-
-        if (vm.isRunning) {
-            Surface(
-                color = MaterialTheme.colorScheme.primaryContainer,
-                shape = RoundedCornerShape(14.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 14.dp, vertical = 4.dp)
-            ) {
-                Row(
-                    modifier = Modifier.padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(14.dp),
-                        strokeWidth = 2.dp,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        "Агент работает…",
-                        modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
-                    TextButton(onClick = vm::stop) {
-                        Text("Остановить")
-                    }
                 }
             }
         }
@@ -273,58 +236,95 @@ fun ChatScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        "Модель не выбрана",
+                        tr("Модель не выбрана"),
                         modifier = Modifier.weight(1f),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
-                    TextButton(onClick = onPickModel) { Text("Выбрать") }
+                    TextButton(onClick = onPickModel) { Text(tr("Выбрать")) }
                 }
             }
         }
 
-        Row(
+        vm.attachmentError?.let { message ->
+            Text(message, color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 3.dp))
+        }
+
+        Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.Bottom
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            shape = RoundedCornerShape(22.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
         ) {
-            OutlinedTextField(
-                value = input,
-                onValueChange = { input = it },
-                modifier = Modifier.weight(1f),
-                placeholder = { Text("Спросите что-нибудь…") },
-                maxLines = 5,
-                shape = RoundedCornerShape(26.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = MaterialTheme.colorScheme.surface,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                    focusedBorderColor = MaterialTheme.colorScheme.outline,
-                    unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                    cursorColor = MaterialTheme.colorScheme.primary
-                ),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-                keyboardActions = KeyboardActions(onSend = { submit() })
-            )
-            Spacer(Modifier.width(8.dp))
-            FilledIconButton(
-                onClick = {
-                    if (vm.isRunning) vm.stop() else submit()
-                },
-                enabled = vm.isRunning || input.isNotBlank(),
-                modifier = Modifier.size(52.dp),
-                shape = CircleShape,
-                colors = IconButtonDefaults.filledIconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                    disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+            Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp)) {
+                if (vm.pendingAttachments.isNotEmpty()) {
+                    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        vm.pendingAttachments.forEach { attachment ->
+                            Surface(shape = RoundedCornerShape(10.dp),
+                                color = MaterialTheme.colorScheme.surfaceVariant) {
+                                Row(verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.padding(start = 9.dp)) {
+                                    Icon(Icons.Default.InsertDriveFile, contentDescription = null,
+                                        modifier = Modifier.size(16.dp))
+                                    Text(attachment.name, modifier = Modifier.padding(start = 5.dp),
+                                        maxLines = 1, style = MaterialTheme.typography.labelSmall)
+                                    IconButton(onClick = { vm.removeAttachment(attachment.path) },
+                                        modifier = Modifier.size(30.dp)) {
+                                        Icon(Icons.Default.Close, contentDescription = tr("Убрать файл", "Remove file"),
+                                            modifier = Modifier.size(16.dp))
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Spacer(Modifier.size(8.dp))
+                }
+                BasicTextField(
+                    value = input,
+                    onValueChange = { input = it },
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 7.dp, vertical = 7.dp),
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
+                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                    minLines = 2, maxLines = 6,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Default),
+                    decorationBox = { inner ->
+                        Box {
+                            if (input.isEmpty()) {
+                                Text(tr("Написать сообщение…", "Message…"),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            inner()
+                        }
+                    }
                 )
-            ) {
-                Icon(
-                    imageVector = if (vm.isRunning) Icons.Default.Stop else Icons.AutoMirrored.Filled.Send,
-                    contentDescription = if (vm.isRunning) "Остановить" else "Отправить"
-                )
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = { picker.launch(arrayOf("*/*")) }, modifier = Modifier.size(40.dp)) {
+                        Icon(Icons.Default.AttachFile, contentDescription = tr("Прикрепить файл", "Attach file"),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    ModelChip(provider = vm.activeProvider, model = vm.activeModel,
+                        onClick = onPickModel)
+                    Spacer(Modifier.weight(1f))
+                    FilledIconButton(
+                        onClick = { if (vm.isRunning) vm.stop() else submit() },
+                        enabled = vm.isRunning || input.isNotBlank() || vm.pendingAttachments.isNotEmpty(),
+                        modifier = Modifier.size(40.dp), shape = CircleShape,
+                        colors = IconButtonDefaults.filledIconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary,
+                            disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant)
+                    ) {
+                        Icon(if (vm.isRunning) Icons.Default.Stop else Icons.AutoMirrored.Filled.Send,
+                            contentDescription = if (vm.isRunning) tr("Остановить", "Stop")
+                            else tr("Отправить", "Send"), modifier = Modifier.size(20.dp))
+                    }
+                }
             }
         }
     }
@@ -337,99 +337,80 @@ private fun EmptyChat(
     onSetup: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(
-        modifier = modifier.fillMaxWidth().padding(horizontal = 20.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Box(
-            modifier = Modifier
-                .size(72.dp)
-                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.10f), CircleShape),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                Icons.Default.SmartToy,
-                contentDescription = null,
-                modifier = Modifier.size(38.dp),
-                tint = MaterialTheme.colorScheme.primary
-            )
-        }
-        Spacer(Modifier.size(18.dp))
-        Text("Чем помочь?", style = MaterialTheme.typography.headlineMedium)
-        Spacer(Modifier.size(6.dp))
-        Text(
-            "Спросите о сервере или попросите открыть что-нибудь на телефоне",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.widthIn(max = 320.dp)
+    val suggestions = listOf(
+        ChatSuggestion(
+            Icons.Default.Description,
+            tr("Объясни код"),
+            tr("Разобрать файл или фрагмент"),
+            tr("Помоги разобраться с кодом и объясни, как он работает")
+        ),
+        ChatSuggestion(
+            Icons.Default.Lightbulb,
+            tr("Идеи и план"),
+            tr("Разбить задачу на шаги"),
+            tr("Помоги составить план для моей задачи")
+        ),
+        ChatSuggestion(
+            Icons.Default.Dns,
+            tr("Работа с серверами"),
+            tr("Проверить состояние и найти причину"),
+            tr("Проверь доступные серверы и расскажи об их состоянии")
         )
-        Spacer(Modifier.size(22.dp))
-
-        if (!hasModel) {
-            Surface(
-                onClick = onSetup,
-                shape = RoundedCornerShape(18.dp),
-                color = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Подключите модель", fontWeight = FontWeight.SemiBold)
-                        Text(
-                            "OpenCode, OpenRouter, OpenAI, DeepSeek API",
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                    }
-                    Icon(
-                        Icons.AutoMirrored.Filled.ArrowForwardIos,
-                        contentDescription = null,
-                        modifier = Modifier.size(14.dp)
-                    )
-                }
+    )
+    Box(modifier.fillMaxWidth().padding(horizontal = 22.dp),
+        contentAlignment = Alignment.Center) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(if (hasModel) tr("Чем помочь?", "How can I help?")
+                else tr("Подключите модель", "Connect a model"),
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.onBackground)
+            Spacer(Modifier.size(8.dp))
+            Text(if (hasModel) tr("Спросите, приложите файл или поручите задачу агенту.",
+                    "Ask a question, attach a file, or give the agent a task.")
+                else tr("Добавьте провайдера и выберите модель, чтобы начать диалог.",
+                    "Add a provider and choose a model to start chatting."),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (!hasModel) TextButton(onClick = onSetup) {
+                Text(tr("Настроить модель", "Set up model"))
             }
-            Spacer(Modifier.size(12.dp))
-        }
-
-        listOf(
-            "Проверь свободное место на сервере",
-            "Какие приложения установлены на телефоне?",
-            "Открой Telegram",
-            "Что за устройство?"
-        ).forEach { text ->
-            Surface(
-                onClick = { onSuggestion(text) },
-                shape = RoundedCornerShape(18.dp),
-                color = MaterialTheme.colorScheme.surface,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text,
-                        modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    Icon(
-                        Icons.AutoMirrored.Filled.ArrowForwardIos,
-                        contentDescription = null,
-                        modifier = Modifier.size(12.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+            Spacer(Modifier.size(26.dp))
+            suggestions.forEach { suggestion ->
+                Surface(onClick = { onSuggestion(suggestion.prompt) },
+                    shape = RoundedCornerShape(14.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                    Row(Modifier.padding(horizontal = 14.dp, vertical = 11.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Icon(suggestion.icon, contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(19.dp))
+                        Text(suggestion.title, modifier = Modifier.weight(1f).padding(start = 12.dp),
+                            style = MaterialTheme.typography.bodyMedium)
+                        Icon(Icons.AutoMirrored.Filled.ArrowForwardIos, contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(14.dp))
+                    }
                 }
             }
         }
     }
 }
 
+private data class ChatSuggestion(
+    val icon: ImageVector,
+    val title: String,
+    val subtitle: String,
+    val prompt: String
+)
+
 @Composable
 private fun ChatBubble(
     entry: ChatEntry,
     canRepeat: Boolean,
+    isRunning: Boolean,
     onEdit: (String) -> Unit,
     onRepeat: (String) -> Unit
 ) {
@@ -442,19 +423,29 @@ private fun ChatBubble(
             MessageMenu(
                 text = entry.text,
                 isUser = true,
-                canRepeat = canRepeat,
+                canRepeat = canRepeat && entry.attachments.isEmpty(),
                 onEdit = { onEdit(entry.text) },
                 onRepeat = { onRepeat(entry.text) }
             )
             Spacer(Modifier.width(2.dp))
             Surface(
-                color = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
+                color = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 shape = RoundedCornerShape(20.dp, 20.dp, 6.dp, 20.dp),
                 modifier = Modifier.widthIn(max = 320.dp)
             ) {
-                SelectionContainer {
-                    Text(entry.text, modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp))
+                Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (entry.text.isNotBlank()) SelectionContainer { Text(entry.text) }
+                    entry.attachments.forEach { attachment ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.InsertDriveFile, contentDescription = null,
+                                modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(attachment.name, style = MaterialTheme.typography.bodySmall,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
                 }
             }
         }
@@ -488,7 +479,9 @@ private fun ChatBubble(
             )
         }
 
-        is ChatEntry.Tool -> ToolBubble(entry)
+        is ChatEntry.Tool -> ToolBubble(entry, isRunning)
+
+        is ChatEntry.File -> FileBubble(entry)
 
         is ChatEntry.Error -> Surface(
             color = MaterialTheme.colorScheme.errorContainer,
@@ -522,7 +515,7 @@ private fun MessageMenu(
         ) {
             Icon(
                 Icons.Default.MoreVert,
-                contentDescription = "Действия с сообщением",
+                contentDescription = tr("Действия с сообщением"),
                 modifier = Modifier.size(17.dp),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -532,7 +525,7 @@ private fun MessageMenu(
             onDismissRequest = { expanded = false }
         ) {
             DropdownMenuItem(
-                text = { Text("Копировать") },
+                text = { Text(tr("Копировать")) },
                 leadingIcon = { Icon(Icons.Default.ContentCopy, contentDescription = null) },
                 onClick = {
                     clipboard.setText(AnnotatedString(text))
@@ -541,7 +534,7 @@ private fun MessageMenu(
             )
             if (isUser) {
                 DropdownMenuItem(
-                    text = { Text("Повторить") },
+                    text = { Text(tr("Повторить")) },
                     leadingIcon = { Icon(Icons.Default.Refresh, contentDescription = null) },
                     enabled = canRepeat,
                     onClick = {
@@ -550,7 +543,7 @@ private fun MessageMenu(
                     }
                 )
                 DropdownMenuItem(
-                    text = { Text("Изменить") },
+                    text = { Text(tr("Изменить")) },
                     leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
                     onClick = {
                         expanded = false
@@ -565,34 +558,91 @@ private fun MessageMenu(
 private fun transcript(entries: List<ChatEntry>): String = buildString {
     entries.forEach { entry ->
         when (entry) {
-            is ChatEntry.User -> append("Вы:\n").append(entry.text).append("\n\n")
-            is ChatEntry.Assistant -> append("Ассистент:\n").append(entry.text).append("\n\n")
+            is ChatEntry.User -> {
+                append(tr("Вы:\n")).append(entry.text)
+                entry.attachments.forEach { append("\n📎 ").append(it.name) }
+                append("\n\n")
+            }
+            is ChatEntry.Assistant -> append(tr("Ассистент:\n")).append(entry.text).append("\n\n")
+            is ChatEntry.File -> append(tr("Файл: ")).append(entry.name).append("\n\n")
             is ChatEntry.Tool -> {
-                append("Инструмент ").append(entry.name).append(":\n")
-                append(entry.result ?: "(выполняется)").append("\n\n")
+                append(tr("Инструмент ")).append(entry.name).append(":\n")
+                append(entry.result ?: tr("(выполняется)")).append("\n\n")
             }
 
-            is ChatEntry.Error -> append("Ошибка: ").append(entry.message).append("\n\n")
+            is ChatEntry.Error -> append(tr("Ошибка: ")).append(entry.message).append("\n\n")
         }
     }
 }
 
 @Composable
-private fun ToolBubble(entry: ChatEntry.Tool) {
+private fun FileBubble(entry: ChatEntry.File) {
+    val context = LocalContext.current
+    val file = File(entry.path)
+    val exists = file.isFile
+    val mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(file.extension.lowercase())
+        ?: "application/octet-stream"
+    fun launch(action: String) {
+        if (!file.isFile) return
+        runCatching {
+            val uri = FileProvider.getUriForFile(context,
+                "${context.packageName}.fileprovider", file)
+            val intent = Intent(action).setDataAndType(uri, mime)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            if (action == Intent.ACTION_SEND) {
+                intent.setDataAndType(null, mime).putExtra(Intent.EXTRA_STREAM, uri)
+            }
+            context.startActivity(if (action == Intent.ACTION_SEND)
+                Intent.createChooser(intent, trFileShareTitle(context)) else intent)
+        }.onFailure {
+            Toast.makeText(context, it.message ?: tr("Не удалось открыть файл"), Toast.LENGTH_SHORT).show()
+        }
+    }
+    Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Default.InsertDriveFile, contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
+            Column(Modifier.weight(1f).padding(start = 10.dp)) {
+                Text(entry.name, style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold, maxLines = 1,
+                    overflow = TextOverflow.Ellipsis)
+                Text(if (exists) tr("Готов к открытию", "Ready to open")
+                    else tr("Файл недоступен", "File unavailable"),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            IconButton(onClick = { launch(Intent.ACTION_VIEW) }, enabled = exists) {
+                Icon(Icons.Default.OpenInNew, contentDescription = tr("Открыть", "Open"))
+            }
+            IconButton(onClick = { launch(Intent.ACTION_SEND) }, enabled = exists) {
+                Icon(Icons.Default.Share, contentDescription = tr("Поделиться", "Share"))
+            }
+        }
+    }
+}
+
+private fun trFileShareTitle(context: android.content.Context): String =
+    if (context.resources.configuration.locales[0]?.language == "en") "Share file" else tr("Поделиться файлом")
+
+@Composable
+private fun ToolBubble(entry: ChatEntry.Tool, isRunning: Boolean) {
     var expanded by remember(entry.name, entry.args) { mutableStateOf(false) }
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(15.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
-        Column(Modifier.padding(12.dp)) {
+        Column(Modifier.clickable { expanded = !expanded }.padding(horizontal = 12.dp, vertical = 9.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     modifier = Modifier
-                        .size(30.dp)
+                        .size(28.dp)
                         .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.10f), RoundedCornerShape(9.dp)),
                     contentAlignment = Alignment.Center
                 ) {
@@ -607,47 +657,50 @@ private fun ToolBubble(entry: ChatEntry.Tool) {
                 Text(
                     entry.name,
                     modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.titleMedium
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
-                if (entry.result == null) {
+                if (entry.result == null && isRunning) {
                     CircularProgressIndicator(Modifier.size(15.dp), strokeWidth = 2.dp)
                 } else {
                     Text(
-                        "готово",
+                        if (entry.result == null || entry.result == "Прервано")
+                            tr("Прервано", "Interrupted") else tr("Готово"),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
+                Spacer(Modifier.width(4.dp))
+                Icon(
+                    if (expanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+                    contentDescription = if (expanded) tr("Свернуть вызов") else tr("Показать вызов"),
+                    modifier = Modifier.size(19.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
 
-            if (entry.args.isNotBlank() && entry.args != "{}") {
+            if (expanded && entry.args.isNotBlank() && entry.args != "{}") {
                 Spacer(Modifier.size(7.dp))
                 Text(
                     entry.args,
                     style = MaterialTheme.typography.labelSmall,
                     fontFamily = FontFamily.Monospace,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 
-            entry.result?.let { result ->
+            if (expanded) entry.result?.let { result ->
                 Spacer(Modifier.size(8.dp))
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 Spacer(Modifier.size(8.dp))
-                val shown = if (expanded || result.length <= 700) result else result.take(700) + "…"
                 Text(
-                    shown,
+                    result,
                     style = MaterialTheme.typography.bodySmall,
                     fontFamily = FontFamily.Monospace,
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                if (result.length > 700) {
-                    TextButton(onClick = { expanded = !expanded }) {
-                        Text(if (expanded) "Свернуть" else "Показать полностью")
-                    }
-                }
             }
         }
     }
@@ -675,7 +728,7 @@ private fun WorkingBubble() {
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    "Думаю…",
+                    tr("Думаю…"),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

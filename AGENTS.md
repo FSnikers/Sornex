@@ -9,8 +9,8 @@ Keep this file updated when architecture, commands or UX conventions change.
 - Package/application id: `dev.phoneagent`
 - Entry activity: `dev.phoneagent/.MainActivity`
 - Kotlin + Jetpack Compose + Material 3, `minSdk 26`, `compileSdk`/`targetSdk 35`
-- Current version label: `2.4`
-- UI language: Russian. Default agent system prompt: technical English.
+- Current version label: `2.5` (`versionCode` 25).
+- App language: system, Russian, or English. The selection changes the interface and agent reply language. Default agent system prompt: technical English.
 
 ## Quick build loop
 
@@ -81,8 +81,7 @@ adb -s emulator-5554 pull /sdcard/pa.png $env:TEMP\pa.png
 
 - `input text` with Cyrillic is unreliable. Use ASCII names for automated tests.
 - Screen sizes: emulator `1080x2400`, phone `1080x2340`.
-- Bottom navigation has 5 tabs: Chat, Models, Servers, MCP, Settings. Approx centers on a 1080-wide
-  device: x = 108, 324, 540, 756, 972; y ≈ 2248 (depends on insets).
+- Bottom navigation has 3 tabs: Chat, Models, Settings. Servers and MCP open from Settings.
 - When the keyboard/IME is visible, the bottom navigation is hidden by design. If automation gets
   stuck, force-stop and relaunch the app to reset IME/nav state.
 - Use uiautomator bounds rather than hard-coded coordinates for dialogs; content shifts with keyboard.
@@ -91,12 +90,14 @@ adb -s emulator-5554 pull /sdcard/pa.png $env:TEMP\pa.png
 
 ```text
 app/src/main/java/dev/phoneagent/
-  MainActivity.kt                 scaffold, 5 tabs, drawer, IME handling, session reload on resume
+  MainActivity.kt                 scaffold, 3 tabs, settings pages, drawer, IME handling, session reload
   MainViewModel.kt                app state, sessions, providers/models, MCP servers, agent jobs
   data/
     Models.kt                     provider/model/SSH/message models, presets, default prompt
     SettingsStore.kt              encrypted prefs, provider/model/SSH/MCP persistence, migrations
     ChatSession.kt                ChatEntry persistence + ChatStore (filesDir/chats)
+    ChatAttachment.kt             imported text/image attachments (filesDir/attachments)
+    AppLocale.kt                  app language preference and Activity locale wrapper
     McpModels.kt                  MCP server/tool configuration
     ChatEntry.kt                  UI message entries
   net/
@@ -123,6 +124,7 @@ app/src/main/java/dev/phoneagent/
     ServersScreen.kt              SSH/local profile cards/editor/test
     McpScreen.kt                  MCP server cards/editor/tool refresh
     SettingsScreen.kt             overlay/screen cards, collapsed advanced limits/prompt
+    UiText.kt                     Russian/English interface translations
     ChatDrawer.kt                 chat list, date groups, rename/archive/delete, active model card
     Common.kt                     provider avatars/colors/short model names
 app/src/main/res/xml/
@@ -169,7 +171,7 @@ tools/check_encoding.py           UTF-8/mojibake guard
   screenshots: `cacheDir/screenshots/`; shared prefs are encrypted.
 - MCP tool names: `mcp_<first-8-of-server-id>_<sanitized-remote-name>` (max 60 chars).
 - MCP transport: Streamable HTTP JSON-RPC. SSE-only servers need an HTTP gateway.
-- Tabs: 0 Chat, 1 Models, 2 Servers, 3 MCP, 4 Settings.
+- Tabs: 0 Chat, 1 Models, 2 Settings. Settings contains Servers and MCP pages.
 - Default system prompt is technical English; UI remains Russian.
 
 ## Providers and models
@@ -185,7 +187,7 @@ Test keys must never be committed. Use the running app or environment variables 
 
 ## MCP / skills
 
-- Add servers in the **MCP** tab: name, Streamable HTTP endpoint, optional Bearer token, custom headers.
+- Add servers in **Settings → MCP**: name, Streamable HTTP endpoint, optional Bearer token, custom headers.
 - Saving auto-refreshes tools; use "Обновить инструменты" after changing URL/token or server contents.
 - Cached tools/schemas live in the encrypted MCP server config and are merged into the agent tool list.
 - `ToolRegistry` routes `mcp_*` calls through `McpClient.callTool`.
@@ -193,16 +195,22 @@ Test keys must never be committed. Use the running app or environment variables 
   pagination, text content extraction, and reports images/audio as placeholders.
 - MCP servers are executable extensions: only enable trusted endpoints. Tokens/headers are encrypted.
 - A local mock for emulator testing can be served from the host and reached at `http://10.0.2.2:<port>/mcp`.
+- Prompt skills are separate from MCP tools. Built-in skills in `data/AgentSkill.kt` cover server diagnostics,
+  code/files, and phone navigation; users can toggle/edit them or add custom methods under Settings → Skills.
+  Enabled skills are persisted in encrypted settings and appended to the agent prompt, but grant no new tools.
 
 ## Agent and tools
 
-- `AgentEngine` sends the system prompt, trims history, runs the tool loop, and appends tool results.
+- `AgentEngine` builds the effective system prompt with enabled skills, live screen context, and the selected
+  response language via `agent/AgentPrompt.kt`, then trims history, runs the tool loop, and appends tool results.
+- The stored previous default system prompt is migrated to the new technical default by fingerprint; a custom
+  prompt remains untouched. The visible language setting is app-wide (`AppLocale`); agent output follows it.
 - Safety cap from `settings.maxSteps`; no-progress guard stops on the third identical tool call and
   after four consecutive tool errors.
 - Tools include profile CRUD (`server_add/update/delete/test/exec`), SSH/SFTP, local `phone_shell`,
   generated files (`phone_write_file/read_file/list_files/share_file`), phone intents, screen tools,
   and MCP tools.
-- Cancellation: `MainViewModel.stop()` cancels the job. OpenAI/OkHttp calls cancel via callbacks;
+- Cancellation: `MainViewModel.stop()` cancels the job, immediately clears running state and closes pending tool cards. OpenAI/OkHttp calls cancel via callbacks;
   shell/SSH/SFTP use `runInterruptible`. `ToolRegistry` must rethrow `CancellationException` instead
   of turning it into a tool error.
 - Add tools with concise descriptions; the model relies on them for routing.
@@ -213,8 +221,12 @@ Test keys must never be committed. Use the running app or environment variables 
 - `MainViewModel` keeps the current `chat` and `apiHistory`; switching chats cancels running work and
   bound-session checks prevent old events from leaking into the new chat.
 - Titles auto-generate from the first user message; the drawer supports rename/archive/delete.
+- Chat can import up to four files. Text is included in the prompt; JPG/PNG/WebP images use
+  OpenAI-compatible `image_url` content parts. Other files are kept in app storage and their paths
+  are passed to the agent for inspection with phone tools. Generated files appear as open/share cards.
 - Writes are serialized on a single IO dispatcher. Keep that invariant.
 - Sessions reload on `ON_RESUME` so chats created by the overlay appear after returning to the app.
+  Preserve an active chat that has not reached disk yet, especially when returning from the file picker.
 - Do not clear user history without explicit intent.
 
 ## Screen access
@@ -311,6 +323,14 @@ MCP strings are frequent victims; verify them in the UI after a build.
 - Use one component language: same cards, chips, avatars and section headers across Chat/Models/Servers/MCP.
 - Keep top bar titles distinct from in-content section labels (no duplicated "MCP / MCP-серверы").
 - Chat keeps the assistant content primary; tool cards stay compact and collapsible.
+- The chat header is one row with a direct new-chat button. The empty state has welcome text and three
+  task shortcuts. The composer holds attachments, a model chip below the text field, and send/stop.
+  While running, the inline activity bubble stays; there is no separate "Агент работает" banner.
+- Keep screen headers compact. Put secondary edit, refresh, delete and chat actions in overflow menus;
+  leave the main screen action visible.
+- Provider and MCP cards show status and counts first. Open the model picker or expand tool details
+  only when the user asks for them.
+- Keep safety warnings visible in brief form; let users expand the explanation without hiding the warning.
 - The overlay uses a solid primary header, not decorative gradients.
 
 ## Known limitations

@@ -2,6 +2,7 @@ package dev.phoneagent.ui
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,6 +28,10 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Extension
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
@@ -35,8 +40,11 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -70,32 +78,14 @@ fun McpScreen(vm: MainViewModel) {
     var editing by remember { mutableStateOf<McpServerConfig?>(null) }
     var deleteTarget by remember { mutableStateOf<McpServerConfig?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
+    var infoExpanded by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(9.dp)
     ) {
-        item {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    "Внешние инструменты и скиллы",
-                    modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Button(onClick = { editing = null; showEditor = true }) {
-                    Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(17.dp))
-                    Spacer(Modifier.width(5.dp))
-                    Text("Добавить")
-                }
-            }
-        }
-
         message?.let { text ->
             item {
                 Surface(
@@ -116,25 +106,36 @@ fun McpScreen(vm: MainViewModel) {
         }
 
         item {
-            Card(
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = MaterialTheme.colorScheme.surface,
+                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                modifier = Modifier.fillMaxWidth().clickable { infoExpanded = !infoExpanded }
             ) {
-                Column(Modifier.padding(14.dp)) {
-                    Text("Что такое MCP", style = MaterialTheme.typography.titleMedium)
-                    Spacer(Modifier.size(4.dp))
+                Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.Info, contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Spacer(Modifier.width(9.dp))
+                        Text(
+                            tr("Инструменты MCP имеют доступ к данным диалога. Включайте только доверенные серверы."),
+                            modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                        Icon(
+                            if (infoExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                            contentDescription = if (infoExpanded) tr("Свернуть сведения") else tr("Подробнее об MCP")
+                        )
+                    }
+                    if (infoExpanded) {
+                        Spacer(Modifier.size(8.dp))
                     Text(
-                        "MCP-сервер отдаёт агенту свои инструменты: поиск, базы данных, файлы, внешние API и другие скиллы. Поддерживается Streamable HTTP endpoint (обычно /mcp). Токены хранятся в зашифрованных настройках.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                            tr("MCP-сервер добавляет агенту поиск, файлы и другие инструменты. Нужен Streamable HTTP endpoint, обычно /mcp. Токены сохраняются в зашифрованных настройках."),
+                            style = MaterialTheme.typography.bodySmall
                     )
-                    Spacer(Modifier.size(6.dp))
-                    Text(
-                        "Включайте только доверенные серверы: их инструменты могут получать данные диалога и выполнять действия.",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.error
-                    )
+                    }
                 }
             }
         }
@@ -150,10 +151,10 @@ fun McpScreen(vm: MainViewModel) {
                     Column(Modifier.padding(18.dp)) {
                         McpAvatar(44.dp)
                         Spacer(Modifier.size(12.dp))
-                        Text("Пока нет MCP-серверов", style = MaterialTheme.typography.titleMedium)
+                        Text(tr("Пока нет MCP-серверов"), style = MaterialTheme.typography.titleMedium)
                         Spacer(Modifier.size(4.dp))
                         Text(
-                            "Добавьте endpoint своего MCP-сервера — приложение загрузит список инструментов и подключит их к агенту.",
+                            tr("Добавьте endpoint своего MCP-сервера — приложение загрузит список инструментов и подключит их к агенту."),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -171,8 +172,9 @@ fun McpScreen(vm: MainViewModel) {
                     if (enabled && server.tools.isEmpty()) {
                         scope.launch {
                             vm.refreshMcpServer(server.id).fold(
-                                onSuccess = { message = "Загружено инструментов: $it" },
-                                onFailure = { message = "Не удалось загрузить: ${it.message}" }
+                                onSuccess = { message = tr("Загружено инструментов: $it") },
+                                onFailure = { message = tr("Не удалось загрузить: ${it.message}",
+                                    "Could not load: ${it.message}") }
                             )
                         }
                     }
@@ -180,14 +182,37 @@ fun McpScreen(vm: MainViewModel) {
                 onRefresh = {
                     scope.launch {
                         vm.refreshMcpServer(server.id).fold(
-                            onSuccess = { message = "Инструменты «${server.name}» обновлены: $it" },
-                            onFailure = { message = "Ошибка: ${it.message}" }
+                            onSuccess = { message = tr("Инструменты «${server.name}» обновлены: $it") },
+                            onFailure = { message = tr("Ошибка: ${it.message}") }
                         )
                     }
                 },
                 onEdit = { editing = server; showEditor = true },
                 onDelete = { deleteTarget = server }
             )
+        }
+        item {
+            Surface(
+                onClick = { editing = null; showEditor = true },
+                shape = RoundedCornerShape(18.dp),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    McpAvatar(38.dp)
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(tr("Добавить MCP-сервер"), color = MaterialTheme.colorScheme.primary,
+                            style = MaterialTheme.typography.titleMedium)
+                        Text(tr("Подключить внешние инструменты"),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Icon(Icons.Default.Add, contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary)
+                }
+            }
         }
     }
 
@@ -203,15 +228,16 @@ fun McpScreen(vm: MainViewModel) {
                     scope.launch {
                         vm.refreshMcpServer(id).fold(
                             onSuccess = {
-                                message = "MCP «${server.name.ifBlank { server.url }}»: загружено $it инструментов"
+                                message = tr("MCP «${server.name.ifBlank { server.url }}»: загружено $it инструментов")
                             },
                             onFailure = {
-                                message = "MCP сохранён, но инструменты не загрузились: ${it.message}"
+                                message = tr("MCP сохранён, но инструменты не загрузились: ${it.message}",
+                                    "MCP saved, but tools could not load: ${it.message}")
                             }
                         )
                     }
                 } else {
-                    message = "MCP «${server.name.ifBlank { server.url }}» сохранён"
+                    message = tr("MCP «${server.name.ifBlank { server.url }}» сохранён")
                 }
             }
         )
@@ -220,16 +246,17 @@ fun McpScreen(vm: MainViewModel) {
     deleteTarget?.let { server ->
         AlertDialog(
             onDismissRequest = { deleteTarget = null },
-            title = { Text("Удалить MCP-сервер?") },
-            text = { Text("«${server.name.ifBlank { server.url }}» и его инструменты будут удалены.") },
+            title = { Text(tr("Удалить MCP-сервер?")) },
+            text = { Text(tr("«${server.name.ifBlank { server.url }}» и его инструменты будут удалены.",
+                "${server.name.ifBlank { server.url }} and its tools will be deleted.")) },
             confirmButton = {
                 TextButton(onClick = {
                     vm.deleteMcpServer(server.id)
                     deleteTarget = null
-                }) { Text("Удалить") }
+                }) { Text(tr("Удалить")) }
             },
             dismissButton = {
-                TextButton(onClick = { deleteTarget = null }) { Text("Отмена") }
+                TextButton(onClick = { deleteTarget = null }) { Text(tr("Отмена")) }
             }
         )
     }
@@ -264,20 +291,22 @@ private fun McpCard(
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
+    var menuExpanded by remember(server.id) { mutableStateOf(false) }
+    var toolsExpanded by remember(server.id) { mutableStateOf(false) }
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
-        Column(Modifier.padding(14.dp)) {
+        Column(Modifier.padding(start = 14.dp, end = 8.dp, top = 12.dp, bottom = 10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                McpAvatar()
+                McpAvatar(38.dp)
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
-                        server.name.ifBlank { "MCP-сервер" },
+                        server.name.ifBlank { tr("MCP-сервер") },
                         style = MaterialTheme.typography.titleMedium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -297,10 +326,11 @@ private fun McpCard(
                 )
             }
 
-            Spacer(Modifier.size(8.dp))
+            HorizontalDivider(modifier = Modifier.padding(top = 10.dp, bottom = 5.dp),
+                color = MaterialTheme.colorScheme.outlineVariant)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "${server.tools.size} инструментов",
+                    tr("Инструментов: ${server.tools.size} · ${if (server.enabled) "включён" else "выключен"}"),
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -309,25 +339,26 @@ private fun McpCard(
                     CircularProgressIndicator(Modifier.size(17.dp), strokeWidth = 2.dp)
                     Spacer(Modifier.width(6.dp))
                 }
-                IconButton(onClick = onEdit) {
-                    Icon(
-                        Icons.Default.Edit,
-                        contentDescription = "Изменить",
-                        modifier = Modifier.size(18.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                IconButton(onClick = onDelete) {
-                    Icon(
-                        Icons.Default.Delete,
-                        contentDescription = "Удалить",
-                        modifier = Modifier.size(18.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                Box {
+                    IconButton(onClick = { menuExpanded = true }) {
+                        Icon(Icons.Default.MoreVert, contentDescription = tr("Действия с MCP-сервером"))
+                    }
+                    DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
+                        DropdownMenuItem(
+                            text = { Text(tr("Изменить")) },
+                            leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
+                            onClick = { menuExpanded = false; onEdit() }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(tr("Удалить")) },
+                            leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null) },
+                            onClick = { menuExpanded = false; onDelete() }
+                        )
+                    }
                 }
             }
 
-            if (server.tools.isNotEmpty()) {
+            if (toolsExpanded && server.tools.isNotEmpty()) {
                 Row(
                     modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -346,20 +377,33 @@ private fun McpCard(
                         }
                     }
                 }
-                Spacer(Modifier.size(6.dp))
-            } else {
-                Text(
-                    "Инструменты не загружены. Нажмите «Обновить».",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(Modifier.size(6.dp))
+                Spacer(Modifier.size(3.dp))
             }
 
-            OutlinedButton(onClick = onRefresh, enabled = !refreshing) {
-                Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(15.dp))
-                Spacer(Modifier.width(5.dp))
-                Text("Обновить инструменты")
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (server.tools.isNotEmpty()) {
+                    TextButton(onClick = { toolsExpanded = !toolsExpanded }) {
+                        Text(if (toolsExpanded) tr("Скрыть инструменты") else tr("Показать инструменты"))
+                        Icon(
+                            if (toolsExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                            contentDescription = null,
+                            modifier = Modifier.size(17.dp)
+                        )
+                    }
+                } else {
+                    Text(
+                        tr("Список инструментов пока пуст"),
+                        modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Spacer(Modifier.weight(1f))
+                TextButton(onClick = onRefresh, enabled = !refreshing) {
+                    Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text(tr("Обновить"))
+                }
             }
         }
     }
@@ -386,9 +430,9 @@ private fun McpEditorDialog(
     fun buildConfig(): McpServerConfig? {
         val cleanUrl = url.trim()
         error = when {
-            cleanUrl.isBlank() -> "Укажите MCP endpoint"
+            cleanUrl.isBlank() -> tr("Укажите MCP endpoint")
             !cleanUrl.startsWith("http://") && !cleanUrl.startsWith("https://") ->
-                "URL должен начинаться с http:// или https://"
+                tr("URL должен начинаться с http:// или https://")
             else -> null
         }
         if (error != null) return null
@@ -405,7 +449,7 @@ private fun McpEditorDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (initial == null) "Новый MCP-сервер" else "MCP-сервер") },
+        title = { Text(if (initial == null) tr("Новый MCP-сервер") else tr("MCP-сервер")) },
         text = {
             Column(
                 modifier = Modifier
@@ -414,14 +458,14 @@ private fun McpEditorDialog(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
-                    "Streamable HTTP MCP endpoint. Для серверов с SSE-only транспортом может потребоваться отдельный HTTP-шлюз.",
+                    tr("Streamable HTTP MCP endpoint. Для серверов с SSE-only транспортом может потребоваться отдельный HTTP-шлюз."),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Название") },
+                    label = { Text(tr("Название")) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
                 )
@@ -437,7 +481,7 @@ private fun McpEditorDialog(
                 OutlinedTextField(
                     value = token,
                     onValueChange = { token = it },
-                    label = { Text("Bearer-токен (необязательно)") },
+                    label = { Text(tr("Bearer-токен (необязательно)")) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     visualTransformation = if (showToken) VisualTransformation.None else PasswordVisualTransformation(),
@@ -445,7 +489,7 @@ private fun McpEditorDialog(
                         IconButton(onClick = { showToken = !showToken }) {
                             Icon(
                                 if (showToken) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                                contentDescription = "Показать токен"
+                                contentDescription = tr("Показать токен")
                             )
                         }
                     }
@@ -453,14 +497,14 @@ private fun McpEditorDialog(
                 OutlinedTextField(
                     value = headers,
                     onValueChange = { headers = it },
-                    label = { Text("Доп. заголовки (Key: Value)") },
+                    label = { Text(tr("Доп. заголовки (Key: Value)")) },
                     modifier = Modifier.fillMaxWidth(),
                     minLines = 2,
                     maxLines = 5,
                     textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace)
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Включён", modifier = Modifier.weight(1f))
+                    Text(tr("Включён"), modifier = Modifier.weight(1f))
                     Switch(checked = enabled, onCheckedChange = { enabled = it })
                 }
 
@@ -473,7 +517,7 @@ private fun McpEditorDialog(
                     ) {
                         Column(Modifier.padding(10.dp)) {
                             Text(
-                                "Найдено инструментов: ${tools.size}",
+                                tr("Найдено инструментов: ${tools.size}"),
                                 style = MaterialTheme.typography.labelLarge
                             )
                             if (tools.isNotEmpty()) {
@@ -504,7 +548,7 @@ private fun McpEditorDialog(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
                         Spacer(Modifier.width(8.dp))
-                        Text("Загружаю инструменты…", style = MaterialTheme.typography.bodySmall)
+                        Text(tr("Загружаю инструменты…"), style = MaterialTheme.typography.bodySmall)
                     }
                 }
 
@@ -531,7 +575,7 @@ private fun McpEditorDialog(
                         scope.launch {
                             runCatching { onLoadTools(config) }
                                 .onSuccess { fetched = it }
-                                .onFailure { error = it.message ?: "Не удалось подключиться" }
+                                .onFailure { error = it.message ?: tr("Не удалось подключиться") }
                             loading = false
                         }
                     },
@@ -540,7 +584,7 @@ private fun McpEditorDialog(
                 ) {
                     Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Проверить и загрузить инструменты")
+                    Text(tr("Проверить и загрузить инструменты"))
                 }
             }
         },
@@ -552,11 +596,11 @@ private fun McpEditorDialog(
                 },
                 enabled = !loading
             ) {
-                Text("Сохранить")
+                Text(tr("Сохранить"))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Отмена") }
+            TextButton(onClick = onDismiss) { Text(tr("Отмена")) }
         }
     )
 }

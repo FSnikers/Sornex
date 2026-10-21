@@ -1,4 +1,4 @@
-#Tue Oct 20 07:01:09 MSK 2026
+#Wed Oct 21 12:58:15 MSK 2026
 base.0=C\:\\Users\\uvev1\\RiderProjects\\ConsoleApp1\\PhoneAiAgent\\app\\build\\intermediates\\dex\\debug\\mergeExtDexDebug\\classes.dex
 base.1=C\:\\Users\\uvev1\\RiderProjects\\ConsoleApp1\\PhoneAiAgent\\app\\build\\intermediates\\dex\\debug\\mergeProjectDexDebug\\0\\classes.dex
 base.2=C\:\\Users\\uvev1\\RiderProjects\\ConsoleApp1\\PhoneAiAgent\\app\\build\\intermediates\\dex\\debug\\mergeProjectDexDebug\\10\\classes.dex
