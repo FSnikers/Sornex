@@ -12,7 +12,6 @@ val uploadProperties = Properties().apply {
         uploadPropertiesFile.inputStream().use { load(it) }
     }
 }
-
 android {
     namespace = "dev.phoneagent"
     compileSdk = 36
@@ -37,8 +36,14 @@ android {
     }
 
     buildTypes {
+        create("playPreview") {
+            initWith(getByName("debug"))
+            isDebuggable = false
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("debug")
+        }
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
             signingConfig = signingConfigs.findByName("upload")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -58,6 +63,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     bundle {

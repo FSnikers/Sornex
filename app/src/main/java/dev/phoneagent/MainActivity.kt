@@ -193,7 +193,11 @@ private fun MainScreen(vm: MainViewModel = viewModel()) {
         topBar = {
             if (settingsPage != null) {
                 SimpleHeader(
-                    title = if (settingsPage == "servers") tr("Серверы", "Servers") else "MCP",
+                    title = when (settingsPage) {
+                        "servers" -> tr("Серверы", "Servers")
+                        "mcp" -> "MCP"
+                        else -> tr("Настройки", "Settings")
+                    },
                     onBack = { settingsPage = null }
                 )
             }

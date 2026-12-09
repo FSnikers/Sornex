@@ -1,5 +1,7 @@
 package dev.phoneagent.tools
 
+import dev.phoneagent.BuildConfig
+
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -182,6 +184,7 @@ class ToolRegistry(
             )
         )
 
+        if (BuildConfig.DEBUG) {
         tools.put(
             tool(
                 name = "screen_read",
@@ -250,6 +253,7 @@ class ToolRegistry(
                 description = "Сделать скриншот текущего экрана и сохранить его в кэш приложения. Файл можно отправить через phone_share_file. Текст экрана лучше читать через screen_read."
             )
         )
+        }
 
         store.loadMcpServers()
             .filter { it.enabled }
@@ -337,7 +341,9 @@ class ToolRegistry(
     suspend fun execute(call: ToolCall): String {
         return try {
             val args = parseArgs(call.arguments)
-            when (call.name) {
+            if (BuildConfig.DEBUG && call.name.startsWith("screen_")) {
+                executeScreen(call.name, args)
+            } else when (call.name) {
                 "list_servers" -> listServers()
                 "server_exec", "ssh_exec" -> serverExec(args)
                 "server_add" -> serverAdd(args)
@@ -351,13 +357,6 @@ class ToolRegistry(
                 "phone_share_file" -> shareFile(args.optString("path"))
                 "sftp_upload" -> sftpUpload(args)
                 "sftp_download" -> sftpDownload(args)
-                "screen_read" -> screenRead()
-                "screen_click_text" -> screenClickText(args.optString("text"))
-                "screen_tap" -> screenTap(args.optDouble("x", 0.0), args.optDouble("y", 0.0))
-                "screen_swipe" -> screenSwipe(args)
-                "screen_type" -> screenType(args.optString("text"))
-                "screen_global" -> screenGlobal(args.optString("action"))
-                "screen_screenshot" -> screenScreenshot()
                 "phone_list_apps" -> listApps(args.optString("filter"))
                 "phone_open_app" -> openApp(args.optString("package_name"))
                 "phone_open_url" -> openUrl(args.optString("url"))
@@ -375,6 +374,17 @@ class ToolRegistry(
         } catch (t: Throwable) {
             "Ошибка выполнения ${call.name}: ${t.message ?: t.javaClass.simpleName}"
         }
+    }
+
+    private suspend fun executeScreen(name: String, args: JSONObject): String = when (name) {
+        "screen_read" -> screenRead()
+        "screen_click_text" -> screenClickText(args.optString("text"))
+        "screen_tap" -> screenTap(args.optDouble("x", 0.0), args.optDouble("y", 0.0))
+        "screen_swipe" -> screenSwipe(args)
+        "screen_type" -> screenType(args.optString("text"))
+        "screen_global" -> screenGlobal(args.optString("action"))
+        "screen_screenshot" -> screenScreenshot()
+        else -> "Ошибка: неизвестный инструмент $name"
     }
 
     private fun parseArgs(raw: String): JSONObject {

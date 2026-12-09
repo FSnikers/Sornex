@@ -192,7 +192,7 @@ fun ModelPickerSheet(
                     Spacer(Modifier.size(4.dp))
                     Text(
                         if (vm.settings.providers.isEmpty())
-                            tr("Добавьте OpenCode, OpenRouter, OpenAI или DeepSeek")
+                            tr("Добавьте провайдера в разделе моделей")
                         else tr("Измените запрос или отключите фильтр бесплатных"),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant

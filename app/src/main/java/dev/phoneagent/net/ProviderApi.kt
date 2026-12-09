@@ -23,6 +23,7 @@ class ProviderApiException(message: String) : IOException(message)
 object ProviderApi {
 
     private val client = OkHttpClient.Builder()
+        .enforceHttpsForPlay()
         .connectTimeout(25, TimeUnit.SECONDS)
         .readTimeout(90, TimeUnit.SECONDS)
         .build()
@@ -39,7 +40,10 @@ object ProviderApi {
             .header("Accept", "application/json")
             .header("User-Agent", "Sornex/2.6 (Android)")
 
-        if (provider.apiKey.isNotBlank()) {
+        if (provider.type == ProviderType.CLAUDE) {
+            builder.header("x-api-key", provider.apiKey.trim())
+            builder.header("anthropic-version", "2023-06-01")
+        } else if (provider.apiKey.isNotBlank()) {
             builder.header("Authorization", "Bearer ${provider.apiKey.trim()}")
         }
         if (provider.type == ProviderType.OPENROUTER) {
@@ -101,9 +105,12 @@ object ProviderApi {
             val item = data.optJSONObject(i) ?: continue
             val id = item.optString("id").ifBlank { item.optString("name") }.trim()
             if (id.isEmpty()) continue
+            if (item.optString("lifecycle") == "retired") continue
             if (!isChatModel(type, id)) continue
 
-            val name = item.optString("name").ifBlank { id }
+            val name = item.optString("display_name")
+                .ifBlank { item.optString("name") }
+                .ifBlank { id }
             val pricing = item.optJSONObject("pricing")
             val promptPrice = pricing?.opt("prompt")?.toString()?.trim()
             val free = when (type) {

@@ -1,5 +1,7 @@
 package dev.phoneagent.ui
 
+import dev.phoneagent.BuildConfig
+
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -87,7 +89,8 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 @Composable
-fun SettingsScreen(vm: MainViewModel, onOpenServers: () -> Unit, onOpenMcp: () -> Unit) {
+fun SettingsScreen(vm: MainViewModel, onOpenServers: () -> Unit,
+    onOpenMcp: () -> Unit) {
     val context = LocalContext.current
     val saved = vm.settings
     val appLanguage = AppLocale.selected(context)
@@ -106,7 +109,9 @@ fun SettingsScreen(vm: MainViewModel, onOpenServers: () -> Unit, onOpenMcp: () -
     var historyLimit by remember(saved.historyLimit) { mutableFloatStateOf(saved.historyLimit.toFloat()) }
     var overlayEnabled by remember { mutableStateOf(OverlayController.isEnabled(context)) }
     var overlayError by remember { mutableStateOf<String?>(null) }
-    var screenControlEnabled by remember { mutableStateOf(ScreenAgentService.isEnabled(context)) }
+    var screenControlEnabled by remember {
+        mutableStateOf(BuildConfig.DEBUG && ScreenAgentService.isEnabled(context))
+    }
     val settingsScrollState = rememberScrollState()
     LaunchedEffect(contactsExpanded) {
         if (contactsExpanded) {
@@ -124,7 +129,7 @@ fun SettingsScreen(vm: MainViewModel, onOpenServers: () -> Unit, onOpenMcp: () -
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 overlayEnabled = OverlayController.isEnabled(context)
-                screenControlEnabled = ScreenAgentService.isEnabled(context)
+                if (BuildConfig.DEBUG) screenControlEnabled = ScreenAgentService.isEnabled(context)
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -204,10 +209,12 @@ fun SettingsScreen(vm: MainViewModel, onOpenServers: () -> Unit, onOpenMcp: () -
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall) }
             }
-            SettingsDivider()
-            SettingsRow(Icons.Default.Visibility, tr("Управление экраном"),
-                if (screenControlEnabled) tr("Включено · текст и нажатия") else tr("Требуется доступность"),
-                onClick = { showAccessibilityDisclosure = true }, trailing = { Chevron() })
+            if (BuildConfig.DEBUG) {
+                SettingsDivider()
+                SettingsRow(Icons.Default.Visibility, tr("Управление экраном"),
+                    if (screenControlEnabled) tr("Включено · текст и нажатия") else tr("Требуется доступность"),
+                    onClick = { showAccessibilityDisclosure = true }, trailing = { Chevron() })
+            }
             SettingsDivider()
             SettingsRow(Icons.Default.AutoAwesome, tr("Навыки агента"),
                 tr("Включено: ${saved.skills.count { it.enabled }} из ${saved.skills.size}"),
@@ -331,7 +338,7 @@ fun SettingsScreen(vm: MainViewModel, onOpenServers: () -> Unit, onOpenMcp: () -
     }
 
     if (showSkills) SkillsSheet(vm, onDismiss = { showSkills = false })
-    if (showAccessibilityDisclosure) {
+    if (BuildConfig.DEBUG && showAccessibilityDisclosure) {
         AlertDialog(
             onDismissRequest = { showAccessibilityDisclosure = false },
             title = { Text(tr("Доступ к экрану", "Screen access")) },
@@ -360,10 +367,18 @@ fun SettingsScreen(vm: MainViewModel, onOpenServers: () -> Unit, onOpenMcp: () -
             title = { Text(tr("Политика конфиденциальности", "Privacy policy")) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
-                    Text(tr(
-                        "Sornex хранит чаты, заметки, созданные файлы и настройки во внутреннем хранилище устройства. Резервное копирование приложения отключено. Ключи API, пароли SSH и токены MCP сохраняются в защищённых настройках Android, если они доступны; иначе используются приватные настройки приложения без дополнительного шифрования.\n\nКогда вы отправляете сообщение, его текст и выбранные вами вложения передаются напрямую выбранному провайдеру ИИ. При работе с экраном или плавающим помощником в запрос может попасть текст видимого экрана. SSH-команды и MCP-запросы отправляются на настроенные вами серверы. Приложение не содержит рекламы и аналитики.\n\nДанные на устройстве остаются до удаления вами чата, заметки или профиля либо очистки данных приложения. Обработка данных внешними провайдерами и серверами определяется их политиками. Вы можете выключить доступность и плавающий помощник в настройках. По вопросам конфиденциальности: vladislaugood@gmail.com.",
-                        "Sornex stores chats, notes, generated files, and settings in the device's private storage. App backup is disabled. API keys, SSH passwords, and MCP tokens are saved in Android secure preferences when available; otherwise, the app uses private preferences without additional encryption.\n\nWhen you send a message, its text and the attachments you select go directly to your chosen AI provider. Screen text may be included when you use screen tools or the floating assistant. SSH commands and MCP requests go to the servers you configure. The app has no ads or analytics.\n\nOn-device data remains until you delete a chat, note, or profile, or clear the app's data. External providers and servers handle data under their own policies. You can disable Accessibility and the floating assistant in settings. For privacy inquiries: vladislaugood@gmail.com."
-                    ), style = MaterialTheme.typography.bodySmall)
+                    val privacyText = if (BuildConfig.DEBUG) {
+                        tr(
+                            "Sornex хранит чаты, заметки, созданные файлы и настройки во внутреннем хранилище устройства. Резервное копирование приложения отключено. Ключи API, пароли SSH и токены MCP сохраняются в защищённых настройках Android, если они доступны; иначе используются приватные настройки приложения без дополнительного шифрования.\n\nКогда вы отправляете сообщение, его текст и выбранные вами вложения передаются напрямую выбранному провайдеру ИИ. При работе с экраном или плавающим помощником в запрос может попасть текст видимого экрана. SSH-команды и MCP-запросы отправляются на настроенные вами серверы.\n\nПриложение не обращается к серверу Sornex. Текущая сборка не содержит рекламы, покупок и аналитики.\n\nДанные на устройстве остаются до удаления вами чата, заметки или профиля либо очистки данных приложения. Обработка данных внешними провайдерами и серверами определяется их политиками. Вы можете выключить доступность и плавающий помощник в настройках. По вопросам конфиденциальности: vladislaugood@gmail.com.",
+                            "Sornex stores chats, notes, generated files, and settings in the device's private storage. App backup is disabled. API keys, SSH passwords, and MCP tokens are saved in Android secure preferences when available; otherwise, the app uses private preferences without additional encryption.\n\nWhen you send a message, its text and the attachments you select go directly to your chosen AI provider. Screen text may be included when you use screen tools or the floating assistant. SSH commands and MCP requests go to the servers you configure.\n\nThe app does not contact a Sornex server. The current build has no ads, purchases, or analytics.\n\nOn-device data remains until you delete a chat, note, or profile, or clear the app's data. External providers and servers handle data under their own policies. You can disable Accessibility and the floating assistant in settings. For privacy inquiries: vladislaugood@gmail.com."
+                        )
+                    } else {
+                        tr(
+                            "Sornex хранит чаты, заметки, созданные файлы и настройки во внутреннем хранилище устройства. Резервное копирование отключено. Ключи API, пароли SSH и токены MCP сохраняются в защищённых настройках Android, если они доступны; иначе используются приватные настройки приложения.\n\nСообщения и выбранные вложения передаются напрямую настроенному вами провайдеру ИИ. SSH-команды и MCP-запросы отправляются на настроенные вами серверы. Для передачи данных в этой сборке требуются защищённые подключения. Плавающий помощник открывает чат поверх других приложений, но не читает и не управляет их экраном.\n\nПриложение не обращается к серверу Sornex и не содержит рекламы, покупок и аналитики. Локальные данные можно удалить в приложении или очистив его данные. Внешние сервисы обрабатывают полученные данные по своим правилам. По вопросам конфиденциальности: vladislaugood@gmail.com.",
+                            "Sornex stores chats, notes, generated files, and settings in private device storage. App backup is disabled. API keys, SSH passwords, and MCP tokens use Android secure preferences when available, otherwise private app preferences.\n\nMessages and selected attachments go directly to the AI provider you configure. SSH commands and MCP requests go to servers you configure. This build requires secure connections for data transfer. The floating assistant opens chat over other apps but does not read or control their screens.\n\nThe app does not contact a Sornex server and has no ads, purchases, or analytics. You can delete local data in the app or clear app data. External services handle received data under their own policies. Privacy contact: vladislaugood@gmail.com."
+                        )
+                    }
+                    Text(privacyText, style = MaterialTheme.typography.bodySmall)
                 }
             },
             confirmButton = {

@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1530">
+  <meta name="description" content="Sornex — ИИ-агент для Android. Чат, заметки, файлы, модели и работа с серверами в одном приложении.">
+  <meta property="og:title" content="Sornex — интеллект, который действует">
+  <meta property="og:description" content="Подключите свою модель и решайте задачи на телефоне и сервере.">
+  <meta property="og:type" content="website">
+  <title>Sornex — интеллект, который действует</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/sornex-mark.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">К содержимому</a>
+  <header class="site-header" id="site-header">
+    <nav class="nav shell" aria-label="Основная навигация">
+      <a class="brand" href="#top" aria-label="Sornex — наверх">
+        <img src="/assets/sornex-mark.svg" width="36" height="36" alt="">
+        <span>Sornex</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-controls="nav-links" aria-expanded="false" aria-label="Открыть меню">
+        <span></span><span></span>
+      </button>
+      <div class="nav-links" id="nav-links">
+        <a href="#idea">Идея</a>
+        <a href="#features">Возможности</a>
+        <a href="#models">Модели</a>
+        <a href="#access">Доступ</a>
+      </div>
+      <a class="nav-contact" href="https://t.me/FSnickers" target="_blank" rel="noopener noreferrer">Связаться <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main id="content">
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="hero-grain" aria-hidden="true"></div>
+      <div class="shell hero-layout">
+        <div class="hero-copy reveal">
+          <p class="eyebrow"><span class="eyebrow-dot"></span> ИИ-агент для Android</p>
+          <h1 id="hero-title">Интеллект,<br>который <em>действует.</em></h1>
+          <p class="hero-lead">Одна мысль запускает целую работу. Sornex помогает разобраться, написать, проверить сервер и довести задачу до результата — прямо с телефона.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#idea">Узнать больше <span aria-hidden="true">↗</span></a>
+            <a class="button button-quiet" href="#access">Как получить доступ <span aria-hidden="true">↘</span></a>
+          </div>
+          <p class="hero-note">Ваши API-ключи. Ваши задачи. Ваш выбор модели.</p>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="hero-orbit orbit-one"></div>
+          <div class="hero-orbit orbit-two"></div>
+          <div class="hero-glow"></div>
+          <div class="hero-disc"><img src="/assets/hero-mark.svg" alt=""></div>
+          <div class="float-label float-label-one"><span class="label-signal"></span> Модель подключена</div>
+          <div class="float-label float-label-two"><span class="mini-terminal">›_</span> Задача выполнена</div>
+        </div>
+      </div>
+      <div class="shell hero-bottom"><span>Создан для задач, которые не заканчиваются ответом.</span><a href="#idea" aria-label="Перейти к разделу об идее">Листайте вниз <span aria-hidden="true">↓</span></a></div>
+    </section>
+
+    <section class="manifesto section" id="idea" aria-labelledby="idea-title">
+      <div class="shell manifesto-grid">
+        <div class="section-index reveal"><span class="index-line"></span> 01 / Идея</div>
+        <div class="manifesto-copy reveal">
+          <h2 id="idea-title">Спросить —<br><span>только начало.</span></h2>
+          <p>Обычный чат подскажет команду. Sornex может использовать доступные ему инструменты: прочитать файл, обратиться к сохранённому SSH-профилю, выполнить нужный шаг и показать результат в разговоре.</p>
+          <div class="manifesto-rule"></div>
+          <div class="manifesto-points">
+            <div><strong>Диалог</strong><span>Поставьте задачу обычными словами.</span></div>
+            <div><strong>Действие</strong><span>Агент обращается к инструментам, когда это нужно.</span></div>
+            <div><strong>Контроль</strong><span>Вы видите ход работы и можете остановить её.</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="showcase section" id="features" aria-labelledby="features-title">
+      <div class="shell">
+        <div class="section-heading reveal">
+          <div class="section-index"><span class="index-line"></span> 02 / Возможности</div>
+          <h2 id="features-title">Всё важное<br><span>на расстоянии касания.</span></h2>
+          <p>Рабочее пространство, в котором ответ не теряется среди инструментов.</p>
+        </div>
+        <div class="feature-stage">
+          <div class="phone-scene reveal" aria-label="Иллюстрация диалога в приложении Sornex">
+            <div class="phone-halo"></div>
+            <div class="phone-frame">
+              <div class="phone-top"><span class="phone-time">9:41</span><span class="phone-camera"></span><span class="phone-status">●●● ▰</span></div>
+              <div class="phone-header"><span class="phone-menu">☰</span><strong>Новый чат</strong><span class="phone-plus">＋</span></div>
+              <div class="phone-chat">
+                <div class="demo-user">Проверь, сколько места осталось на сервере, и дай короткий вывод.</div>
+                <div class="demo-tool"><span class="tool-icon">›_</span><div><small>Инструмент</small><strong>server_exec</strong><span>df -h /</span></div><span class="tool-check">✓</span></div>
+                <div class="demo-assistant"><img src="/assets/sornex-mark.svg" alt=""><p>На системном разделе свободно 58 ГБ. Критичного заполнения нет.</p></div>
+              </div>
+              <div class="phone-compose"><span>Написать сообщение...</span><div><span>＋</span><span class="model-pill">● Выбранная модель⌄</span><span class="send-dot">↑</span></div></div>
+              <div class="phone-tabs"><span class="active">▰<small>Чат</small></span><span>▤<small>Заметки</small></span><span>▣<small>Модели</small></span><span>⚙<small>Настройки</small></span></div>
+              <div class="phone-home"></div>
+            </div>
+          </div>
+          <div class="feature-list">
+            <article class="feature-item reveal"><span class="feature-number">01</span><div><h3>Разговор с контекстом</h3><p>Отдельные чаты, вложения и понятная история действий. Вернитесь к задаче, когда будет удобно.</p></div><span class="feature-arrow" aria-hidden="true">↗</span></article>
+            <article class="feature-item reveal"><span class="feature-number">02</span><div><h3>Заметки рядом</h3><p>Сохраните команду, фрагмент текста или идею. Одним нажатием вставьте заметку в сообщение и дополните её.</p></div><span class="feature-arrow" aria-hidden="true">↗</span></article>
+            <article class="feature-item reveal"><span class="feature-number">03</span><div><h3>Серверы и инструменты</h3><p>Подключите свои SSH-профили и MCP-серверы. Агент использует их в задаче, а результат остаётся в чате.</p></div><span class="feature-arrow" aria-hidden="true">↗</span></article>
+            <article class="feature-item reveal"><span class="feature-number">04</span><div><h3>Помощник поверх приложений</h3><p>Плавающее окно открывается тогда, когда нужно. Его размер можно изменить, удерживая край.</p></div><span class="feature-arrow" aria-hidden="true">↗</span></article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="model-world section" id="models" aria-labelledby="models-title">
+      <div class="shell model-world-grid">
+        <div class="reveal">
+          <div class="section-index"><span class="index-line"></span> 03 / Выбор</div>
+          <h2 id="models-title">Один интерфейс.<br><span>Разные модели.</span></h2>
+          <p>Подключайте официальный API по собственному ключу и меняйте модель прямо в чате. Для OpenAI-совместимых серверов есть отдельная настройка адреса.</p>
+          <a class="text-link" href="#access">Как устроен доступ <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="model-composition reveal" aria-label="Поддерживаемые API-провайдеры">
+          <div class="model-center"><img src="/assets/hero-mark.svg" alt="Sornex"></div>
+          <span class="model-chip chip-1">OpenAI</span>
+          <span class="model-chip chip-2">Claude</span>
+          <span class="model-chip chip-3">Kimi</span>
+          <span class="model-chip chip-4">Gemini</span>
+          <span class="model-chip chip-5">DeepSeek</span>
+          <span class="model-chip chip-6">Mistral</span>
+          <span class="model-chip chip-7">Groq</span>
+          <span class="model-chip chip-8">Grok</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="trust section" id="privacy" aria-labelledby="trust-title">
+      <div class="shell trust-grid">
+        <div class="trust-art reveal" aria-hidden="true"><div class="trust-ring ring-a"></div><div class="trust-ring ring-b"></div><div class="trust-core">S<span>•</span></div><span class="trust-word trust-word-top">ВАШИ КЛЮЧИ</span><span class="trust-word trust-word-bottom">ВАШ КОНТРОЛЬ</span></div>
+        <div class="trust-copy reveal"><div class="section-index"><span class="index-line"></span> 04 / Контроль</div><h2 id="trust-title">Место для ваших<br><span>рабочих задач.</span></h2><p>История чатов и заметки хранятся в приложении. Ключи моделей и данные серверных подключений вводите вы; Sornex не требует отправлять их на наш сайт для обычного диалога.</p><p>Доступ к экрану и плавающему окну включается отдельно в настройках Android. Перед действиями с важными данными всегда проверяйте задачу и результат.</p><a class="text-link" href="/privacy.html">Политика конфиденциальности <span aria-hidden="true">↗</span></a></div>
+      </div>
+    </section>
+
+    <section class="access section" id="access" aria-labelledby="access-title">
+      <div class="shell access-inner reveal">
+        <div class="section-index"><span class="index-line"></span> 05 / Доступ</div>
+        <div class="access-main"><div><h2 id="access-title">Начните со своего<br><span>ключа и своей задачи.</span></h2><p>Первый выпуск будет бесплатным, без рекламы и покупок. Вы подключаете свой API-ключ; стоимость запросов определяется условиями выбранного провайдера.</p></div><div class="access-actions"><a class="button button-light" href="https://t.me/FSnickers" target="_blank" rel="noopener noreferrer">Узнать о запуске <span aria-hidden="true">↗</span></a><a href="mailto:vladislaugood@gmail.com">Написать на почту <span aria-hidden="true">↗</span></a></div></div>
+      </div>
+    </section>
+
+    <section class="faq section" aria-labelledby="faq-title">
+      <div class="shell faq-grid"><div class="reveal"><div class="section-index"><span class="index-line"></span> Вопросы</div><h2 id="faq-title">Коротко<br><span>о главном.</span></h2></div><div class="faq-list reveal">
+        <details><summary>Нужен ли ключ модели?<span aria-hidden="true">＋</span></summary><p>Да. Сейчас вы подключаете свой ключ OpenAI, Claude, Kimi, Gemini или другого поддерживаемого API-провайдера. Стоимость запросов определяется условиями выбранного сервиса.</p></details>
+        <details><summary>Где хранятся чаты и заметки?<span aria-hidden="true">＋</span></summary><p>В локальном хранилище приложения на телефоне. При удалении приложения без собственной резервной копии они могут быть потеряны.</p></details>
+        <details><summary>Доступен ли Sornex в Google Play?<span aria-hidden="true">＋</span></summary><p>Публикация готовится. Напишите нам в Telegram или на почту, чтобы узнать о запуске и раннем тестировании.</p></details>
+      </div></div>
+    </section>
+  </main>
+
+  <footer class="footer"><div class="shell"><div class="footer-top"><a class="brand" href="#top"><img src="/assets/sornex-mark.svg" width="40" height="40" alt=""><span>Sornex</span></a><p>ИИ, который помогает доводить<br>задачи до результата.</p></div><div class="footer-bottom"><span>© 2026 Sornex</span><div><a href="/app-privacy.html">Конфиденциальность</a><a href="https://t.me/FSnickers" target="_blank" rel="noopener noreferrer">Telegram ↗</a><a href="mailto:vladislaugood@gmail.com">Почта ↗</a></div></div></div></footer>
+</body>
+</html>

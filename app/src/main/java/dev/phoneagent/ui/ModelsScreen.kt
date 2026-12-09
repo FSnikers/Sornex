@@ -136,7 +136,7 @@ fun ModelsScreen(vm: MainViewModel, onPickModel: () -> Unit) {
                         Text(tr("Пока нет провайдеров"), style = MaterialTheme.typography.titleMedium)
                         Spacer(Modifier.size(5.dp))
                         Text(
-                            tr("Введите API-ключ — приложение само загрузит список моделей. Поддерживаются OpenCode, OpenCode Go, OpenRouter, OpenAI, DeepSeek и свои OpenAI-совместимые серверы."),
+                            tr("Подключите официальный API или свой OpenAI-совместимый сервер. Список моделей загрузится по вашему ключу."),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -376,7 +376,8 @@ private fun ProviderEditorDialog(
             return null
         }
         val cleanModelsUrl = when (type) {
-            ProviderType.CUSTOM -> modelsUrl.trim().ifBlank { modelsUrlForBase(cleanBase) }
+            ProviderType.CUSTOM, ProviderType.ACP_BRIDGE ->
+                modelsUrl.trim().ifBlank { modelsUrlForBase(cleanBase) }
             else -> preset.modelsUrl
         }
         return ProviderConfig(
@@ -425,12 +426,10 @@ private fun ProviderEditorDialog(
             return
         }
         val filtered = if (freeOnly) baseModels.filter { it.free } else baseModels
-        val models = if (filtered.isNotEmpty()) {
-            filtered
-        } else {
-            val id = manualModel.trim()
-            listOf(ModelInfo(id = id, name = id, free = isFreeModelId(id)))
-        }
+        val manualId = manualModel.trim()
+        val models = (filtered + if (manualId.isNotBlank()) {
+            listOf(ModelInfo(id = manualId, name = manualId, free = isFreeModelId(manualId)))
+        } else emptyList()).distinctBy { it.id }
         if (models.isEmpty()) {
             error = tr("Загрузите модели или укажите модель вручную")
             return
@@ -495,7 +494,7 @@ private fun ProviderEditorDialog(
                 OutlinedTextField(
                     value = apiKey,
                     onValueChange = { apiKey = it; error = null },
-                    label = { Text(tr("API-ключ")) },
+                    label = { Text(if (type == ProviderType.ACP_BRIDGE) tr("Токен моста") else tr("API-ключ")) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     placeholder = {
@@ -519,7 +518,7 @@ private fun ProviderEditorDialog(
                     }
                 )
 
-                if (type == ProviderType.CUSTOM) {
+                if (preset.editableBaseUrl) {
                     OutlinedTextField(
                         value = baseUrl,
                         onValueChange = { baseUrl = it; error = null },
@@ -528,25 +527,27 @@ private fun ProviderEditorDialog(
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true
                     )
-                    OutlinedTextField(
-                        value = modelsUrl,
-                        onValueChange = { modelsUrl = it },
-                        label = { Text(tr("URL списка моделей (необязательно)")) },
-                        placeholder = { Text("https://example.com/v1/models") },
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true
-                    )
-                    OutlinedTextField(
-                        value = manualModel,
-                        onValueChange = { manualModel = it },
-                        label = { Text(tr("Модель вручную (если /models недоступен)")) },
-                        placeholder = { Text(tr("например, local-model")) },
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true
-                    )
+                    if (type == ProviderType.CUSTOM) {
+                        OutlinedTextField(
+                            value = modelsUrl,
+                            onValueChange = { modelsUrl = it },
+                            label = { Text(tr("URL списка моделей (необязательно)")) },
+                            placeholder = { Text("https://example.com/v1/models") },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true
+                        )
+                    }
                 } else {
                     EndpointInfo(preset)
                 }
+                OutlinedTextField(
+                    value = manualModel,
+                    onValueChange = { manualModel = it },
+                    label = { Text(tr("Модель вручную (если /models недоступен)")) },
+                    placeholder = { Text(tr("например, local-model")) },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
+                )
 
                 if (preset.supportsFreeFilter) {
                     Row(

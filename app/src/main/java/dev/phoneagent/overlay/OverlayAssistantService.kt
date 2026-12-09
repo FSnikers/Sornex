@@ -1,5 +1,8 @@
 package dev.phoneagent.overlay
 
+import android.annotation.SuppressLint
+import dev.phoneagent.BuildConfig
+
 import android.app.AlertDialog
 import android.app.Notification
 import android.app.NotificationChannel
@@ -128,6 +131,8 @@ class OverlayAssistantService : Service() {
         super.onDestroy()
     }
 
+    // Both merged manifests declare specialUse; lint misses it with the debug-only service manifest.
+    @SuppressLint("ForegroundServiceType")
     private fun startForegroundCompat() {
         val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
@@ -222,7 +227,11 @@ class OverlayAssistantService : Service() {
             typeface = Typeface.DEFAULT_BOLD
         })
         titles.addView(TextView(this).apply {
-            text = tr("Экран, MCP и телефон")
+            text = if (BuildConfig.DEBUG) {
+                tr("Экран, MCP и телефон")
+            } else {
+                tr("MCP и инструменты телефона", "MCP and phone tools")
+            }
             textSize = 10f
             setTextColor(Color.argb(210, 255, 255, 255))
         })
@@ -280,22 +289,24 @@ class OverlayAssistantService : Service() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        quickRowView.addView(quickChip(tr("Что на экране?"), fieldBackground, onSurface) {
-            submit(tr("Кратко опиши, что сейчас на экране, и предложи следующее действие."))
-        })
-        quickRowView.addView(quickChip(tr("Назад"), fieldBackground, onSurface) {
-            quickScreenAction("back")
-        })
-        quickRowView.addView(quickChip(tr("Домой"), fieldBackground, onSurface) {
-            quickScreenAction("home")
-        })
-        panelView.addView(
-            quickRowView,
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = dp(4) }
-        )
+        if (BuildConfig.DEBUG) {
+            quickRowView.addView(quickChip(tr("Что на экране?"), fieldBackground, onSurface) {
+                submit(tr("Кратко опиши, что сейчас на экране, и предложи следующее действие."))
+            })
+            quickRowView.addView(quickChip(tr("Назад"), fieldBackground, onSurface) {
+                quickScreenAction("back")
+            })
+            quickRowView.addView(quickChip(tr("Домой"), fieldBackground, onSurface) {
+                quickScreenAction("home")
+            })
+            panelView.addView(
+                quickRowView,
+                LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { topMargin = dp(4) }
+            )
+        }
 
         val inputRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -755,9 +766,13 @@ class OverlayAssistantService : Service() {
             return
         }
 
-        val screenContext = ScreenAgentService.instance
-            ?.let { service -> runCatching { service.dumpScreen() }.getOrNull() }
-            ?.take(7000)
+        val screenContext = if (BuildConfig.DEBUG) {
+            ScreenAgentService.instance
+                ?.let { service -> runCatching { service.dumpScreen() }.getOrNull() }
+                ?.take(7000)
+        } else {
+            null
+        }
 
         running = true
         setSending(true)

@@ -1,5 +1,6 @@
 package dev.phoneagent.data
 
+import dev.phoneagent.BuildConfig
 import java.util.UUID
 
 enum class ResponseLanguage {
@@ -16,7 +17,7 @@ data class AgentSkill(
     val enabled: Boolean = true
 )
 
-val DEFAULT_AGENT_SKILLS = listOf(
+val DEFAULT_AGENT_SKILLS = listOfNotNull(
     AgentSkill(
         id = "server_diagnostics",
         name = "Linux и SSH",
@@ -41,12 +42,12 @@ val DEFAULT_AGENT_SKILLS = listOf(
         description = "Создание и изменение файлов с проверкой",
         instructions = "For code or file work, inspect the exact target first, make a focused edit, and read back or run the relevant check. On the phone, use phone_list_files and phone_read_file for app-accessible files; use phone_write_file to create a text deliverable in generated. If the user needs the result outside the app, use phone_share_file on that generated path. For SSH transfers use the SFTP tools, confirm source and destination, and verify the remote file. Never invent a file path or claim a file exists without checking."
     ),
-    AgentSkill(
+    if (BuildConfig.DEBUG) AgentSkill(
         id = "phone_navigation",
         name = "Управление экраном",
         description = "Точные действия по видимому интерфейсу",
         instructions = "For phone UI tasks, call screen_read, identify the visible target, take one meaningful action with screen_click_text, screen_tap, screen_type, or screen_swipe, then inspect again. Use phone_list_apps before phone_open_app when the package is unknown. Prefer visible labels over guessed coordinates. If the target is ambiguous, ask one focused question. Stop at passwords, payments, and sensitive personal-data screens."
-    ),
+    ) else null,
     AgentSkill(
         id = "phone_diagnostics",
         name = "Диагностика Android",
@@ -62,7 +63,7 @@ val DEFAULT_AGENT_SKILLS = listOf(
 )
 
 // Refresh untouched built-in skills on existing installations without overwriting user edits.
-val LEGACY_AGENT_SKILLS = listOf(
+val LEGACY_AGENT_SKILLS = listOfNotNull(
     AgentSkill(
         id = "server_diagnostics",
         name = "Диагностика сервера",
@@ -75,12 +76,12 @@ val LEGACY_AGENT_SKILLS = listOf(
         description = "Точные изменения с проверкой результата",
         instructions = "For code or file tasks, inspect the relevant files before editing. Make the smallest coherent change, preserve unrelated content, and verify with an appropriate build, test, or read-back. Report the changed paths and any check that could not be run."
     ),
-    AgentSkill(
+    if (BuildConfig.DEBUG) AgentSkill(
         id = "phone_navigation",
         name = "Управление телефоном",
         description = "Пошаговая работа с видимым экраном",
         instructions = "For phone UI tasks, inspect the current screen with screen_read, take one meaningful action at a time, and inspect again to verify its effect. If the target is ambiguous, ask before tapping. Stop at password, payment, or other sensitive screens."
-    )
+    ) else null
 )
 
 fun mergeBuiltInSkills(saved: List<AgentSkill>): List<AgentSkill> {
@@ -92,5 +93,8 @@ fun mergeBuiltInSkills(saved: List<AgentSkill>): List<AgentSkill> {
             previous.description == legacy.description && previous.instructions == legacy.instructions
         ) current.copy(enabled = previous.enabled) else previous
     }
-    return builtIns + saved.filter { skill -> DEFAULT_AGENT_SKILLS.none { it.id == skill.id } }
+    return builtIns + saved.filter { skill ->
+        (BuildConfig.DEBUG || skill.id != "phone_navigation") &&
+            DEFAULT_AGENT_SKILLS.none { it.id == skill.id }
+    }
 }

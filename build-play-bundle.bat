@@ -9,10 +9,15 @@ if not exist "%~dp0keystore.properties" (
     goto finish
 )
 
-echo Building signed Sornex Android App Bundle...
-call "%~dp0gradlew.bat" :app:bundleRelease
+echo Checking and building signed Sornex Android App Bundle...
+call "%~dp0gradlew.bat" --max-workers=2 --no-parallel :app:processDebugManifest :app:testDebugUnitTest :app:lintDebug :app:bundleRelease
 if errorlevel 1 (
-    echo Release build failed.
+    echo Release checks or build failed.
+    goto finish
+)
+python "%~dp0tools\check_play_manifest.py"
+if errorlevel 1 (
+    echo Play manifest check failed.
     goto finish
 )
 if not exist "%BUNDLE%" (

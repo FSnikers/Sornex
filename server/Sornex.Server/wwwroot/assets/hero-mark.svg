@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" fill="none">
+  <defs>
+    <linearGradient id="a" x1="21" y1="18" x2="57" y2="77" gradientUnits="userSpaceOnUse"><stop stop-color="#e6feff"/><stop offset=".48" stop-color="#8be8f5"/><stop offset="1" stop-color="#3c8fc9"/></linearGradient>
+    <linearGradient id="b" x1="55" y1="19" x2="92" y2="71" gradientUnits="userSpaceOnUse"><stop stop-color="#d2d7ff"/><stop offset=".48" stop-color="#6d88ff"/><stop offset="1" stop-color="#3457e7"/></linearGradient>
+    <linearGradient id="c" x1="25" y1="66" x2="88" y2="88" gradientUnits="userSpaceOnUse"><stop stop-color="#78a6ff"/><stop offset=".55" stop-color="#4c6dff"/><stop offset="1" stop-color="#21399a"/></linearGradient>
+    <filter id="shadow" x="0" y="0" width="108" height="108" filterUnits="userSpaceOnUse"><feDropShadow dx="0" dy="5" stdDeviation="3" flood-color="#071433" flood-opacity=".36"/></filter>
+  </defs>
+  <g filter="url(#shadow)">
+    <path fill="url(#a)" d="M27 67c-3 2-7-1-5-5l20-36c4-7 11-8 13-2v17c0 7-5 14-12 17L27 67Z"/>
+    <path fill="url(#b)" d="M60 22c5-1 13 3 18 11l8 25c2 6-2 10-6 7L62 55c-5-3-7-8-7-14V28c0-3 2-5 5-6Z"/>
+    <path fill="url(#c)" d="m28 72 15-10c5-3 11-1 14 3l7 10c3 3 6 3 10 2l8-4c4-2 8 2 5 7-4 7-11 9-17 6l-15-9c-3-2-6-2-9 0l-7 5c-6 4-11 2-15-3-2-3 0-5 4-7Z"/>
+  </g>
+</svg>

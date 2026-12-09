@@ -11,6 +11,8 @@ Keep this file updated when architecture, commands or UX conventions change.
 - Kotlin + Jetpack Compose + Material 3, `minSdk 26`, `compileSdk`/`targetSdk 36`
 - Current version label: `2.6` (`versionCode` 26); launcher name: Sornex.
 - App language: system, Russian, or English. The selection changes the interface and agent reply language. Default agent system prompt: technical English.
+- First Google Play release is free: no ads, in-app purchases, Pro screen, billing SDK, analytics SDK, or calls to the developer-hosted server. User-configured AI, SSH, MCP, and ACP bridge connections still make network requests when used.
+- The signed `release` AAB for Google Play has no AccessibilityService, screen tools, or cleartext AI/MCP traffic. `debug` APKs retain screen control and local HTTP for direct installation and development. `playPreview` is a debug-signed, non-debuggable Play-mode APK used only for visual QA; it shares the debug package/signature and can be reinstalled over the debug APK.
 
 ## Quick build loop
 
@@ -23,6 +25,7 @@ cd C:\Users\uvev1\RiderProjects\ConsoleApp1\PhoneAiAgent
 .\gradlew.bat :app:assembleDebug :app:testDebugUnitTest
 .\gradlew.bat :app:lintDebug
 python tools\check_encoding.py
+.\gradlew.bat :app:bundleRelease
 ```
 
 APK: `app\build\outputs\apk\debug\app-debug.apk`
@@ -30,7 +33,11 @@ APK: `app\build\outputs\apk\debug\app-debug.apk`
 - First build downloads dependencies; subsequent builds are incremental.
 - Use `.\gradlew.bat :app:clean :app:assembleDebug` only when cache/build state is broken.
 - A local upload keystore and git-ignored `keystore.properties` sign the release AAB.
-- Run `build-play-bundle.bat` for the signed release bundle; see `play-store/RELEASE.md`.
+- Run `build-play-bundle.bat` for the signed release bundle; it runs unit tests, lint, and `tools/check_play_manifest.py`. See `play-store/RELEASE.md`.
+- Release output is `app/build/outputs/bundle/release/app-release.aab`; verify it with
+  `jarsigner -verify app/build/outputs/bundle/release/app-release.aab`. A self-signed upload
+  certificate need not have a public CA chain; strict PKIX validation can warn about that.
+- Do not publish or upload to a Play track until the listing, public policy URL, declarations, and release checks in `play-store/RELEASE.md` are complete.
 - Android SDK path is in `local.properties` (git-ignored; do not commit it).
 - The build expects the SDK platform for API 36, AGP 8.10.1, and JDK 17+.
 
@@ -110,6 +117,7 @@ app/src/main/java/dev/phoneagent/
   net/
     ProviderApi.kt                models discovery + free/chat filters
     OpenAiClient.kt               chat completions, tools, Console→Go fallback, output limits
+    AnthropicClient.kt            native Claude Messages API + tool calls
     McpClient.kt                  Streamable HTTP MCP JSON-RPC client
   agent/
     AgentEngine.kt                tool loop, history trimming, adaptive stop/no-progress guard
@@ -134,12 +142,21 @@ app/src/main/java/dev/phoneagent/
     UiText.kt                     Russian/English interface translations
     ChatDrawer.kt                 chat list, date groups, rename/archive/delete, active model card
     Common.kt                     provider avatars/colors/short model names
-app/src/main/res/xml/
-  screen_accessibility.xml        AccessibilityService config
+app/src/debug/res/xml/
+  screen_accessibility.xml        direct-install debug AccessibilityService config
+app/src/debug/AndroidManifest.xml direct-install screen service + local HTTP
   file_paths.xml                  FileProvider (generated/cache)
 app/src/main/AndroidManifest.xml  permissions, services, FileProvider, queries
 tools/check_encoding.py           UTF-8/mojibake guard
+tools/check_play_manifest.py      release/debug permission and cleartext guard
+acp-bridge/                      optional local ACP-to-OpenAI-compatible bridge for trusted hosts
+server/                          live website and dormant entitlement API; not used by the free APK
+play-store/                      listing, privacy policy, graphics, release checklist
 ```
+
+The website/API runs in Proxmox CT 215 at `http://10.10.10.215:5080`; Nginx Proxy Manager
+publishes `https://sornex.we4.online`. The free app policy is `/app-privacy.html`; the Android
+app does not call this backend. Port and deployment instructions are in `server/deploy/README.md`.
 
 ## Where to change what
 
@@ -169,7 +186,8 @@ tools/check_encoding.py           UTF-8/mojibake guard
 - Response tokens: default **2048**; `0` means omit `max_tokens`.
 - Temperature: default **0.7** (0.0–1.5).
 - Context: default **60** API messages, allowed 10–200; trimmed at user-message boundaries.
-- Providers: OpenRouter, OpenAI, OpenCode Console, OpenCode Go, DeepSeek API, Custom.
+- Providers: OpenRouter, OpenAI, OpenCode Console, OpenCode Go, DeepSeek API, Kimi, Claude,
+  Gemini, Groq, Mistral, xAI, ACP bridge, Custom.
 - OpenCode Console: `https://opencode.ai/inference/openai/v1`, models `/inference/v1/models`.
 - OpenCode Go: `https://opencode.ai/inference/go/openai/v1`, models `/inference/go/v1/models`.
 - If Console returns 402/403/insufficient funds/free-tier, `OpenAiClient` retries via Go with the same
@@ -180,7 +198,9 @@ tools/check_encoding.py           UTF-8/mojibake guard
 - MCP tool names: `mcp_<first-8-of-server-id>_<sanitized-remote-name>` (max 60 chars).
 - MCP transport: Streamable HTTP JSON-RPC. SSE-only servers need an HTTP gateway.
 - Tabs: 0 Chat, 1 Notes, 2 Models, 3 Settings. Settings contains Servers and MCP pages.
-- Default system prompt is technical English; UI remains Russian.
+- Default system prompt is technical English; UI language follows the selected app language.
+- The free Play build has no monetization code path. Keep `server/` and any future payment work out
+  of the Android artifact until the user explicitly decides to ship a paid version.
 
 ## Providers and models
 
@@ -188,6 +208,9 @@ tools/check_encoding.py           UTF-8/mojibake guard
 - Only enabled/chat-compatible models are listed. OpenCode is limited to its chat-completions subset.
 - Free detection: `-free`/`:free` IDs; OpenRouter also checks `pricing.prompt == 0`.
 - Provider setup auto-loads models; manual model fallback exists for custom servers without `/models`.
+- Claude uses `AnthropicClient`; the other API presets use compatible endpoints in `OpenAiClient`.
+- ACP CLI agents run on the user's trusted computer through `acp-bridge/`, never in the app or the
+  shared website CT. The bridge requires a bearer token and must not be exposed publicly.
 - The model picker starts with the active provider expanded; search/free filter auto-expands matches.
 - Chat and the overlay both read the selected provider/model from `SettingsStore`.
 
@@ -312,6 +335,9 @@ MCP strings are frequent victims; verify them in the UI after a build.
 12. Overlay: toggle, bubble, menu model/chat/notes/width/hide/stop/close.
 13. OpenCode Console with a Go key: 402 falls back to Go and returns a response.
 14. Provider dialog and MCP header Cyrillic render correctly.
+15. Free release: Settings has no Pro/purchase entry; merged manifest and dependency tree contain
+    no Billing or mobile ad SDK; app makes no request to the Sornex backend on startup.
+16. Signed AAB builds, and an install from a Play testing track is checked on a real device.
 
 ## Common pitfalls
 
@@ -353,6 +379,9 @@ MCP strings are frequent victims; verify them in the UI after a build.
 - DeepSeek Web was removed; DeepSeek API only (official key).
 - SSH/local shell/SFTP only; no RDP/VNC clients.
 - Play Console account setup, public privacy-policy URL, declarations, screenshots, and review are not automated.
+- Publishing requires the public developer identity, stable HTTPS privacy URL, Data safety answers,
+  verification that the Play build has no AccessibilityService, and a `specialUse` foreground-service
+  declaration. See `play-store/RELEASE.md`.
 
 ## Useful ADB data commands
 

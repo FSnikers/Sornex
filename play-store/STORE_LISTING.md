@@ -12,9 +12,9 @@ Sornex помогает решать задачи на телефоне и по�
 
 Сохраняйте заметки с идеями, командами и контекстом. Одним нажатием переносите заметку в черновик чата, дописывайте запрос и отправляйте, когда всё готово. Прикладывайте файлы к сообщениям и получайте созданные агентом файлы для просмотра и отправки.
 
-Для работы с инфраструктурой добавьте SSH-профиль: агент умеет проверять состояние Linux, сервисов, контейнеров и сети, а также использовать настроенные MCP-инструменты. Плавающий помощник открывает чат поверх других приложений. По вашему разрешению служба доступности позволяет ему читать видимый экран и выполнять действия по вашей команде.
+Для работы с инфраструктурой добавьте SSH-профиль: агент умеет проверять состояние Linux, сервисов, контейнеров и сети, а также использовать настроенные MCP-инструменты. Плавающий помощник открывает чат поверх других приложений, чтобы можно было задать вопрос, не закрывая текущий экран.
 
-Подключения и данные настраиваются вами. Перед включением управления экраном приложение объясняет, какой доступ получает и когда сведения могут быть переданы выбранному провайдеру ИИ.
+Вы сами выбираете провайдера ИИ и серверы для подключения. Сообщения и выбранные вложения передаются напрямую этим сервисам; заметки и история чатов хранятся в приватном хранилище приложения.
 
 ## English
 
@@ -28,9 +28,9 @@ Sornex helps you work on your phone and connected servers through a familiar cha
 
 Keep notes with ideas, commands, and context. Insert a saved note into an editable chat draft, add details, and send it when ready. Attach files to messages and open or share files created by the agent.
 
-Add an SSH profile to check Linux hosts, services, containers, and network issues. You can also connect MCP tools. The floating assistant brings chat over other apps. With your permission, Accessibility lets it read the visible screen and take actions you request.
+Add an SSH profile to check Linux hosts, services, containers, and network issues. You can also connect MCP tools. The floating assistant brings chat over other apps so you can ask a question without leaving the current screen.
 
-You control connections and data. Before enabling screen control, the app explains its access and when screen content may be sent to your selected AI provider.
+You choose which AI provider and servers to connect. Messages and selected attachments go directly to those services; saved notes and chat history stay in the app's private storage.
 
 ## Developer contact
 
@@ -41,6 +41,7 @@ You control connections and data. Before enabling screen control, the app explai
 
 - Store icon: `icon-512.png`
 - Feature graphics: `feature-graphic-ru.png`, `feature-graphic-en.png`
-- Genuine 1080×2160 in-app screenshots: `screenshots/01-chat-ru.png`,
-  `screenshots/02-notes-ru.png`, `screenshots/03-note-to-chat-ru.png`, and
-  `screenshots/04-settings-ru.png`. They use demo notes and contain no credentials.
+- Genuine 1080×2160 in-app screenshots for each locale: `screenshots/01-chat-ru.png` through
+  `screenshots/04-settings-ru.png`, and matching `-en.png` files. They were captured from
+  version 2.6 with demo notes and contain no credentials. Both Settings screenshots were
+  refreshed from the Play-mode build on 23 October 2026.

@@ -145,12 +145,25 @@ private val english = mapOf(
     "Claude, GPT, Gemini и другие модели через один ключ" to
         "Claude, GPT, Gemini, and other models with one key",
     "Официальный API OpenAI" to "Official OpenAI API",
+    "Официальный API Kimi: отдельный ключ Moonshot AI" to
+        "Official Kimi API: separate Moonshot AI key",
+    "Официальный Claude API: ключ Anthropic, Messages API" to
+        "Official Claude API: Anthropic key, Messages API",
+    "Gemini API через официальный OpenAI-совместимый интерфейс" to
+        "Gemini API through the official OpenAI-compatible interface",
+    "Groq API: быстрые открытые модели по своему ключу" to
+        "Groq API: fast open models with your own key",
+    "Официальный API Mistral AI" to "Official Mistral AI API",
+    "Официальный API xAI для моделей Grok" to "Official xAI API for Grok models",
     "OpenCode Console: модели по API-ключу oc_sk_…" to
         "OpenCode Console: models using an oc_sk_… API key",
     "Подписка OpenCode Go: модели включены в тариф" to
         "OpenCode Go subscription: models included in your plan",
     "Официальный API DeepSeek (platform.deepseek.com)" to
         "Official DeepSeek API (platform.deepseek.com)",
+    "Copilot, Kimi CLI, Claude Agent, Codex и другие ACP-агенты через мост на вашем компьютере. Укажите адрес и токен моста." to
+        "Connect Copilot, Kimi CLI, Claude Agent, Codex and other ACP agents through a bridge on your computer. Enter its address and token.",
+    "Токен моста" to "Bridge token",
     "Любой OpenAI-совместимый сервер" to "Any OpenAI-compatible server",
     "включён" to "on",
     "Пока нет активных чатов" to "No active chats yet",
@@ -166,8 +179,8 @@ private val english = mapOf(
     "Вчера" to "Yesterday", "Ранее" to "Earlier", "Пустой чат" to "Empty chat",
     "Провайдеры" to "Providers", "Добавить" to "Add",
     "Пока нет провайдеров" to "No providers yet",
-    "Введите API-ключ — приложение само загрузит список моделей. Поддерживаются OpenCode, OpenCode Go, OpenRouter, OpenAI, DeepSeek и свои OpenAI-совместимые серверы." to
-        "Enter an API key to load models. OpenCode, OpenRouter, OpenAI, DeepSeek, and custom OpenAI-compatible servers are supported.",
+    "Подключите официальный API или свой OpenAI-совместимый сервер. Список моделей загрузится по вашему ключу." to
+        "Connect an official API or your OpenAI-compatible server. Models load using your key.",
     "Подключить провайдера" to "Connect provider", "Выбранная модель" to "Selected model",
     "Изменить" to "Edit", "Удалить провайдера?" to "Delete provider?",
     "Активен" to "Active", "Действия с провайдером" to "Provider actions",
@@ -188,7 +201,7 @@ private val english = mapOf(
     "Выберите модель" to "Choose model", "Модели из настроенных провайдеров" to "Models from connected providers",
     "Поиск модели" to "Search models", "Очистить" to "Clear", "Только бесплатные" to "Free only",
     "Нет подключённых моделей" to "No connected models", "Ничего не найдено" to "No results",
-    "Добавьте OpenCode, OpenRouter, OpenAI или DeepSeek" to "Add OpenCode, OpenRouter, OpenAI, or DeepSeek",
+    "Добавьте провайдера в разделе моделей" to "Add a provider in Models",
     "Измените запрос или отключите фильтр бесплатных" to "Change the search or turn off the free filter",
     "Добавить провайдера" to "Add provider",
     "Модели не загружены. Нажмите, чтобы загрузить." to "No models loaded. Tap to load.",

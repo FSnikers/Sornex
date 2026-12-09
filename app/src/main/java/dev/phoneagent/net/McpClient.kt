@@ -23,6 +23,7 @@ class McpException(message: String) : IOException(message)
 object McpClient {
 
     private val client = OkHttpClient.Builder()
+        .enforceHttpsForPlay()
         .connectTimeout(20, TimeUnit.SECONDS)
         .readTimeout(120, TimeUnit.SECONDS)
         .writeTimeout(60, TimeUnit.SECONDS)

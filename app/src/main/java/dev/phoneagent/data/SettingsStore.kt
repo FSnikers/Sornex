@@ -1,5 +1,6 @@
 package dev.phoneagent.data
 
+import dev.phoneagent.BuildConfig
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.security.crypto.EncryptedSharedPreferences
@@ -34,7 +35,13 @@ class SettingsStore(context: Context) {
                 trimmedPrompt.startsWith("You are a concise, reliable AI agent inside the Android app") &&
                     !trimmedPrompt.contains("server_add")
                 ) || promptFingerprint(storedPrompt) in PREVIOUS_DEFAULT_PROMPT_SHA256
-        val prompt = if (isOldDefault) DEFAULT_SYSTEM_PROMPT else storedPrompt
+        val sideloadDefault = promptFingerprint(storedPrompt) ==
+            "b094f1677eb0c3719044d0083f94dc80fed9a4c926497b8f3a2cc683972e855e"
+        val prompt = if (isOldDefault || (!BuildConfig.DEBUG && sideloadDefault)) {
+            DEFAULT_SYSTEM_PROMPT
+        } else {
+            storedPrompt
+        }
         val responseLanguage = runCatching {
             ResponseLanguage.valueOf(prefs.getString(KEY_RESPONSE_LANGUAGE, "AUTO") ?: "AUTO")
         }.getOrDefault(ResponseLanguage.AUTO)
@@ -319,6 +326,12 @@ class SettingsStore(context: Context) {
             lower.contains("opencode.ai/inference/go") -> ProviderType.OPENCODE_GO
             lower.contains("opencode.ai") -> ProviderType.OPENCODE
             lower.contains("api.openai.com") -> ProviderType.OPENAI
+            lower.contains("api.moonshot.ai") -> ProviderType.KIMI
+            lower.contains("api.anthropic.com") -> ProviderType.CLAUDE
+            lower.contains("generativelanguage.googleapis.com") -> ProviderType.GEMINI
+            lower.contains("api.groq.com") -> ProviderType.GROQ
+            lower.contains("api.mistral.ai") -> ProviderType.MISTRAL
+            lower.contains("api.x.ai") -> ProviderType.XAI
             lower.contains("api.deepseek.com") -> ProviderType.DEEPSEEK
             else -> ProviderType.CUSTOM
         }

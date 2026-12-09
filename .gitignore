@@ -18,3 +18,18 @@ keystore.properties
 *.apk
 *.aab
 output/
+monetization.properties
+**/bin/
+**/obj/
+server/publish/
+server/*.tar.gz
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+
+# JVM crash logs
+hs_err_pid*.log
+replay_pid*.log
+
+# Local IDE state
+.openidea/

@@ -41,6 +41,7 @@ class OpenAiClient(
 ) {
 
     private val client = OkHttpClient.Builder()
+        .enforceHttpsForPlay()
         .connectTimeout(30, TimeUnit.SECONDS)
         .readTimeout(180, TimeUnit.SECONDS)
         .writeTimeout(60, TimeUnit.SECONDS)
@@ -50,14 +51,25 @@ class OpenAiClient(
         messages: List<ApiMessage>,
         tools: JSONArray
     ): AssistantReply {
+        if (provider.type == ProviderType.CLAUDE) {
+            return AnthropicClient(context, provider, modelId, maxOutputTokens)
+                .complete(messages, tools)
+        }
         val body = withContext(Dispatchers.IO) {
+            val targetMessages = if (provider.type == ProviderType.ACP_BRIDGE) {
+                val user = messages.lastOrNull { it.role == "user" }
+                    ?: throw ApiException("Для ACP нужен текст пользователя")
+                if (user.images.isNotEmpty()) throw ApiException("ACP-мост пока принимает только текст")
+                listOf(user)
+            } else messages
             val bodyObject = JSONObject()
                 .put("model", modelId)
-                .put("messages", messagesToJson(messages))
-                .put("tools", tools)
-                .put("tool_choice", "auto")
+                .put("messages", messagesToJson(targetMessages))
                 .put("stream", false)
-                .put("temperature", temperature)
+            if (provider.type != ProviderType.ACP_BRIDGE) {
+                bodyObject.put("tools", tools).put("tool_choice", "auto")
+            }
+            if (provider.type != ProviderType.KIMI) bodyObject.put("temperature", temperature)
             if (maxOutputTokens > 0) bodyObject.put("max_tokens", maxOutputTokens)
             bodyObject.toString()
         }
@@ -96,6 +108,9 @@ class OpenAiClient(
         }
         if (target.type == ProviderType.OPENCODE || target.type == ProviderType.OPENCODE_GO) {
             requestBuilder.header("x-opencode-session", sessionId)
+        }
+        if (target.type == ProviderType.ACP_BRIDGE) {
+            requestBuilder.header("X-Sornex-Session", sessionId)
         }
 
         val request = requestBuilder.build()
